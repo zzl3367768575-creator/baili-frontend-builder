@@ -1,0 +1,322 @@
+/* ===== 主题变量 =====
+   这组色值是按对比度算过的，不是凭手感调的。括号里是对最不利背景的实测值，
+   门槛 4.5（WCAG 2.1 AA 正文）。改之前先算，别看着差不多就换——
+   橙 #d97706 在浅黄胶囊上只有 2.86、绿 #16a34a 只有 3.00，都过不了，
+   但它们"看起来"是正常的。 */
+:root {
+  --color-bg: #f4f6f8;
+  --color-panel: #ffffff;
+  --color-text: #1f2933;        /* 14.8 on 白 */
+  --color-text-sub: #667085;    /* 4.59 on 灰底 —— #6b7280 只有 4.46，差一点也过不了 */
+  --color-primary: #2563eb;     /* 4.68 on 浅蓝胶囊 */
+  --color-primary-soft: #eef4fe;/* 胶囊底：#e8effc 会让蓝字掉到 4.48 */
+  --color-border: #e5e7eb;
+  --color-success: #15803d;     /* 4.57 on 浅绿胶囊；#16a34a 是 3.00 */
+  --color-warning: #b45309;     /* 4.51 on 浅黄胶囊；#d97706 是 2.86 */
+  --color-danger: #c81e1e;      /* 5.30 on 灰底；#dc2626 是 4.46，差一点点也不过 */
+  --radius: 10px;
+  --gap: 16px;
+  --sidebar-w: 240px;
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+/* ===== 布局 ===== */
+.layout { display: flex; min-height: 100vh; min-height: 100svh; }
+
+.sidebar {
+  width: var(--sidebar-w);
+  background: #111827;
+  color: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px;
+  font-weight: 600;
+}
+
+.sidebar__logo { color: var(--color-primary); }
+
+.sidebar__nav { display: flex; flex-direction: column; padding: 8px; gap: 4px; }
+
+.sidebar__item {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 12px 12px;
+  border-radius: 8px;
+}
+
+.sidebar__item:hover { background: rgba(255, 255, 255, 0.08); }
+
+.sidebar__item.is-active { background: var(--color-primary); color: #fff; }
+
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* ===== 顶栏 ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  background: var(--color-panel);
+  padding: 16px 24px;
+  box-shadow: var(--shadow);
+}
+
+.topbar__menu {
+  display: none;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.topbar__search { flex: 1; max-width: 360px; }
+
+.topbar__search input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.topbar__user { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.topbar__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar__role { color: var(--color-text-sub); font-size: 14px; }
+
+/* ===== 内容 ===== */
+.content { padding: 24px; display: flex; flex-direction: column; gap: var(--gap); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+}
+
+.card {
+  background: var(--color-panel);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.card__label { margin: 0; color: var(--color-text-sub); font-size: 14px; }
+.card__value { margin: 8px 0; font-size: 26px; font-weight: 700; }
+.card__trend { margin: 0; font-size: 13px; color: var(--color-text-sub); }
+.card__trend--up { color: var(--color-success); }
+.card__trend--down { color: var(--color-danger); }
+
+.panel {
+  background: var(--color-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.panel__title { margin: 0; font-size: 17px; }
+
+/* ===== 表格 ===== */
+/* 小屏横向滚动：B 端表格列多，压窄了"负责人"会断成两行，转卡片又丢掉横向对比。
+   首列粘住，滚到右边时还能看到是哪一行。 */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table { width: 100%; border-collapse: collapse; }
+
+/* 表格空状态：居中一句话，留足上下留白，别让人以为加载失败了。
+   选择器必须带 .table：`.table th, .table td` 是 0-1-1，单个 `.empty` 是 0-1-0，
+   padding 会被直接盖掉，看起来就是"空状态没留白"。 */
+.table .empty {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--color-text-sub);
+}
+
+@media (max-width: 768px) {
+  .table { min-width: 640px; }
+  .table th:first-child,
+  .table td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--color-panel);
+    z-index: 1;
+  }
+  /* 移动端滚动条不可见，右边容易以为到底了。渐隐一段暗示还能滚 */
+  .table-wrap {
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+}
+
+.table th, .table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table th { color: var(--color-text-sub); font-weight: 600; font-size: 14px; }
+
+.status {
+  display: inline-flex;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.status--doing { background: var(--color-primary-soft); color: var(--color-primary); }
+.status--review { background: #fef3c7; color: var(--color-warning); }
+.status--done { background: #dcfce7; color: var(--color-success); }
+
+/* ===== 按钮 ===== */
+.btn {
+  border: 1px solid var(--color-border);
+  background: var(--color-panel);
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn--primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.btn--primary:hover { filter: brightness(1.05); }
+
+.link-btn { border: 0; background: none; color: var(--color-primary); cursor: pointer; padding: 0 8px; }
+
+/* ===== 分页 ===== */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pagination__info { color: var(--color-text-sub); font-size: 14px; }
+
+/* ===== 弹窗 ===== */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+/* hidden 是 UA 样式，上面那条 display: flex 会无条件盖掉它，弹窗永远关不上。
+   必须显式补这一条，别指望 hidden 属性自己生效。 */
+.modal-mask[hidden] { display: none; }
+
+.modal {
+  background: var(--color-panel);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 40px rgba(17, 24, 39, 0.25);
+}
+
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 0;
+}
+
+.modal__head h3 { margin: 0; }
+
+.modal__close { border: 0; background: none; font-size: 22px; cursor: pointer; }
+
+.modal__body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 16px; }
+
+.field { display: flex; flex-direction: column; gap: 8px; }
+
+.field__label { font-size: 14px; color: var(--color-text-sub); }
+
+.field input, .field select {
+  padding: 12px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.modal__foot { display: flex; justify-content: flex-end; gap: 12px; }
+
+.sidebar-mask { display: none; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 992px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .layout.sidebar-open .sidebar { transform: translateX(0); }
+
+  .sidebar-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.4);
+    z-index: 30;
+  }
+
+  .layout.sidebar-open .sidebar-mask { display: block; }
+
+  .topbar__menu { display: inline-block; }
+}
+
+@media (max-width: 560px) {
+  .cards { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+}
+
+/* 系统开了"减弱动态效果"时，抽屉改为瞬时开合。
+   不写这段，无头截图会截到过渡中间态，整页看起来发灰。 */
+@media (prefers-reduced-motion: reduce) {
+  /* 通配兜底：后台以后会加骨架屏、Toast、抽屉，逐个列选择器一定漏。 */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

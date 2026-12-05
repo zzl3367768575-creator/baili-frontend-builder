@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>报价单 · 模板</title>
+<meta name="description" content="公开报价页骨架：按项目报总价与交期，不按工时。">
+<!--
+  这是骨架模板，不是设计稿。形态是「一份装订的报价单」，适合报价页、套餐页、服务清单页。
+  它守住了禁用清单里可核查的几条：无渐变底、非三等分（纵向条目 + 阶梯缩进）、无编造数据、
+  非满版品牌色收尾、标题不贴分类。
+  关于材质：第 13 条要求数材质，这里的喻体是单据，单据本身就没有材质——**所以 0 材质在这一个喻体下不判负**，
+  换成「台面 / 展墙 / 物料」这类有材质的喻体，这套就不成立了，必须补材质。
+  没材质靠什么立住：规则线系统 + 数值驱动的大小层级（118 / 92 / 76）+ 明度节奏，三样缺一样就塌。
+  四条替换线：
+  1. 品牌名、城市、邮箱全部换成真的。邮箱写的是 `studio.example`——`.example` 是保留顶级域，
+     永远不会有人收到，所以可以直接打开演示；也正因为是占位，忘了换就等于没有联系方式。
+  2. 三档的价格与"包含/周期/不含"换成你的真实口径；档名换成你行业里真会说的词。
+  3. 价格字号靠 .rate 的两个修饰类控制（lead / mid，完整写法见 css/style.css 末尾几条规则），
+     最贵那档给 lead：字号最大是信息驱动，不是装饰。
+     不要用 nth-of-type 定位——增删档位时会错位。
+  4. "不接的活"这一块整块换成你的负面清单。没有这一块，报价页就只剩一张价目表。
+  中文项目请按 references/anti-ai-slop.md 5.2 换中文字体（本模板用系统栈是为了零依赖）。
+-->
+<link rel="stylesheet" href="css/style.css">
+<!-- 渐进增强的开关：CSS 的入场动画全部挂在 html.js 下，没这段就永远不生效。
+     写 head 里是为了赶在首屏绘制前完成，否则会先显示再隐藏、闪一下。
+     用 classList 增删，不要写 className = "js" —— 那是整体覆盖，
+     会把 no-js 和用户后来加的 theme 类一起抹掉。 -->
+<script>var d = document.documentElement; d.classList.remove("no-js"); d.classList.add("js");</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead__id">
+    <span class="masthead__mark">Brand</span>
+    <span class="masthead__sub">小团队，接得下，也敢拒</span>
+  </div>
+  <div class="masthead__meta">
+    <span>报价单</span>
+    <span>2026 年 12 月版</span>
+    <span class="masthead__no">编号 BND&#8209;Q&#8209;001</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="lede">
+    <div class="lede__main">
+      <h1 class="lede__title">按片子报，不按小时</h1>
+      <p class="lede__body">你给素材和用途，我给一个总价、一个交片日。中间不加工时，不加隐藏项。改稿超过约定版数才另算，那一栏写在下面。</p>
+    </div>
+    <aside class="lede__note">
+      <p>这份单子只管两件事：多少钱，什么时候交。</p>
+      <p>报完不满意不用解释，不回也行。</p>
+    </aside>
+  </section>
+
+  <section class="rates" aria-labelledby="rates-h">
+    <h2 class="rates__h" id="rates-h">按你要的东西分</h2>
+
+    <article class="rate">
+      <div class="rate__head">
+        <h3 class="rate__name">口播 · 讲解</h3>
+        <p class="rate__price"><span class="rate__cur">¥</span><span class="rate__num">1,800</span><span class="rate__from">起 / 一条</span></p>
+      </div>
+      <p class="rate__what">一个人对着镜头讲话，剪到能直接发。适合知识号、课程切片、企业内训。</p>
+      <dl class="rate__spec">
+        <div><dt>包含</dt><dd>脚本梳理、补拍机位、字幕、两版修改</dd></div>
+        <div><dt>周期</dt><dd>3 个工作日</dd></div>
+        <div><dt>不含</dt><dd>场地、妆造、需要出外景的段落</dd></div>
+      </dl>
+    </article>
+
+    <article class="rate rate--in2 rate--lead">
+      <div class="rate__head">
+        <h3 class="rate__name">品牌成片</h3>
+        <p class="rate__price"><span class="rate__cur">¥</span><span class="rate__num">12,000</span><span class="rate__from">起 / 一条</span></p>
+      </div>
+      <p class="rate__what">产品要能看清，讲的人要像真的用过。三分钟以内，给展会、官网首页、投放用。</p>
+      <dl class="rate__spec">
+        <div><dt>包含</dt><dd>分镜、棚拍或上门、调色、三版修改</dd></div>
+        <div><dt>周期</dt><dd>10 个工作日</dd></div>
+        <div><dt>不含</dt><dd>演员、道具采买、跨城差旅</dd></div>
+      </dl>
+    </article>
+
+    <article class="rate rate--in3 rate--mid">
+      <div class="rate__head">
+        <h3 class="rate__name">系列短剧</h3>
+        <p class="rate__price"><span class="rate__cur">¥</span><span class="rate__num">3,800</span><span class="rate__from">起 / 集</span></p>
+      </div>
+      <p class="rate__what">一集一个钩子，接得上、能连播。宣传、招商、地方文化这类题材我们接得最多。</p>
+      <dl class="rate__spec">
+        <div><dt>包含</dt><dd>剧本、角色设定、分镜、成片</dd></div>
+        <div><dt>周期</dt><dd>按集排期，五集起接</dd></div>
+        <div><dt>不含</dt><dd>真人演员档期、外景审批</dd></div>
+      </dl>
+    </article>
+  </section>
+
+  <section class="refuse">
+    <div class="refuse__inner">
+      <h2 class="refuse__h">不接的活</h2>
+      <ul class="refuse__list">
+        <li>
+          <h3>三天要一条爆款</h3>
+          <p>爆不爆我保证不了。能保证的是它不难看、不假、不像模板。要冲量去投流，别来找我拍。</p>
+        </li>
+        <li>
+          <h3>手机随手拍，要电影感</h3>
+          <p>手机能拍好，但要有光、有位置、有人提前摆过。素材不够我会直说，不会硬剪一版糊弄你。</p>
+        </li>
+        <li>
+          <h3>把别人的片子改改当原创</h3>
+          <p>这种单子出事是必然的，签了合同也一样。要原创，我从头拍。</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2 class="how__h">先看素材，再给数</h2>
+    <ol class="how__steps">
+      <li>
+        <span class="how__no">01</span>
+        <h3>把素材和用途发我</h3>
+        <p>手上有多少画面、要发在哪、给谁看。一句话说不清也没关系，发链接就行。</p>
+      </li>
+      <li>
+        <span class="how__no">02</span>
+        <h3>我判断能不能拍</h3>
+        <p>缺什么我列给你：补拍哪些镜头、要不要场地、剧本要不要重写。</p>
+      </li>
+      <li>
+        <span class="how__no">03</span>
+        <h3>总价和交片日写成一张单</h3>
+        <p>跟这一页同一个格式，该多少写多少，加价项全部列在纸上。</p>
+      </li>
+      <li>
+        <span class="how__no">04</span>
+        <h3>你确认，付一半，开工</h3>
+        <p>交片当天付清。改稿超过约定版数按次收，不预先扣。</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="surcharge">
+    <h2 class="surcharge__h">哪些要加钱</h2>
+    <p class="surcharge__note">提前写清，开工后不再变。报价单上没写的项，我不会事后加。</p>
+    <table class="surcharge__table">
+      <caption>加价项一览</caption>
+      <thead>
+        <tr><th scope="col">加价项</th><th scope="col">什么情况</th><th scope="col">加多少</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">加急</th><td data-label="什么情况">排期压到五个工作日内</td><td data-label="加多少">总价加四成</td></tr>
+        <tr><th scope="row">真人出镜</th><td data-label="什么情况">要演员、要场地、要妆造</td><td data-label="加多少">按实际报，不打包</td></tr>
+        <tr><th scope="row">多语字幕</th><td data-label="什么情况">中英之外每多一种</td><td data-label="加多少">每条六百</td></tr>
+        <tr><th scope="row">二次改稿</th><td data-label="什么情况">超过约定版数之后</td><td data-label="加多少">每次三百</td></tr>
+      </tbody>
+    </table>
+    <p class="surcharge__foot">以上为不含税价，有效期至 2027 年 1 月 5 日。超期重新排期报价。</p>
+  </section>
+
+  <section class="contact">
+    <div class="contact__inner">
+      <h2 class="contact__h">报个价，两天给</h2>
+      <p class="contact__body">发素材链接和用途，不用先聊一轮需求。我看完直接回一张报价单，能不能拍、多少钱、什么时候交，都在纸上。</p>
+      <a class="contact__mail" href="mailto:hello@studio.example">hello@studio.example</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Brand</span>
+  <span>城市 · 2026</span>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

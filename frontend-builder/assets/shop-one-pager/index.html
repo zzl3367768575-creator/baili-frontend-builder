@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>老王打印 · 价目表 · 学校东门步行 5 分钟</title>
+<meta name="description" content="A4 黑白 0.3 元起，文件微信发来，到店直接取。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!--
+  小店单页模板 · 一屏讲完：店名、价目、怎么来
+
+  适用：打印店、餐馆、维修、家教、理发这类"附近的人看到、打个电话就上门"的页面。
+  不适用：要卖货的电商页、要登录的后台（后者用 admin-dashboard）。
+
+  改这四样就能变成你的店：
+  1. <title> 和 meta description —— 微信里别人看到的就是这两行字
+  2. 店名、副标题、价目表的行
+  3. 电话（tel: 后面的数字）、微信、地址（地图链接的 keyword）
+  4. js/app.js 顶部的 HOURS —— 营业时间，按周几改
+
+  几个已经定下来的决定，别改回去：
+  - 表格三列在手机上直接放得下，不做卡片化。卡片化之后没法一眼比价，而比价是这页唯一的用途。
+  - 电话是 tel: 链接，字号比正文大一档。手机上一半的人不会去复制号码。
+  - 价格 tabular-nums 右对齐、用红色。数字不对齐的价目表看着像假的。
+  - 圆角是 0。这是贴墙上的价目表，不是 App 卡片。
+  - 顶部那条红线是出血的，靠负 margin 顶到纸张边缘。改 padding 记得同步改它。
+-->
+
+<main class="sheet">
+
+  <header class="head">
+    <h1 class="head__name">老王打印</h1>
+    <p class="head__line">A4 · A3 · 证件照 · 装订　|　学校东门往北 50 米</p>
+    <p class="head__status" id="status" data-open="true">营业时间 8:30–21:00</p>
+  </header>
+
+  <section class="block" aria-labelledby="h-price">
+    <h2 class="block__h" id="h-price">价目</h2>
+    <table class="price">
+      <caption>单价，量大另算</caption>
+      <thead>
+        <tr>
+          <th scope="col">项目</th>
+          <th scope="col">规格</th>
+          <th scope="col" class="price__num">价格</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">黑白打印</th><td>A4 单面</td><td class="price__num">0.3 元</td></tr>
+        <tr><th scope="row">黑白打印</th><td>A4 双面</td><td class="price__num">0.5 元</td></tr>
+        <tr><th scope="row">复印</th><td>A4 单面</td><td class="price__num">0.2 元</td></tr>
+        <tr><th scope="row">彩色打印</th><td>A4 单面</td><td class="price__num">1.5 元</td></tr>
+        <tr><th scope="row">彩色打印</th><td>A3 单面</td><td class="price__num">3 元</td></tr>
+        <tr><th scope="row">证件照</th><td>一寸 8 张</td><td class="price__num">5 元</td></tr>
+        <tr><th scope="row">胶装</th><td>一本</td><td class="price__num">3 元</td></tr>
+        <tr><th scope="row">骑马钉</th><td>一份</td><td class="price__num">1 元</td></tr>
+        <tr><th scope="row">海报</th><td>A3 彩喷</td><td class="price__num">8 元</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block" aria-labelledby="h-way">
+    <h2 class="block__h" id="h-way">怎么来</h2>
+    <ul class="ways">
+      <li class="ways__row">
+        <span class="ways__k">地址</span>
+        <span class="ways__v">
+          <a class="ways__map" href="https://uri.amap.com/search?keyword=示例大学东门">学校东门往北 50 米，红招牌</a>
+          <span class="ways__tip">点开直接导航</span>
+        </span>
+      </li>
+      <li class="ways__row">
+        <span class="ways__k">电话</span>
+        <span class="ways__v">
+          <a class="ways__tel" href="tel:13800000000">138 0000 0000</a>
+        </span>
+      </li>
+      <li class="ways__row">
+        <span class="ways__k">微信</span>
+        <span class="ways__v">
+          laowang-dayin
+          <span class="ways__tip">文件直接发这，不用跑一趟</span>
+        </span>
+      </li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>今天要的文件，发微信，到店直接拿，不用等。</p>
+  </footer>
+
+</main>
+
+<script src="js/app.js"></script>
+</body>
+</html>

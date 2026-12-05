@@ -1,0 +1,649 @@
+/* 报价单 · 模板
+   形态：一份装订的报价单。三档不做并列卡片，做成纵向条目 + 阶梯缩进，
+   价格字号随价格量级变化（越贵越大），这是信息驱动的层级，不是装饰。
+   整页零图片、零 web 字体请求：靠规则线、数值层级、明度交替立住。 */
+
+:root {
+  --paper: #f7f4ef;
+  --paper-2: #ebe4d8;
+  --ink: #191613;
+  --ink-2: #514a40;
+  --rule: #dad2c4;
+  --seal: #a8372a;
+
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+  --sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  --gutter: clamp(20px, 5vw, 64px);
+  --gap: 8px;
+  --radius: 6px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  font-feature-settings: "kern" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+p { margin: 0; }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 3px;
+}
+
+/* ---------- 抬头 ---------- */
+
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px var(--gutter) 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead__id {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.masthead__mark {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.masthead__sub {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.masthead__meta {
+  display: flex;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.masthead__no { color: var(--seal); }
+
+/* ---------- 首屏 ---------- */
+
+.lede {
+  padding: 88px var(--gutter) 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 56px;
+  align-items: end;
+}
+
+.lede__title {
+  font-size: clamp(44px, 7vw, 94px);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.lede__body {
+  margin-top: 32px;
+  max-width: 26em;
+  font-size: 17px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.lede__note {
+  padding-left: 24px;
+  padding-bottom: 8px;
+  border-left: 1px solid var(--rule);
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+
+.lede__note p + p { margin-top: 16px; }
+
+/* ---------- 三档 ---------- */
+
+.rates {
+  padding: 0 var(--gutter) 104px;
+  border-top: 1px solid var(--rule);
+}
+
+.rates__h {
+  padding: 40px 0 8px;
+  font-size: 14px;
+  font-family: var(--sans);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--ink-2);
+}
+
+.rate {
+  --pz: 76px;
+  padding: 40px 0 32px;
+  border-top: 1px solid var(--rule);
+}
+
+/* 字号随价格量级走：最贵那档最大。用类标记，不用 nth-of-type，增删档位不会错位 */
+.rates > .rate--lead { --pz: 118px; }
+.rates > .rate--mid { --pz: 92px; }
+
+.rate__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.rate__name {
+  font-size: clamp(24px, 2.6vw, 32px);
+  letter-spacing: 0.01em;
+}
+
+.rate__price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--serif);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-right: -0.04em;
+}
+
+.rate__cur {
+  font-size: calc(var(--pz) * 0.32);
+  color: var(--seal);
+  align-self: flex-start;
+  padding-top: 0.22em;
+  line-height: 1;
+}
+
+.rate__num {
+  font-size: var(--pz);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+}
+
+.rate__from {
+  font-size: 12px;
+  font-family: var(--sans);
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.rate__what {
+  margin-top: 16px;
+  max-width: 30em;
+  font-size: 16px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.rate__spec {
+  margin: 24px 0 0;
+  display: grid;
+  gap: 8px;
+  max-width: 42em;
+}
+
+.rate__spec > div {
+  display: grid;
+  grid-template-columns: 3.4em 1fr;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px dotted var(--rule);
+  font-size: 14px;
+}
+
+.rate__spec dt {
+  color: var(--ink-2);
+  letter-spacing: 0.06em;
+}
+
+.rate__spec dd {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* 阶梯缩进：右下阶梯，暗示档位递进 */
+.rate--in2 { margin-left: 4%; }
+.rate--in3 { margin-left: 8%; }
+
+/* ---------- 不接的活 ---------- */
+
+.refuse {
+  background-color: var(--ink);
+  color: var(--paper);
+  padding: 104px var(--gutter);
+}
+
+.refuse__inner { max-width: 62em; }
+
+.refuse__h {
+  font-size: clamp(32px, 4.4vw, 54px);
+  letter-spacing: 0.02em;
+}
+
+.refuse__list {
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.refuse__list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  gap: 48px;
+  align-items: start;
+  padding: 28px 0;
+  border-top: 1px solid rgba(247, 244, 239, 0.18);
+}
+
+.refuse__list h3 {
+  font-size: clamp(19px, 1.9vw, 24px);
+  color: var(--paper);
+  text-wrap: balance;
+}
+
+.refuse__list h3::before {
+  content: "×";
+  color: var(--seal);
+  margin-right: 12px;
+  font-family: var(--sans);
+  font-weight: 400;
+}
+
+.refuse__list p {
+  font-size: 15px;
+  line-height: 1.85;
+  color: rgba(247, 244, 239, 0.74);
+  text-wrap: pretty;
+}
+
+/* ---------- 流程 ---------- */
+
+.how {
+  padding: 104px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--paper-2);
+}
+
+.how__h {
+  font-size: clamp(30px, 3.8vw, 46px);
+  max-width: 18em;
+  text-wrap: balance;
+}
+
+.how__steps {
+  margin: 64px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
+  gap: 40px 32px;
+}
+
+/* 大屏按信息量给不等宽：判断类窄，开单那步宽 */
+@media (min-width: 900px) {
+  .how__steps {
+    grid-template-columns: 0.72fr 0.82fr 1.42fr 0.98fr;
+  }
+}
+
+.how__steps > li {
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+}
+
+.how__no {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--seal);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+}
+
+.how__steps h3 {
+  margin-top: 12px;
+  font-size: 19px;
+}
+
+.how__steps p {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* ---------- 加价表 ---------- */
+
+.surcharge {
+  padding: 104px var(--gutter);
+  background-color: var(--paper);
+}
+
+.surcharge__h {
+  font-size: clamp(30px, 3.8vw, 46px);
+}
+
+.surcharge__note {
+  margin-top: 16px;
+  max-width: 28em;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.surcharge__table {
+  width: 100%;
+  max-width: 48em;
+  margin-top: 48px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.surcharge__foot {
+  margin-top: 20px;
+  max-width: 40em;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.surcharge__table caption {
+  text-align: left;
+  padding-bottom: 12px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+}
+
+.surcharge__table th,
+.surcharge__table td {
+  text-align: left;
+  padding: 20px 16px 20px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+}
+
+.surcharge__table thead th {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 12px;
+}
+
+.surcharge__table tbody th {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 17px;
+  width: 20%;
+}
+
+.surcharge__table tbody td:last-child {
+  font-variant-numeric: tabular-nums;
+  color: var(--seal);
+  width: 26%;
+}
+
+/* ---------- 联系 ---------- */
+
+.contact {
+  background-color: var(--ink);
+  color: var(--paper);
+  padding: 128px var(--gutter) 112px;
+}
+
+.contact__inner { max-width: 46em; }
+
+.contact__h {
+  font-size: clamp(36px, 5vw, 64px);
+  text-wrap: balance;
+}
+
+.contact__body {
+  margin-top: 28px;
+  max-width: 26em;
+  font-size: 16px;
+  line-height: 1.8;
+  color: rgba(247, 244, 239, 0.72);
+}
+
+.contact__mail {
+  display: inline-block;
+  margin-top: 40px;
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.4vw, 28px);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  border-bottom: 1px solid var(--seal);
+  padding-bottom: 8px;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.contact__mail:hover {
+  color: var(--seal);
+}
+
+/* ---------- 页脚 ---------- */
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 24px var(--gutter) 40px;
+  font-size: 12px;
+  color: var(--ink-2);
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 进场（无 JS 时完整可见） ---------- */
+
+html.js .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+html.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 220ms ease-out, transform 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 通配兜底管过渡和动画；下面两条单独管 reveal —— 它的初始状态是 opacity:0，
+     光把时长压到 0 不够，必须直接给定最终状态。 */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.js .reveal,
+  html.js .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 打印：报价单就是要给人打印或存 PDF 的。两件事必须处理。
+   1. 打印时没有滚动，视口外的 .reveal 永远等不到 IntersectionObserver，会整段空白。
+   2. 深色块的背景默认不打印，但里面的文字是纸色（近白），打出来就是白底白字。
+      用 print-color-adjust 保住背景，比把整块改成白底黑字安全——后者要求块内
+      每一处描边、分隔线、文字色都跟着改，漏一处就是看不见的内容。 */
+@media print {
+  html.js .reveal,
+  html.js .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+  .refuse,
+  .contact {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* 一档报价被切在两页，读者得来回翻才知道"包含"属于哪一档 */
+  .rate,
+  .how__steps > li,
+  .surcharge__item {
+    break-inside: avoid;
+  }
+}
+
+/* ---------- 移动端 ---------- */
+
+@media (max-width: 767px) {
+  .masthead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .masthead__meta { gap: 16px; }
+
+  .lede {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-top: 56px;
+    padding-bottom: 48px;
+  }
+
+  .lede__note {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding-left: 0;
+    padding-top: 20px;
+    padding-bottom: 0;
+  }
+
+  .refuse__list > li {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 24px 0;
+  }
+
+  .rates { padding-bottom: 72px; }
+
+  .rate { --pz: 56px; }
+  .rates > .rate--lead { --pz: 72px; }
+  .rates > .rate--mid { --pz: 64px; }
+
+  /* 移动端取消阶梯缩进，缩进会把可用宽度压得太窄 */
+  .rate--in2,
+  .rate--in3 { margin-left: 0; }
+
+  /* 移动端档名与价格上下排：并排时 500px 宽会挤在一行且层级读不出来 */
+  .rate__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .rate__price { margin-right: 0; }
+
+  .rate__spec > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .refuse,
+  .how,
+  .surcharge,
+  .contact { padding-top: 72px; padding-bottom: 72px; }
+
+  .contact { padding-top: 88px; padding-bottom: 80px; }
+
+  /* 表格转卡片：display:block 后 caption 会塌成一字一行，必须给全宽 */
+  .surcharge__table,
+  .surcharge__table caption,
+  .surcharge__table thead,
+  .surcharge__table tbody,
+  .surcharge__table tr,
+  .surcharge__table th,
+  .surcharge__table td {
+    display: block;
+    width: 100%;
+  }
+
+  .surcharge__table caption { padding-bottom: 16px; }
+
+  .surcharge__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .surcharge__table tr {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .surcharge__table tbody th,
+  .surcharge__table tbody td,
+  .surcharge__table tbody td:last-child {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  /* 表头被隐藏后，值失去列语义，用 data-label 补回来 */
+  .surcharge__table tbody td::before {
+    content: attr(data-label) "　";
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+    opacity: 0.72;
+  }
+
+  .surcharge__table tbody th {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .surcharge__table tbody td:nth-child(2) {
+    font-size: 14px;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+  }
+
+  .surcharge__table tbody td:last-child {
+    font-size: 15px;
+  }
+}

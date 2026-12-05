@@ -1,0 +1,31 @@
+name: check
+
+on: [push, pull_request]
+
+jobs:
+  regression:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 78 项回归
+        working-directory: frontend-builder
+        run: python scripts/regression_check.py
+
+      - name: 四套模板自检（应 0 告警）
+        working-directory: frontend-builder
+        run: python scripts/frontend_lint.py assets --level INFO --allow-placeholders
+
+      - name: 对比度退出码（0=达标 2=没核）
+        working-directory: frontend-builder
+        shell: pwsh
+        run: |
+          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager")) {
+            python scripts/contrast_check.py "assets/$t/css/style.css"
+            if ($LASTEXITCODE -eq 1) { throw "$t 对比度不合格" }
+            if ($LASTEXITCODE -eq 2) { throw "$t 没法核（缺变量），不算通过" }
+          }

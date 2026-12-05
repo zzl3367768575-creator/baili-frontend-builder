@@ -1,0 +1,421 @@
+/* ===== 主题变量：改这几行就能换整页气质 ===== */
+:root {
+  --bg: #faf8f5;        /* 暖纸白，不用纯白 */
+  --surface: #f2ede6;   /* 面板，比底色深一档 */
+  --ink: #1a1714;       /* 主文本，也用作深色区块底 */
+  --ink-sub: #6b6259;   /* 次要文本 */
+  --line: #ddd5c9;      /* 分隔线 */
+  --accent: #b4442e;    /* 唯一的强调色（朱砂），只用于小面积 */
+  --radius: 8px;
+  --maxw: 1080px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+/* 导航是 sticky 的，点锚点跳过去会正好落在导航底下，标题被盖住。
+   scroll-margin-top 把落点往下推：值 = 导航高度（65）+ 8。
+   改了导航高度记得一起改这里，跑一遍 viewport_probe 会告诉你差多少。 */
+section[id] { scroll-margin-top: 76px; }
+
+body {
+  margin: 0;
+  /* 零依赖用系统栈；中文项目按 anti-ai-slop 5.2 换思源等字体，并做子集化 */
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+/* 全局焦点样式：去掉系统环必须给替代，否则键盘用户看不到焦点 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ===== 按钮 ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-size: 15px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.btn--primary { background: var(--ink); color: var(--bg); }
+.btn--primary:hover { background: var(--accent); }
+
+.btn--ghost { border-color: var(--line); color: var(--ink); }
+.btn--ghost:hover { border-color: var(--ink); }
+
+.btn--light { background: var(--bg); color: var(--ink); }
+.btn--light:hover { background: #fff; color: var(--accent); }
+
+/* ===== 导航 ===== */
+.nav {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  z-index: 30;
+}
+
+.nav__inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav__logo {
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav__links { display: flex; gap: 28px; }
+
+.nav__links a {
+  color: var(--ink-sub);
+  text-decoration: none;
+  font-size: 15px;
+  transition: color 160ms ease;
+}
+
+.nav__links a:hover { color: var(--ink); }
+
+.nav__toggle {
+  display: none;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* ===== 首屏：左右不对称，无渐变底 ===== */
+.hero {
+  padding: 104px 0 88px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 56px;
+  align-items: end;
+}
+
+.hero__title {
+  font-size: 52px;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.hero__side { padding-bottom: 8px; }
+
+.hero__desc {
+  max-width: 30em;
+  color: var(--ink-sub);
+  font-size: 16px;
+  margin: 0 0 28px;
+  text-wrap: pretty;
+}
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ===== 说明区块 ===== */
+.section { padding: 88px 0; }
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+.section__title {
+  font-size: 32px;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.section__note {
+  margin: 0;
+  color: var(--ink-sub);
+  font-size: 15px;
+  max-width: 26em;
+}
+
+/* 一大两小：不是三等分，主次分明 */
+.features {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.feature {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+
+.feature--lead {
+  grid-row: span 2;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.feature--lead h3 { font-size: 28px; margin-bottom: 20px; }
+
+.feature__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0;
+}
+
+.feature__list li {
+  position: relative;
+  padding: 12px 0 12px 20px;
+  color: var(--ink-sub);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+.feature__list li + li { border-top: 1px solid var(--line); }
+
+.feature__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(12px + 0.72em);
+  width: 6px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.feature__icon { color: var(--accent); margin-bottom: 16px; }
+
+.feature__icon svg { display: block; }
+
+.feature h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.feature p {
+  margin: 0;
+  color: var(--ink-sub);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+.feature code {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+  background: var(--bg);
+  padding: 1px 8px;
+  border-radius: 4px;
+}
+
+/* ===== 规格表：第二形态，替代四个大数字 ===== */
+.spec {
+  padding: 88px 0;
+  background: var(--surface);
+}
+
+.spec__title {
+  font-size: 32px;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+
+.spec__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 28px;
+}
+
+/* 桌面端不要动 caption 的 display：它一旦变成 block 就不再是 table-caption，
+   会被当成普通块塞进表头下面。只有表格自己降成 block 时才需要这条修复（见 768 断点）。 */
+.spec__table caption {
+  text-align: left;
+  color: var(--ink-sub);
+  font-size: 14px;
+  padding-bottom: 20px;
+}
+
+.spec__table th,
+.spec__table td {
+  text-align: left;
+  padding: 16px 20px 16px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-size: 15px;
+}
+
+.spec__table th {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+
+/* 两列就够：原来的"现状"列四行里三行都是"1 个"，是没有信息的一列（见 anti-ai-slop 7.5） */
+.spec__table td:first-child { width: 22%; }
+
+/* ===== 收尾：中性深色，不是满版品牌色 ===== */
+.cta {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 80px 0 64px;
+}
+
+.cta__inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.cta__title {
+  font-size: 34px;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+}
+
+.cta__desc { margin: 0; color: rgba(250, 248, 245, 0.7); }
+
+/* ===== 页脚：与收尾同属深色区，形成"浅-深"收束而不是孤零零一块色 ===== */
+.footer {
+  background: var(--ink);
+  color: rgba(250, 248, 245, 0.55);
+  border-top: 1px solid rgba(250, 248, 245, 0.12);
+  padding: 24px 0;
+}
+
+.footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+.footer__links { display: flex; gap: 20px; }
+
+.footer__links a {
+  color: rgba(250, 248, 245, 0.7);
+  text-decoration: none;
+}
+
+.footer__links a:hover { color: var(--bg); }
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  .nav__toggle { display: block; }
+
+  .nav__links {
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    gap: 0;
+    display: none;
+  }
+
+  .nav__links.is-open { display: flex; }
+
+  .nav__links a { padding: 16px 24px; }
+
+  .hero { padding: 64px 0 56px; }
+
+  .hero__inner { grid-template-columns: 1fr; gap: 28px; }
+
+  .hero__title { font-size: 34px; }
+
+  .section, .spec { padding: 60px 0; }
+
+  .section__title, .spec__title { font-size: 26px; }
+
+  .section__head { margin-bottom: 28px; }
+
+  /* 一大两小降为单列，大卡不再跨行 */
+  .features { grid-template-columns: 1fr; }
+
+  .feature--lead { grid-row: auto; }
+
+  /* 表格转卡片：注意 padding 权重——上面写的 td 是 0-0-1，
+     这里的 td:nth-child(n) 是 0-1-1，不加 nth-child 会被盖回去，
+     每行上方会凭空多出一段空白 */
+  .spec__table,
+  .spec__table tbody,
+  .spec__table tr,
+  .spec__table td { display: block; width: 100%; }
+
+  /* 表格降成 block 之后 caption 的宽度算不出来，一行一个汉字地往下排。
+     这里才需要写死 block + 100% —— 桌面端写这条会把 caption 挤到表头下面。 */
+  .spec__table caption { display: block; width: 100%; }
+
+  .spec__table thead { display: none; }
+
+  .spec__table tr {
+    border-bottom: 1px solid var(--line);
+    padding: 16px 0;
+  }
+
+  .spec__table td:nth-child(n) {
+    padding: 0 0 8px;
+    border: 0;
+    width: auto;
+  }
+
+  .spec__table td:first-child { font-weight: 600; }
+  .spec__table td:last-child { padding-bottom: 0; color: var(--ink-sub); }
+
+  .cta { padding: 56px 0 44px; }
+  .cta__title { font-size: 26px; }
+  .cta__inner { align-items: flex-start; }
+}
+
+/* 系统开了"减弱动态效果"时，去掉底色/文字的过渡。
+   不写这段，无头截图会截到过渡中间态，整页看起来发灰。 */
+@media (prefers-reduced-motion: reduce) {
+  /* 用通配兜底，不要一个个列选择器：以后加一个带动画的组件就得回来补一行，
+     漏一次就失效，而且漏掉的那次没人会发现。 */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

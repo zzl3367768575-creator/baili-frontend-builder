@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>产品落地页 · 模板</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!--
+    这是骨架模板，不是设计稿。它示范的是结构（区块排布、断点、无障碍属性），不是风格。
+
+    它在禁用清单上的真实状态，别当成"已经达标"：
+      做到的：无渐变底、无玻璃拟态、非三等分（一大两小）、无编造数据、标题不贴分类、无 emoji 图标。
+      没做到的：第 13 条（把"极简"当设计）。按"数三个数"：材质 0 种、深色块 1 个，
+                两个不合格——严格按规范，这个形态该回喻体重做。
+
+    停在"极简"形态是故意的：骨架要能塞进任何项目，不能自带某个行业的气质。
+    但直接拿这个上线，结果就是第 13 条描述的那种"看起来很干净、实际上没做决策"的页面。
+
+    交付前必须补两件事，否则别用这个骨架：
+      1. 给它一个能一句话说清的喻体（一份工作稿 / 一张海报 / 一块告示牌 / 一册样张），
+         然后让每个区块都能被这个喻体解释；材质和版式语言会跟着长出来。
+      2. 过 references/anti-ai-slop.md 第 13 条的数三个数，和第 14 条。
+         注意结尾那块深色是全页唯一的重音：把它换成浅色，如果页面立刻显得没收尾，
+         说明前面缺起伏——这时该去加开场的深色呼应，而不是把结尾这块加厚。
+
+    用法：替换文案与配色，保留结构与断点处理。
+    中文项目请按 references/anti-ai-slop.md 5.2 换中文字体（本模板用系统栈是为了零依赖）。
+  -->
+</head>
+<body>
+  <!-- 导航：链接词要换成行业里真会说的词，不要直译区块名（"特性/数据/介绍"） -->
+  <header class="nav">
+    <div class="nav__inner">
+      <a href="#top" class="nav__logo">Brand</a>
+      <nav class="nav__links" id="navLinks" aria-label="页面导航">
+        <a href="#features">怎么用</a>
+        <a href="#spec">规格</a>
+        <a href="#cta">联系</a>
+      </nav>
+      <button type="button" class="nav__toggle" id="navToggle" aria-label="展开菜单" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 首屏：左右不对称，不用渐变底，靠字号与留白立住 -->
+  <section class="hero" id="top">
+    <div class="container hero__inner">
+      <h1 class="hero__title">把想法做成<br />能上线的前端页面</h1>
+      <div class="hero__side">
+        <p class="hero__desc">
+          一套可以整页替换的落地页骨架：导航、首屏、说明区块、规格表、联系区。
+          改文案和配色就能用，不需要构建工具。
+        </p>
+        <div class="hero__actions">
+          <a href="#cta" class="btn btn--primary">开始替换</a>
+          <a href="#features" class="btn btn--ghost">看结构</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 说明区块：一大两小，不是三等分；标题说事，不贴"核心特性"这类分类 -->
+  <section class="section" id="features">
+    <div class="container">
+      <header class="section__head">
+        <h2 class="section__title">骨架别动，内容全换</h2>
+        <p class="section__note">其余的结构、断点与无障碍属性可以直接保留。</p>
+      </header>
+      <div class="features">
+        <article class="feature feature--lead">
+          <div class="feature__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M4 6h16M4 12h10M4 18h13" />
+            </svg>
+          </div>
+          <div>
+            <h3>文案：先说清给谁看</h3>
+            <ul class="feature__list">
+              <li>首屏标题写具体的事，不写“赋能”“一站式”“无缝”</li>
+              <li>标题不数数量（这四样 / 三件事 / 三大优势），也不贴分类</li>
+              <li>导航用行业里真会说的词，不把区块名直译成目录</li>
+              <li>数字必须有出处；没有来源就删掉，空位比假数据好</li>
+            </ul>
+          </div>
+        </article>
+        <article class="feature">
+          <div class="feature__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" />
+            </svg>
+          </div>
+          <h3>配色：一个强调色就够</h3>
+          <p>改 <code>:root</code> 里的变量。底色、墨色、一条朱砂，别再叠渐变。</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" />
+            </svg>
+          </div>
+          <h3>区块：留表格这类第二形态</h3>
+          <p>全页只有段落和卡片就显得平。规格表、时间轴、编号系统都算。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 规格表：这里原本是四个大数字（120+ / 98% / 24/7）。编造的效果数据一律要删，
+       换成页面本身可验证的真实属性，顺便给出"第二形态"的写法 -->
+  <section class="spec" id="spec">
+    <div class="container">
+      <h2 class="spec__title">这份骨架的实际规格</h2>
+      <table class="spec__table">
+        <caption>以下都是模板自身的真实属性。换成你的项目时，请同样只写能核实的数字。</caption>
+        <thead>
+          <tr><th scope="col">项目</th><th scope="col">现状与说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>外部依赖</td><td>零。无构建、无框架、无 CDN 请求，双击就能打开</td></tr>
+          <tr><td>样式文件</td><td>一个，主题变量集中在文件顶部，改配色只动那几行</td></tr>
+          <tr><td>断点</td><td>一个，768px 以下降为单列</td></tr>
+          <tr><td>脚本</td><td>一个，只负责移动端菜单开合；禁用 JS 也能读完全页</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 收尾：中性深色，不是满版品牌色；按钮反白。深墨一直延续到页脚 -->
+  <section class="cta" id="cta">
+    <div class="container cta__inner">
+      <div>
+        <h2 class="cta__title">先说你要做什么</h2>
+        <p class="cta__desc">把情况讲一遍，我们看看能不能帮上。</p>
+      </div>
+      <!-- 邮箱是占位：`.example` 是保留顶级域，永远不会有人收到。
+           上线前必须换成真的，否则等于没有联系方式。 -->
+      <a href="mailto:hi@studio.example" class="btn btn--light">写邮件</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year"></span> Brand. 保留所有权利。</span>
+      <nav class="footer__links" aria-label="页脚导航">
+        <a href="#top">回到顶部</a>
+        <a href="#features">怎么用</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

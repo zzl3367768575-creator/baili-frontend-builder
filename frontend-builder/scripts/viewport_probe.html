@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>视口探针 · viewport_probe</title>
+<!--
+  用法：
+  1) 把本文件复制到目标页面同级目录
+  2) 用无头浏览器截图读取结果（见 references/verification-gates.md 第 5 节）
+     & $edge --headless=new --disable-gpu --force-device-scale-factor=1 `
+       --hide-scrollbars --window-size=900,1600 --virtual-time-budget=6000 `
+       --screenshot="probe.png" "file:///.../viewport_probe.html?src=index.html&w=500"
+  3) 关键判据：scrollW <= vw 即无横向溢出；否则列出的元素就是罪魁
+
+  第二条断言（锚点落点）：
+    页面有 position: sticky / fixed 且贴住顶部的头部时，逐个把**导航链接指向的**
+    锚点 scrollIntoView，量它落点的 top。落在头部高度以内就是被盖住了 —— 这类问题
+    截图看不出来（截图时页面在顶部，头部正好盖在首屏），只有点导航才暴露。
+    修法是给目标加 scroll-margin-top，值略大于头部高度。
+
+    只测 href="#…" 指向的目标，不测页面上每一个 [id]：#process-title 这种
+    纯标题锚点没人点，测它只会刷出一片假 FAIL。
+    结果三态：绿=PASS、红=FAIL、灰=（未测）。「未测」不是通过——
+    没有贴顶头部、或页面没有锚点链接时，这一条本来就没得测。
+
+  参数：
+    src  目标页相对路径，默认 index.html
+    w    模拟视口宽度，默认 500（Windows 无头窗口最小约 492，不要低于 500）
+-->
+<style>
+  body { margin: 0; background: #fff; font: 15px/1.6 ui-monospace, Consolas, monospace; }
+  #out { margin: 0; padding: 12px; white-space: pre-wrap; word-break: break-all; }
+  #out .ok { color: #0a7d35; font-weight: 700; }
+  #out .bad { color: #b03a2b; font-weight: 700; }
+  /* 第三态：没测。灰色，既不给绿也别给红——「没测」不是「通过」。 */
+  #out .skip { color: #6b6459; font-weight: 700; }
+  #f { position: absolute; left: -10000px; top: 0; border: 0; }
+</style>
+</head>
+<body>
+<pre id="out">measuring…</pre>
+<iframe id="f" src="index.html"></iframe>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var src = q.get('src') || 'index.html';
+  var w = parseInt(q.get('w'), 10) || 500;
+  var f = document.getElementById('f');
+  var out = document.getElementById('out');
+
+  f.style.width = w + 'px';
+  f.style.height = '900px';
+  f.src = src;
+
+  f.addEventListener('load', function () {
+    var d, win;
+    try {
+      d = f.contentDocument;
+      win = f.contentWindow;
+    } catch (e) {
+      out.textContent = '无法读取 iframe（file:// 跨文件访问被拦）。\n' +
+        '截图命令需加 --allow-file-access-from-files';
+      return;
+    }
+
+    var vw = win.innerWidth;
+    var sw = d.documentElement.scrollWidth;
+    var lines = [];
+    lines.push('src=' + src + '  iframeCssWidth=' + w);
+    lines.push('vw=' + vw + '  scrollW=' + sw + '  bodyW=' + Math.round(d.body.getBoundingClientRect().width));
+    lines.push(sw <= vw ? '结论：无横向溢出（PASS）' : '结论：存在横向溢出（FAIL），以下为越界元素');
+
+    var all = d.querySelectorAll('*');
+    var bad = 0;
+    var clippedCount = 0;
+    // 元素在可滚动/裁剪的容器里（横向滚动的表格、overflow: hidden 的卡片），
+    // 它比视口宽是设计如此，不会撑大文档，不能算越界。不排掉的话，
+    // 结论写着 PASS、下面却列一屏 red flag，用户会去改一张本来正确的表格。
+    function isClipped(el) {
+      var p = el.parentElement;
+      while (p && p !== d.documentElement) {
+        var ox = win.getComputedStyle(p).overflowX;
+        if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') return true;
+        p = p.parentElement;
+      }
+      return false;
+    }
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var r = el.getBoundingClientRect();
+      if (r.width > vw + 1 || r.right > vw + 1) {
+        if (isClipped(el)) { clippedCount++; continue; }
+        bad++;
+        if (bad <= 40) {
+          lines.push('  ' + el.tagName.toLowerCase() +
+            (el.className && typeof el.className === 'string' ? '.' + el.className.trim().replace(/\s+/g, '.') : '') +
+            '  w=' + Math.round(r.width) + '  right=' + Math.round(r.right));
+        }
+      }
+    }
+    if (bad === 0) lines.push('  （无）');
+    if (bad > 40) lines.push('  …共 ' + bad + ' 个，仅显示前 40 个');
+    if (clippedCount > 0) {
+      lines.push('  另有 ' + clippedCount + ' 个元素在可滚动容器内（横向表格等），不计越界');
+    }
+
+    // --- 第二条断言：锚点落点会不会被贴顶的头部盖住 ---
+    // 只认横跨大半个视口的条状头部。左侧 sticky 侧边栏同样贴顶、高度整页，
+    // 但宽度只有两三百像素，它不挡锚点落点，不能被算进来。
+    var headH = 0;
+    var headEls = [];
+    var heads = d.querySelectorAll('*');
+    for (var j = 0; j < heads.length; j++) {
+      var hEl = heads[j];
+      var hCs = win.getComputedStyle(hEl);
+      if (hCs.position !== 'sticky' && hCs.position !== 'fixed') continue;
+      var hRect = hEl.getBoundingClientRect();
+      // 只算此刻真正贴住顶部的那一层：已经滚走的、贴在底部的都不算。
+      if (Math.abs(hRect.top) > 1) continue;
+      if (hRect.width < vw * 0.6) continue;
+      if (hRect.height > win.innerHeight * 0.5) continue;
+      headEls.push(hEl);
+      if (hRect.height > headH) headH = Math.round(hRect.height);
+    }
+
+    if (headH === 0) {
+      lines.push('');
+      lines.push('锚点遮挡：没有贴顶的 sticky/fixed 头部，这一条没有可测的对象（未测）');
+    } else {
+      lines.push('');
+      lines.push('贴顶头部高度 H=' + headH + 'px，逐个量导航锚点的落点：');
+      // 只测「点了导航真的会滚过去」的目标。把页面上每个 [id] 都测一遍的话，
+      // 一堆纯标题锚点（#process-title）也会被报遮挡——根本没人点它们。
+      var anchors = [];
+      var seenIds = {};
+      var links = d.querySelectorAll('a[href^="#"]');
+      for (var li = 0; li < links.length; li++) {
+        var href = links[li].getAttribute('href') || '';
+        if (href.length < 2) continue;               // 光一个 # 是回到顶部
+        var targetId = decodeURIComponent(href.slice(1));
+        if (seenIds[targetId]) continue;
+        seenIds[targetId] = 1;
+        var targetEl = d.getElementById(targetId);
+        if (targetEl) anchors.push(targetEl);
+      }
+      var covered = 0;
+      var checked = 0;
+      var tested = 0;
+      var startY = win.scrollY;
+      // 页面写了 scroll-behavior: smooth 时，scrollIntoView 是异步动画：
+      // 紧接着读 rect 拿到的还是滚动前的位置，全部误判成“没遮住”。
+      // 测量期间强制瞬时滚动，结束再恢复。
+      var prevBehavior = d.documentElement.style.scrollBehavior;
+      d.documentElement.style.scrollBehavior = 'auto';
+      for (var k = 0; k < anchors.length; k++) {
+        var aEl = anchors[k];
+        if (win.getComputedStyle(aEl).position === 'fixed') continue;
+        // 头部自己内部的元素（菜单容器、汉堡按钮）本来就在顶部，不是锚点落点。
+        var insideHead = false;
+        for (var m = 0; m < headEls.length; m++) {
+          if (headEls[m] !== aEl && headEls[m].contains(aEl)) { insideHead = true; break; }
+        }
+        if (insideHead) continue;
+        try { aEl.scrollIntoView({ block: 'start' }); } catch (e) { aEl.scrollIntoView(); }
+        tested++;
+        var aTop = Math.round(aEl.getBoundingClientRect().top);
+        var atBottom = win.scrollY + win.innerHeight >= d.documentElement.scrollHeight - 2;
+        if (checked < 10) {
+          lines.push('    #' + aEl.id + '  top=' + aTop + (atBottom ? '  (已到底)' : ''));
+          checked++;
+        }
+        if (aTop >= 0 && aTop < headH - 1 && !atBottom) {
+          covered++;
+          if (covered <= 20) {
+            lines.push('    #' + aEl.id + '  落点 top=' + aTop + '  被 ' + headH + 'px 头部盖住');
+          }
+        }
+      }
+      d.documentElement.style.scrollBehavior = prevBehavior;
+      win.scrollTo(0, startY);
+      // 一个锚点都没量到时不能说「没有锚点被遮住」——那是句空话，
+      // 和「0 个文件的 ✅」一样：没测过的不叫通过。
+      if (tested === 0) {
+        lines.push('  结论：头部存在，但页面没有 href="#…" 的锚点链接（未测）');
+      } else if (covered === 0) {
+        lines.push('  结论：测了 ' + tested + ' 个锚点，没有一个落进 ' + headH + 'px 头部范围（PASS）');
+      } else {
+        lines.push('  结论：测了 ' + tested + ' 个，' + covered + ' 个锚点被遮住（FAIL）→ 给这些目标加 scroll-margin-top: ' +
+          (headH + 8) + 'px');
+        lines.push('  注：落点 top 为负说明该元素滚不动（已在视口外或不可滚动），不算遮挡。');
+      }
+    }
+
+    out.innerHTML = '';
+    lines.forEach(function (line) {
+      var span = document.createElement('span');
+      if (line.indexOf('（PASS）') > -1) span.className = 'ok';
+      else if (line.indexOf('（FAIL') > -1) span.className = 'bad';
+      else if (line.indexOf('（未测）') > -1) span.className = 'skip';
+      span.textContent = line + '\n';
+      out.appendChild(span);
+    });
+  });
+})();
+</script>
+</body>
+</html>

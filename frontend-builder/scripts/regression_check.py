@@ -1,0 +1,1071 @@
+#!/usr/bin/env python3
+"""误报回归：拿"人类正常写法"去扫，必须一条不报。
+
+    python scripts/regression_check.py
+
+为什么需要这个文件：`frontend_lint.py` 的每条规则都是拿"自己写的东西"调出来的，
+那些东西本来就按规范写，当然全过。真正的问题是拿别人写的、正常的、没用这套规范做
+的页面去扫，会不会一片红。
+
+误报比漏报致命。漏报只是没抓到，-review 时会有人看见；误报会让人不信这个工具，
+然后把它整个关掉——那时后面所有规则都失效了。所以这里存了五种常见的人类写法：
+
+    bootstrap   Bootstrap 栅格 + navbar，最常见的建站方式
+    tailwind    utility class 堆叠，无自定义 CSS
+    legacy      table 布局 + 内联样式 + onclick，早期企业站
+    cn-prose    中文技术文案，满是"最大宽度""唯一入口""最低版本"
+    shop-page   小店单页，电话用 13800000000 这类全 0 占位号
+    plain-js    普通 JS，含 testimonials / testing 这类 test 开头的词
+
+除 plain-js 允许报 DEBUG 外，其余五项必须 0 报。
+后半段还有几条"必须报出来"的样本，防止把规则收窄到失效。
+"""
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from frontend_lint import (  # noqa: E402
+    MARKUP_EXTS,
+    SCAN_EXTS,
+    check_page_links,
+    collect_files,
+    detect_blind_spots,
+    scan_file,
+)
+from contrast_check import parse_color  # noqa: E402
+
+# 每种样本都应该 0 报。写这些的时候想的是"一个正常上班的人会怎么写"。
+CLEAN = {
+    "index.html": """<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>某某科技 - IT 支持服务</title>
+<meta name="description" content="为企业提供稳定的 IT 支持服务">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-light">
+  <div class="container">
+    <a class="navbar-brand" href="/">某某科技</a>
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link" href="/products">产品</a></li>
+      <li class="nav-item"><a class="nav-link" href="/about">关于</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="container py-5">
+  <div class="row">
+    <div class="col-md-6"><h2>我们的服务</h2>
+      <p>为企业提供稳定的 IT 支持服务，响应时间 4 小时。</p></div>
+    <div class="col-md-6"><img src="office.jpg" alt="办公环境" class="img-fluid"></div>
+  </div>
+</div>
+</body></html>
+""",
+    "tailwind.html": """<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品名称</title><meta name="description" content="一句话说明">
+</head>
+<body class="bg-white text-slate-900">
+<div class="mx-auto max-w-6xl px-4 py-12">
+  <h1 class="text-4xl font-bold tracking-tight">产品名称</h1>
+  <p class="mt-4 text-lg text-slate-600">一句话说明这个产品解决什么问题。</p>
+  <a href="/start" class="mt-8 inline-block rounded-md bg-slate-900 px-6 py-3 text-white">开始使用</a>
+</div>
+</body></html>
+""",
+    "legacy.html": """<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>某某机械有限公司</title></head>
+<body>
+<table width="960" align="center" cellpadding="0" cellspacing="0">
+  <tr><td><img src="logo.gif" alt="公司logo" width="120" height="40"></td>
+      <td align="right"><a href="/">首页</a> | <a href="/products">产品中心</a>
+      | <a href="/contact">联系我们</a></td></tr>
+  <tr><td colspan="2"><h1>机械设备制造商</h1></td></tr>
+  <tr><td colspan="2">
+      <p>公司成立于 2003 年，位于山东，主要生产各类机械配件。</p>
+      <form action="/contact" method="post">
+        <label for="name">姓名</label><input id="name" name="name" type="text">
+        <button type="submit">发送</button>
+      </form></td></tr>
+</table>
+</body></html>
+""",
+    "cn-prose.html": """<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>如何测量网页性能</title>
+<meta name="description" content="一篇讲测量方法的文章">
+</head>
+<body>
+<article>
+<h1>如何测量网页性能</h1>
+<p>正文最大宽度设为 1200px，这是全站唯一的阅读入口。</p>
+<p>最低支持版本是 Chrome 88，再低就没有 ResizeObserver 了。</p>
+<p>最近一次测试中，最多的请求数是 43 个。最后请把结果保存下来。</p>
+<p>图表最大可显示 12 条，最多 3 列。</p>
+<ul>
+  <li>✓ 支持导出 Excel</li>
+  <li>✗ 不支持离线</li>
+  <li>★ 综合评分 4.8</li>
+  <li>※ 需另购配件</li>
+  <li>● 已上线</li>
+  <li>① 第一步</li>
+  <li>→ 前往设置</li>
+</ul>
+</article>
+</body></html>
+""",
+    "shop-page.html": """<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>老王打印 · 价目表 · 学校东门</title></head>
+<body>
+<h1>老王打印</h1>
+<p>营业时间 8:30–21:00</p>
+<a href="tel:13800000000">138 0000 0000</a>
+</body></html>
+""",
+    "plain.js": """const testimonials = document.querySelectorAll(".testimonial");
+testimonials.forEach((el) => el.classList.add("is-ready"));
+function toFahrenheit(c) { return (c * 9) / 5 + 32; }
+const testingModes = ["cold", "warm"];
+export { toFahrenheit, testingModes };
+""",
+    # 反面教材靠中文引号圈起来——引号里是在说"别写这个"，不是真的在用
+    "quoted.html": """<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>引用</title></head>
+<body>
+<p>标题里不要写“赋能”“一站式”“无缝”，也别把标题写成“这四样”。</p>
+</body></html>
+""",
+    # 100vh 双写 + reduced-motion 兜底都是正确写法，一条都不许报
+    "vh-ok.css": """.hero {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; }
+}
+[hidden] { display: none !important; }
+""",
+    # `transition: none` 是关掉动画，不是有动画。同一类断言位置错误：
+    # `\s*` 退成 0 会让 `(?!none)` 落在空格上，把 none 当成动画。
+    "transition-none.css": """.card { transition: none; animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; }
+}
+""",
+    # SCSS 变量在 4 网格上，引用处无字面值可查——不该报
+    "scss-ok.scss": """$pad: 16px;
+$gap: 24px;
+
+.card {
+  padding: $pad;
+  gap: $gap;
+}
+""",
+    # ---- 边界正例：看着像问题，其实不是 ----
+    # CLEAN 里以前全是"常规正例"，挑的都是写得规规矩矩的页面。
+    # 于是 transition: none 这种"长得很像坏写法"的正例从没进来过，
+    # 断言落在错误位置三个月都没人发现。这一批专治这个。
+    "edge-alt-empty.html": """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>图</title></head>
+<body><img src="a.jpg" alt=""></body></html>
+""",
+    "edge-anchor-hash.html": """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>锚</title></head>
+<body><a href="#section">跳到正文</a><h2 id="section">正文</h2></body></html>
+""",
+    # 属性值里出现 `>` 是合法的。`[^>]*` 会在这里截断，让排在后面的 alt / rel 一个都看不见。
+    "edge-attr-gt.html": """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>比较</title></head>
+<body>
+<img src="a.jpg" title="尺寸 1200 > 800" alt="对比图">
+<button type="button" title="a > b">切换</button>
+<a href="#team" target="_blank" rel="noopener noreferrer" title="a > b">团队</a>
+<h2 id="team">团队</h2>
+</body></html>
+""",
+    "edge-outline-ok.css": """.a { outline: 2px solid #1a4d8f; outline-offset: 2px; }
+""",
+    "edge-border-max.css": """.a { border-width: 2px; max-width: 640px; min-height: 0; }
+""",
+    "edge-small-gap.css": """.a { padding: 2px; gap: 0; margin: 0 auto; }
+""",
+    "edge-important-ok.css": """[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+""",
+    "edge-cjk-quote.html": """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>引</title></head>
+<body><p>模板里写着不写“赋能”、不写“一站式”，这是反面教材的引用。</p></body></html>
+""",
+}
+
+# 这些必须报出来，且规则名要对得上。收窄规则时防止收过头。
+DIRTY = {
+    "ad-copy.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>广告</title></head>
+<body><p>我们是国内最大的机械设备制造商，全市最低价，行业第一品牌。</p>
+<p>唯一选择，国家级认证，遥遥领先。</p></body></html>
+""",
+        {"SUPERLATIVE"},
+    ),
+    "slop.css": (
+        """body { font-family: Inter, sans-serif; }
+.hero { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+""",
+        {"AI_SLOP"},
+    ),
+    "bad-links.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>坏链接</title></head>
+<body><nav><a href="#">首页</a><a href="#">产品</a></nav>
+<img src="a.png"></body></html>
+""",
+        {"LINK", "A11Y"},
+    ),
+    # 同一个坏链接的五种写法。HTML5 允许不加引号、属性名大小写不敏感——
+    # 检查只认一种写法，等于给绕过留门。
+    "attr-style-links.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>写法变体</title></head>
+<body>
+<a href=# >无引号</a>
+<A HREF="#">大写属性名</A>
+<a href='#'>单引号</a>
+<a href = "#" >等号两边空格</a>
+<a href=javascript:void(0)>无引号伪协议</a>
+</body></html>
+""",
+        {"LINK"},
+    ),
+    "many-fonts.css": (
+        """:root {
+  --font-a: "Noto Serif SC", serif;
+  --font-b: "Noto Sans SC", sans-serif;
+  --font-c: "LXGW WenKai", cursive;
+}
+""",
+        {"FONT_COUNT"},
+    ),
+    "off-grid-spacing.css": (
+        """:root {
+  --pad: 22px;
+}
+.card {
+  padding: 10px 15px;
+  margin-bottom: 6px;
+}
+.legal { margin: 0; border: 1px solid #ddd; }
+""",
+        {"SPACING"},
+    ),
+    "file-protocol.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>模块</title></head>
+<body><div id="app"></div>
+<script type="module" src="app.js"></script></body></html>
+""",
+        {"FILE_PROTOCOL"},
+    ),
+    "ai-copy.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>文案病</title></head>
+<body>
+<h2>先拍这四样</h2>
+<p>我们提供一站式服务，从拍摄到剪辑全都包了。</p>
+<p>我们不改编技艺，只改变它被看见的方式。</p>
+<p>把想法交给我们，剩下的交给时间。</p>
+</body></html>
+""",
+        {"COPY_BUZZ", "COPY_COUNT", "COPY_PARALLEL"},
+    ),
+    "ascii-quote.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>引号</title></head>
+<body><p>标题里不要写"赋能"这种词。</p></body></html>
+""",
+        {"COPY_QUOTE"},
+    ),
+    "handoff-comment.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>交接</title></head>
+<body>
+<!--
+  改号：tel: 后两处还没换
+  别改回去：承诺区大字
+-->
+<p>电话 <a href="tel:13900000001">139 0000 0001</a></p>
+</body></html>
+""",
+        {"HANDOFF"},
+    ),
+    "mobile-vh.css": (
+        """.hero {
+  min-height: 100vh;
+  padding: 48px 24px;
+}
+""",
+        {"VIEWPORT_HEIGHT"},
+    ),
+    "important-abuse.css": (
+        """.card { color: #c00 !important; }
+""",
+        {"IMPORTANT"},
+    ),
+    # 单文件组件：<template> 的文案病与 <style scoped> 的间距要一起抓到
+    "component.vue": (
+        """<template>
+  <section>
+    <h2>三件事</h2>
+    <p>我们提供赋能方案。</p>
+  </section>
+</template>
+
+<style scoped>
+.card { padding: 10px; }
+</style>
+""",
+        {"COPY_COUNT", "COPY_BUZZ", "SPACING"},
+    ),
+    # SCSS 变量值不在 4 网格上，要报——但报的理由得是"变量值不合规"，
+    # 不能把它当成 CSS 的 gap 属性
+    "scss-var.scss": (
+        """$pad: 10px;
+$gap: 14px;
+""",
+        {"SPACING"},
+    ),
+    "emoji-icons.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>功能</title></head>
+<body><div class="features">
+<p>🚀 极速部署</p><p>✨ 一键美化</p><p>🎯 精准投放</p></div></body></html>
+""",
+        {"AI_SLOP"},
+    ),
+    "real-phone.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>联系</title></head>
+<body><p>咨询电话 13812345678</p></body></html>
+""",
+        {"PERSONAL_INFO"},
+    ),
+    "xss.vue": (
+        """<template><div v-html="raw"></div></template>
+<script setup lang="ts">
+const raw = '<b>hi</b>'
+</script>
+""",
+        {"SECURITY"},
+    ),
+    # 小程序：!important 照查（纯 CSS 优先级问题，与平台无关）。
+    "important.wxss": (
+        """.fix { margin-bottom: 20px !important; }
+""",
+        {"IMPORTANT"},
+    ),
+    # .vue 跑在浏览器里，100vh 的地址栏问题真实存在。
+    "vh.vue": (
+        """<template><div class="hero">x</div></template>
+<style scoped>
+.hero { height: 100vh; }
+</style>
+""",
+        {"VIEWPORT_HEIGHT"},
+    ),
+    # `:focus { outline: none }` 自己就是"去掉焦点环"，不能当成替代样式。
+    # 这里写错过一次：负向前瞻漏吃了空白，把 none 当成了合法 outline。
+    # `data-alt` / `aria-alt` 不是 alt；`\b` 认 `-` 为边界，会把它们当成有 alt。
+    "data-alt.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>图</title></head>
+<body><img src="a.jpg" data-alt="装饰"></body></html>
+""",
+        {"A11Y"},
+    ),
+    "focus-none.css": (
+        """.a { outline: none; }
+:focus { outline: none; }
+""",
+        {"A11Y"},
+    ),
+    # 一刀切禁掉 Inter 之后，模型会整体转向 Space Grotesk——换个马甲还是同一个默认值。
+    "grotesk.css": (
+        """.t { font-family: "Space Grotesk", sans-serif; }
+""",
+        {"AI_SLOP"},
+    ),
+    # `\b` 在中文和数字之间**不成立**（中文也是 \w）：「电话13800138000」是最自然的写法，
+    # 用 `\b1[3-9]\d{9}\b` 会让这条规则在中文站上整整漏掉一半。
+    "cn-phone.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>联系</title></head>
+<body><p>咨询电话13800138000，随时打。</p></body></html>
+""",
+        {"PERSONAL_INFO"},
+    ),
+    "cn-idcard.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>证</title></head>
+<body><p>证件110105199001011234</p></body></html>
+""",
+        {"PERSONAL_INFO"},
+    ),
+    # `href=""` 是「先占位、回头补」的典型形态，点了一下没反应，和 `href="#"` 一样是死链。
+    "empty-href.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>空</title></head>
+<body><a href="">详情</a></body></html>
+""",
+        {"LINK"},
+    ),
+    # HTML5 属性值可以不写引号：`type=module` 同样会被 file:// 的 CORS 拦掉。
+    "naked-module.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>模块</title></head>
+<body><script type=module src=a.js></script></body></html>
+""",
+        {"FILE_PROTOCOL"},
+    ),
+    # JS 里粘密钥常写成模板字符串（要在里面拼变量），只认单双引号就漏了。
+    "secret-tpl.js": (
+        "const apiKey = `sk_live_8f2a9c4e7b1d6a3f`;\n",
+        {"SECRET"},
+    ),
+    # 反过来：属性值里带 `>` 时，排在前面的 title 不能遮蔽后面真正缺的东西，
+    # `title="type=x"` 里的假 type 也不能当真有 type。
+    "attr-gt-missing.html": (
+        """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>比较</title></head>
+<body>
+<img src="a.jpg" title="尺寸 1200 > 800">
+<a href="/x" title="a > b" target="_blank">外链</a>
+<button title="type=x">切换</button>
+</body></html>
+""",
+        {"A11Y", "LINK_REL"},
+    ),
+}
+
+# plain.js 里没有 console，所以连 DEBUG 都不该有；这里留个口子给以后加样本。
+ALLOWED = {"plain.js": set()}
+
+
+def _anchor(title: str) -> str:
+    """GitHub 目录锚点：小写、去标点、**每个空格各转一个 -**。
+
+    第一版写成 `re.sub(r"\\s+", "-")`，把连续空格并成一个 -，于是
+    `等价写法：规则写对 ≠ 写法收全` 被算成 `…规则写对-写法收全`，
+    和目标里真实的 `…规则写对--写法收全` 对不上——误报了两个断链。
+    探测器自己错了，文档是对的。
+    """
+    s = re.sub(r"[^\w\u4e00-\u9fff\s-]", "", title.strip().lower())
+    return re.sub(r"\s", "-", s)
+
+
+def run():
+    tmp = Path(tempfile.mkdtemp(prefix="fb-regress-"))
+    failed = 0
+
+    print("— 正常写法：应 0 报 —")
+    for name, body in CLEAN.items():
+        p = tmp / name
+        p.write_text(body, encoding="utf-8")
+        hits = scan_file(p)
+        bad = [h for h in hits if h[2] not in ALLOWED.get(name, set())]
+        if bad:
+            failed += 1
+            print(f"  ✗ {name}：误报 {len(bad)} 条")
+            for level, lineno, rule, msg in bad:
+                print(f"      [{level}] {rule} 行{lineno}: {msg[:70]}")
+        else:
+            print(f"  ✓ {name}")
+
+    print("— 问题样本：必须报出来 —")
+    for name, (body, want) in DIRTY.items():
+        p = tmp / name
+        p.write_text(body, encoding="utf-8")
+        got = {h[2] for h in scan_file(p)}
+        missing = want - got
+        if missing:
+            failed += 1
+            print(f"  ✗ {name}：漏报 {sorted(missing)}（实际报到 {sorted(got) or '无'}）")
+        else:
+            print(f"  ✓ {name} → {sorted(want)}")
+
+    # scan_file 支持某个扩展名，不等于命令行能收到这种文件。
+    # 这里走一遍真实入口 collect_files：一条 COPY 之外的失配都能拦住。
+    print("— 命令行入口：扩展名要真的被收集 —")
+    cli_dir = tmp / "_cli"
+    cli_dir.mkdir()
+    # 这份清单写死，不从 SCAN_EXTS 生成——从被测集合生成等于自己验自己。
+    ext_cases = [
+        ".html", ".htm", ".css", ".scss", ".less", ".sass", ".styl",
+        ".js", ".vue", ".jsx", ".ts", ".tsx", ".wxml", ".wxss",
+    ]
+    for i, ext in enumerate(ext_cases):
+        (cli_dir / f"f{i}{ext}").write_text("", encoding="utf-8")
+    got_exts = {p.suffix for p in collect_files(cli_dir, SCAN_EXTS)}
+    missing_exts = set(ext_cases) - got_exts
+    if missing_exts:
+        failed += 1
+        print(f"  ✗ SCAN_EXTS 收不到 {sorted(missing_exts)}：scan_file 支持这些文件，命令行却扫不到")
+    else:
+        print(f"  ✓ {len(ext_cases)} 种扩展名全部进入扫描")
+
+    # 集合里有这个扩展名，不等于标签检查真的为它跑。
+    # 扩展名清单曾在四个地方各写一份，加 .htm 时漏了两处：.html 报缺 alt、.htm 一条都不报，
+    # 报告还写着「扫描完成」。这里对每个标记扩展名都实际扫一遍。
+    print("— 每个标记扩展名都要真的走标签检查 —")
+    tag_probe = '<html lang="zh-CN"><body><img src="a.png"></body></html>\n'
+    silent_exts = []
+    for ext in sorted(MARKUP_EXTS):
+        p = tmp / f"_mk{ext.replace('.', '_')}{ext}"
+        p.write_text(tag_probe, encoding="utf-8")
+        if "A11Y" not in {h[2] for h in scan_file(p)}:
+            silent_exts.append(ext)
+    if silent_exts:
+        failed += 1
+        print(f"  ✗ {sorted(silent_exts)} 在 MARKUP_EXTS 里，但标签检查没跑（缺 alt 都没报）")
+    else:
+        print(f"  ✓ {len(MARKUP_EXTS)} 种标记扩展名都报出了缺 alt")
+
+    # 跨文件：reduce 开关写在别的文件里，这个文件就不该再报「没写 reduce」。
+    # 真实项目几乎都是 base.css 写一次、components 只写 transition。
+    print("— 跨文件：reduce 开关写在同项目的另一个文件里 —")
+    cross_dir = tmp / "_cross"
+    cross_dir.mkdir()
+    (cross_dir / "components.css").write_text(".card { transition: transform .2s; }", encoding="utf-8")
+    (cross_dir / "base.css").write_text(
+        "@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }",
+        encoding="utf-8",
+    )
+    motion_rules = {h[2] for h in scan_file(cross_dir / "components.css", reduced_motion_seen=True)}
+    if "MOTION" in motion_rules:
+        failed += 1
+        print("  ✗ 另一个文件里有 reduce 开关，仍然报了 MOTION（跨文件误报）")
+    else:
+        print("  ✓ 有 reduce 开关时不报 MOTION")
+    # 反过来：确实没有的时候必须还报，否则这条规则就废了。
+    (cross_dir / "plain.css").write_text(".card { transition: transform .2s; }", encoding="utf-8")
+    if "MOTION" not in {h[2] for h in scan_file(cross_dir / "plain.css", reduced_motion_seen=False)}:
+        failed += 1
+        print("  ✗ 没有 reduce 开关也不报 MOTION（规则失效）")
+    else:
+        print("  ✓ 确实没有 reduce 开关时照样报")
+
+    # A11Y 的 outline / :focus-visible 也是同一个拆法：reset 去掉、focus 补回。
+    (cross_dir / "reset.css").write_text("a, button { outline: none; }", encoding="utf-8")
+    (cross_dir / "focus.css").write_text(
+        "a:focus-visible { outline: 2px solid #1a4d8f; }", encoding="utf-8"
+    )
+    a11y_rules = {h[2] for h in scan_file(cross_dir / "reset.css", focus_style_seen=True)}
+    if "A11Y" in a11y_rules:
+        failed += 1
+        print("  ✗ 另一个文件里有 :focus-visible，仍然报了 A11Y（跨文件误报）")
+    else:
+        print("  ✓ 有 :focus-visible 时不报 A11Y")
+    (cross_dir / "nooutline.css").write_text("a { outline: none; }", encoding="utf-8")
+    if "A11Y" not in {h[2] for h in scan_file(cross_dir / "nooutline.css")}:
+        failed += 1
+        print("  ✗ 去掉了 outline 又没有任何焦点样式，也不报 A11Y（规则失效）")
+    else:
+        print("  ✓ 真没有焦点样式时照样报 A11Y")
+
+    # 页间链接：多页站的死链，单页扫描里一个字都查不到。
+    print("— 页间链接：指向不存在的页面 —")
+    page_dir = tmp / "_pages"
+    page_dir.mkdir()
+    home = page_dir / "index.html"
+    home.write_text('<a href="about.html">关于</a>', encoding="utf-8")
+    if "PAGE_LINK" not in {h[3] for h in check_page_links([home])}:
+        failed += 1
+        print("  ✗ 指向不存在的 about.html，却没报 PAGE_LINK")
+    else:
+        print("  ✓ 指向不存在的页面时报 PAGE_LINK")
+    (page_dir / "about.html").write_text("<p>关于</p>", encoding="utf-8")
+    if "PAGE_LINK" in {h[3] for h in check_page_links([home])}:
+        failed += 1
+        print("  ✗ 页面已经存在了还报 PAGE_LINK（误报）")
+    else:
+        print("  ✓ 页面存在时不报")
+    # 无引号 href 也要走同一条检查：HTML5 允许省略引号，
+    # 而 DEAD_HREF_RE 早就支持了无引号——两条规则对同一个属性支持度不一致就是个洞。
+    naked = page_dir / "naked.html"
+    naked.write_text("<a href=missing.html>缺</a>", encoding="utf-8")
+    if not any("missing.html" in h[4] for h in check_page_links([naked])):
+        failed += 1
+        print("  ✗ 无引号 href=missing.html 没进页间链接检查")
+    else:
+        print("  ✓ 无引号 href 也查得到")
+
+    # 告警里给的代码是「照抄就行」还是「抄了照样红」？后者比不报还糟：
+    # 用户按你说的做，工具还在报，只能得出"这工具在乱报"的结论，然后关掉它。
+    # 所以这两段代码必须自己过一遍自己的规则。
+    print("— 告警给的代码：抄进去必须清零 —")
+    fix_dir = tmp / "_fixup"
+    fix_dir.mkdir()
+    fixed = fix_dir / "style.css"
+    fixed.write_text(
+        ".card { transition: background-color .2s, transform .2s; }\n"
+        ".card:hover { background-color: #eee; transform: translateY(-2px); }\n"
+        "button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }\n"
+        "@media (prefers-reduced-motion: reduce) {\n"
+        "  *, *::before, *::after {\n"
+        "    animation-duration: .01ms !important;\n"
+        "    animation-iteration-count: 1 !important;\n"
+        "    transition-duration: .01ms !important;\n"
+        "    scroll-behavior: auto !important;\n"
+        "  }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    left = scan_file(fixed)
+    if left:
+        failed += 1
+        print(f"  ✗ 照告警给的代码改完还剩 {[h[2] for h in left]}：建议本身是错的")
+    else:
+        print("  ✓ 照抄 reduce / focus-visible 代码后 0 条")
+
+    # transition: all 的建议要能算出「这块到底在变什么」，而且不能把兄弟元素算进来。
+    print("— transition: all 的建议要落在真的在变的属性上 —")
+    tail_dir = tmp / "_tail"
+    tail_dir.mkdir()
+    tail = tail_dir / "card.css"
+    tail.write_text(
+        ".card { transition: all .3s; }\n"
+        ".card:hover { background-color: #eee; transform: translateY(-2px); }\n"
+        ".card-inner:hover { border-color: red; }\n",
+        encoding="utf-8",
+    )
+    msgs = [h[3] for h in scan_file(tail) if h[2] == "MOTION" and "transition: all" in h[3]]
+    if not msgs:
+        failed += 1
+        print("  ✗ transition: all 没报 MOTION（规则失效）")
+    elif "background-color" not in msgs[0] or "transform" not in msgs[0]:
+        failed += 1
+        print(f"  ✗ 建议里没有真正在变的属性：{msgs[0][:90]}")
+    elif "border-color" in msgs[0]:
+        failed += 1
+        print("  ✗ `.card-inner:hover` 的 border-color 混进了 `.card`：前缀匹配没卡边界")
+    else:
+        print("  ✓ 给出 background-color / transform，且没混入兄弟元素的 border-color")
+
+    # 断掉的引用要把「最近的 id」指出来。只说「没有对应 id」等于让用户回去翻全文，
+    # 而那两个 id 就在同一个文件里，差的就是一次字符串比对。
+    print("— 断掉的引用要指出最接近的那个 id —")
+    ref_dir = tmp / "_refs"
+    ref_dir.mkdir()
+    ref = ref_dir / "index.html"
+    ref.write_text(
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>关于</title></head>\n'
+        '<body>\n<a href="#contact">联系我们</a>\n<section id="contact-us">x</section>\n'
+        '<label for="email">邮箱</label>\n<input id="email-address">\n'
+        '</body></html>\n',
+        encoding="utf-8",
+    )
+    joined = " | ".join(h[3] for h in scan_file(ref) if h[2] in {"LINK", "A11Y"})
+    if "contact-us" not in joined:
+        failed += 1
+        print("  ✗ 锚点 #contact 没指出最近的 #contact-us，用户还得自己翻 id")
+    elif "email-address" not in joined:
+        failed += 1
+        print("  ✗ label[for=email] 没指出最近的 #email-address")
+    else:
+        print("  ✓ #contact → #contact-us、for=email → #email-address 都给了候选")
+
+    # 半角标点：映射是唯一的，就该直接写出来。
+    print("— 半角标点直接给全角写法 —")
+    punct_dir = tmp / "_punct"
+    punct_dir.mkdir()
+    punct = punct_dir / "index.html"
+    punct.write_text("<p>价格,数量</p>\n", encoding="utf-8")
+    pmsgs = [h[3] for h in scan_file(punct) if h[2] == "COPY"]
+    if not pmsgs:
+        failed += 1
+        print("  ✗ 中文里夹半角逗号没报 COPY")
+    elif "，" not in pmsgs[0]:
+        failed += 1
+        print(f"  ✗ 没给出全角写法：{pmsgs[0][:60]}")
+    else:
+        print("  ✓ 报了「,」→「，」")
+
+    # 压缩过的 HTML 整页只有几行，40 个 style= 全挤在一行里。
+    # 按「这一行有就 +1」数，永远到不了「>3」的阈值，这条规则在压缩版页面上等于不存在。
+    print("— 同一行的多个内联 style 要逐个计数 —")
+    inline_dir = tmp / "_inline"
+    inline_dir.mkdir()
+    packed = inline_dir / "packed.html"
+    packed.write_text(
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>x</title></head>\n'
+        '<body><p style="a:1">a</p><p style="a:2">b</p><p style="a:3">c</p><p style="a:4">d</p></body></html>\n',
+        encoding="utf-8",
+    )
+    if "INLINE_STYLE" not in {h[2] for h in scan_file(packed)}:
+        failed += 1
+        print("  ✗ 一行里 4 个 style= 只数成 1 次（压缩版 HTML 永远到不了阈值）")
+    else:
+        print("  ✓ 4 个 style= 数成 4 次")
+
+    # 单文件交付页把样式全写在 <style> 里，是最常见的交付形态。
+    # 样式规则原来一律按扩展名判断，.html 整片跳过——这种页面一条间距都查不到。
+    print("— 单文件交付页：<style> 块里的样式也要查 —")
+    inline_dir = tmp / "_inlinestyle"
+    inline_dir.mkdir()
+    one_pager = inline_dir / "one-pager.html"
+    one_pager.write_text(
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>单页</title>\n'
+        "<style>\n"
+        ".hero { min-height: 100vh; padding: 6px; }\n"
+        "</style>\n"
+        "</head><body><p>内容</p></body></html>\n",
+        encoding="utf-8",
+    )
+    inline_rules = {h[2] for h in scan_file(one_pager)}
+    want_inline = {"SPACING", "VIEWPORT_HEIGHT"}
+    if not want_inline <= inline_rules:
+        failed += 1
+        print(f"  ✗ <style> 块里的样式没查到 {sorted(want_inline - inline_rules)}——单文件交付页等于没查")
+    else:
+        print("  ✓ <style> 块里的间距与 100vh 都查到了")
+    # 反过来：reduce 开关写在同一份 <style> 里，就不该再报「没写 reduce」。
+    reduced_one = inline_dir / "with-reduce.html"
+    reduced_one.write_text(
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>单页</title>\n'
+        "<style>\n"
+        ".card { transition: opacity .2s; }\n"
+        "@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }\n"
+        "</style>\n"
+        "</head><body><p>内容</p></body></html>\n",
+        encoding="utf-8",
+    )
+    if "MOTION" in {h[2] for h in scan_file(reduced_one)}:
+        failed += 1
+        print("  ✗ <style> 里写了 reduce 仍报 MOTION（只看了整份 text，没看 style 块）")
+    else:
+        print("  ✓ <style> 里写了 reduce 就不再报 MOTION")
+
+    # 注释掉的旧代码不是有效声明。遗留的 `/* .hero { padding: 6px } */` 会报出
+    # 一个早就不存在的间距；`<script>` 里 `// <img>` 会报缺 alt，而它永远不会进 DOM。
+    print("— 注释里的旧代码不算数，字符串里的算 —")
+    cmt_dir = tmp / "_comments"
+    cmt_dir.mkdir()
+    (cmt_dir / "legacy.css").write_text(
+        "/* .hero { padding: 6px; min-height: 100vh; } */\na { color: red; }\n",
+        encoding="utf-8",
+    )
+    stale = {h[2] for h in scan_file(cmt_dir / "legacy.css")}
+    if stale:
+        failed += 1
+        print(f"  ✗ 注释掉的旧声明仍被当成有效样式：{sorted(stale)}")
+    else:
+        print("  ✓ 注释里的旧声明不算数")
+
+    inline_page = cmt_dir / "inline.html"
+    inline_page.write_text(
+        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>x</title>\n'
+        "<style>\n"
+        "/* .hero { padding: 6px } */\n"
+        "a { color: red; }\n"
+        "</style>\n"
+        "</head><body>\n"
+        "<script>\n"
+        '// <img src="old.png">\n'
+        "const tpl = '<img src=\"new.png\">';\n"
+        "</script>\n"
+        "</body></html>\n",
+        encoding="utf-8",
+    )
+    alt_lines = [h[1] for h in scan_file(inline_page)
+                 if h[2] in {"A11Y", "SPACING", "VIEWPORT_HEIGHT"}]
+    if alt_lines == [9]:
+        print("  ✓ <script> 注释里的标签不算，字符串里的算")
+    else:
+        failed += 1
+        print(f"  ✗ 报在第 {alt_lines} 行，应只报第 9 行（第 8 行是 JS 注释，第 3 行是 CSS 注释）")
+
+    # 能力边界表是人手写的，盲区自检是脚本从内容反推的。两边原来靠人记着对齐——
+    # 表里写着「查不到」、脚本却念不出来，用户看到的就只有「无问题」。
+    # 这里造一份带全部盲区特征的项目，把表和数据扣在一起。
+    print("— 能力边界表与盲区自检对齐 —")
+    spot_dir = tmp / "_blind"
+    spot_dir.mkdir()
+    (spot_dir / "page.html").write_text(
+        '<div class="p-4 mt-2"><img src="a.png" alt=""></div>\n', encoding="utf-8")
+    (spot_dir / "nest.scss").write_text(".a { margin: { top: 6px; } }\n", encoding="utf-8")
+    (spot_dir / "vars.scss").write_text("$pad: 10px;\n.b { padding: $pad; }\n", encoding="utf-8")
+    (spot_dir / "app.js").write_text("el.innerHTML = '<img src=\"' + u + '\">';\n", encoding="utf-8")
+    (spot_dir / "page.wxss").write_text(".c { padding: 6rpx; }\n", encoding="utf-8")
+    (spot_dir / "sfc.vue").write_text(
+        '<template><p>x</p></template>\n<style lang="scss">.a { padding: 6px; }</style>\n',
+        encoding="utf-8")
+    said = " ｜ ".join(f"{name}：{why}" for name, why in
+                       detect_blind_spots(list(collect_files(spot_dir, SCAN_EXTS))))
+    # 左边是样本里放进去的特征，右边是脚本必须念出来的字样
+    expect_spots = {
+        "原子化 class": "原子化 CSS",
+        "属性嵌套": "属性嵌套",
+        "SFC 预处理器": "单文件组件里的预处理器",
+        "变量引用": "变量引用",
+        "JS 拼 HTML": "JS 里拼的 HTML",
+        "rpx": "rpx",
+    }
+    silent = [k for k, v in expect_spots.items() if v not in said]
+    if silent:
+        failed += 1
+        print(f"  ✗ 这些盲区脚本没念出来：{silent}——表里写着查不到，报告却像在说没问题")
+    else:
+        print(f"  ✓ {len(expect_spots)} 类盲区全部由脚本自己报出")
+
+    # 反过来：文档表里标「查不到 / 不查 / 不适用 / 部分」的每一行，
+    # 都要能在上面这份自检里找到对应项。表里新加一行而忘了加检测器，这里就红。
+    row_to_spot = {
+        "`.js` / `.ts`": "JS 里拼的 HTML",
+        "SCSS 属性嵌套": "属性嵌套",
+        "SCSS 变量引用": "变量引用",
+        "Tailwind": "原子化 CSS",
+        "微信小程序": "rpx",
+    }
+    guide = Path(__file__).resolve().parent.parent / "references" / "stack-guidance.md"
+    # 只看「状态」那一列。说明列里出现「注释掉的不查」这类字眼会把一行误判成盲区——
+    # 判据得认列，不能认整行里的字样。
+    table_rows = []
+    for line in guide.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) < 4:
+            continue
+        if re.search(r"查不到|不查|不适用|部分", cells[2]):
+            table_rows.append(cells[1])
+    uncovered = []
+    for cell in table_rows:
+        key = next((k for k in row_to_spot if k in cell), None)
+        if key is None or row_to_spot[key] not in said:
+            uncovered.append(cell)
+    if uncovered:
+        failed += 1
+        print(f"  ✗ 表里这些行没有对应的自检：{uncovered}")
+    else:
+        print(f"  ✓ 表里 {len(table_rows)} 条盲区都有脚本念得出来")
+
+    # 默认档必须是 WARN。默认 ERROR 的话，用户跑一条命令只见得到 2 类规则，
+    # 文档就得写「必须加 --level WARN」——那是默认值选错，不是用户记性差。
+    print("— 默认档就是自检档 —")
+    lvl_dir = tmp / "_level"
+    lvl_dir.mkdir()
+    (lvl_dir / "index.html").write_text(
+        '<html lang="zh-CN"><head><meta charset="utf-8"><title>x</title></head>'
+        '<body><img src="a.png"></body></html>\n', encoding="utf-8")
+    cli = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve().parent / "frontend_lint.py"), str(lvl_dir)],
+        capture_output=True, text=True, encoding="utf-8")
+    if "[WARN]" not in cli.stdout:
+        failed += 1
+        print("  ✗ 不带 --level 时没报 WARN——默认档选错了，文档就得教用户加参数")
+    else:
+        print("  ✓ 不带 --level 也报 WARN（默认就是自检档）")
+
+    # INFO 被默认档过滤掉时要主动说一声。FILE_PROTOCOL 在里面：
+    # 双击交付的页面用了 type="module"，打开就是白页——不该是「加参数才有的消息」。
+    (lvl_dir / "module.html").write_text(
+        '<html lang="zh-CN"><head><meta charset="utf-8"><title>演示</title>'
+        '<script type="module" src="app.js"></script></head><body><p>x</p></body></html>\n',
+        encoding="utf-8")
+    cli2 = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve().parent / "frontend_lint.py"), str(lvl_dir)],
+        capture_output=True, text=True, encoding="utf-8")
+    if "INFO 未显示" not in cli2.stdout:
+        failed += 1
+        print("  ✗ 默认档过滤掉 INFO 时一声没吭——FILE_PROTOCOL 那条永远看不到")
+    else:
+        print("  ✓ INFO 被过滤时有提示，FILE_PROTOCOL 不会被静默吞掉")
+
+    # 对比度脚本原来只认 `#rrggbb`：`#fff`、`rgb()` 一律「跳过」，退出码还是 0。
+    # 而质量门写的是「contrast_check.py：全部达 AA」——跳过就被当成了通过。
+    print("— 对比度：颜色写得出来就要算得出来 —")
+    parse_cases = {
+        "#fff": (255, 255, 255),
+        "#00aaff": (0, 170, 255),
+        "rgb(0 170 255)": (0, 170, 255),
+        "rgba(0,0,0,.5)": (0, 0, 0),
+        "hsl(210 100% 50%)": (0, 128, 255),
+    }
+    bad_parse = [v for v, want in parse_cases.items() if parse_color(v) != want]
+    if bad_parse:
+        failed += 1
+        print(f"  ✗ 这些颜色写法解析不出来：{bad_parse}——用了它们的项目会被「跳过」")
+    else:
+        print(f"  ✓ {len(parse_cases)} 种颜色写法都解析得出")
+
+    # 只有硬编码颜色、没有变量时，退出码必须是 2（没核），不能是 0（通过）。
+    cdir = tmp / "_contrast"
+    cdir.mkdir()
+    (cdir / "hardcoded.css").write_text(".a { color: #777; background: #fff; }\n", encoding="utf-8")
+    cres = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve().parent / "contrast_check.py"),
+         str(cdir / "hardcoded.css")],
+        capture_output=True, text=True, encoding="utf-8")
+    if cres.returncode != 2:
+        failed += 1
+        print(f"  ✗ 全是硬编码颜色的文件返回 {cres.returncode}，应当是 2（跳过不等于通过）")
+    else:
+        print("  ✓ 没法核的时候返回 2，不会被当成通过")
+
+    # 路由表是「什么活读哪几份」的入口。漏两份的后果不是文档少了，
+    # 是**按表走的人永远读不到**——compliance-standards（合规红线）和
+    # stack-guidance（Vue/React/小程序全要用）都曾整份不在表里。
+    print("— 路由表要覆盖全部 references —")
+    skill_dir = Path(__file__).resolve().parent.parent
+    skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    if "## 决定之后" in skill_md and "## 工作流" in skill_md:
+        route = skill_md.split("## 决定之后")[1].split("## 工作流")[0]
+        refs = sorted(p.stem for p in (skill_dir / "references").glob("*.md"))
+        # 第一版判的是 `stem in route`，变异测试改出个 `stack-guidanceX.md`
+        # 居然还过——因为 `"stack-guidance" in "stack-guidanceX"` 是 True。
+        # 子串判断在这里就是假通过：文件名彼此是前缀关系，永远匹配得上。
+        missing = [r for r in refs if f"references/{r}.md" not in route]
+        if missing:
+            failed += 1
+            print(f"  ✗ 这些文档在路由表里没有入口：{missing}——按表走的人永远读不到")
+        else:
+            print(f"  ✓ {len(refs)} 份 references 都在路由表里有入口")
+    else:
+        failed += 1
+        print("  ✗ SKILL.md 里的路由表小节被改掉了，这条检查无从下手")
+
+    # 文档互相指路：77 处「xxx.md 第 N 节」、87 个目录锚点。改一个标题就断，
+    # 而断链读起来完全正常——点了没反应，或者跳到页首，没人会怀疑是文档错了。
+    print("— 文档交叉引用要落地 —")
+    all_md = sorted(skill_dir.rglob("*.md"))
+    sec_of = {}
+    for f in all_md:
+        body = f.read_text(encoding="utf-8", errors="replace")
+        sec_of[f.stem] = set(re.findall(r"^#{2,4}\s+(\d+(?:\.\d+)*)[.、\s]", body, re.M))
+    seen_x, bad_x = 0, []
+    for f in all_md:
+        body = f.read_text(encoding="utf-8", errors="replace")
+        for m in re.finditer(r"([\w\-]+)\.md`?\s*(?:第\s*)?(\d+(?:\.\d+)*)", body):
+            target, num = m.group(1), m.group(2)
+            seen_x += 1
+            if target not in sec_of:
+                bad_x.append(f"{f.name} → {target}.md 不存在")
+            elif num not in sec_of[target] and num.split(".")[0] not in sec_of[target]:
+                bad_x.append(f"{f.name} → {target}.md 没有 {num} 节")
+    if not bad_x and seen_x >= 70:
+        print(f"  ✓ {seen_x} 处跨文件节号引用都落地")
+    elif seen_x < 70:
+        failed += 1
+        print(f"  ✗ 只认出 {seen_x} 处引用——正则漏了，这条等于没查")
+    else:
+        failed += 1
+        print(f"  ✗ 断链 {len(bad_x)} 处：{bad_x[:3]}")
+    seen_a, bad_a = 0, []
+    for f in all_md:
+        body = f.read_text(encoding="utf-8", errors="replace")
+        heads = {_anchor(m.group(1)) for m in re.finditer(r"^#{1,4}\s+(.+)$", body, re.M)}
+        for txt, a in re.findall(r"\[([^\]]+)\]\(#([^)]+)\)", body):
+            seen_a += 1
+            if a not in heads:
+                bad_a.append(f"{f.name} [{txt}](#{a})")
+    if not bad_a and seen_a >= 80:
+        print(f"  ✓ {seen_a} 个目录锚点都能跳到标题")
+    elif seen_a < 80:
+        failed += 1
+        print(f"  ✗ 只认出 {seen_a} 个锚点——正则漏了")
+    else:
+        failed += 1
+        print(f"  ✗ 断了 {len(bad_a)} 个锚点：{bad_a[:3]}")
+
+    # description 决定什么样的请求会唤出这个技能。任务表里写着「接手别人的页 / 下载的模板」，
+    # description 里却一个字都没提——用户那样说，技能根本不会被叫出来，那 10 行流程白写。
+    print("— description 要覆盖任务表的每一类 —")
+    desc_line = next((ln for ln in skill_md.splitlines() if ln.startswith("description:")), "")
+    routes = [
+        ("做个页面", ("编写", "生成")),
+        ("AI 味重 / 丑", ("AI 味", "丑")),
+        ("看看有什么问题", ("审查", "诊断")),
+        ("文案太假", ("文案",)),
+        ("加个功能", ("加功能", "追加功能")),
+        ("接手别人的页 / 模板 / 旧站", ("接手", "旧站")),
+    ]
+    miss = [name for name, kws in routes if not any(k in desc_line for k in kws)]
+    if miss:
+        failed += 1
+        print(f"  ✗ 这些任务类型在 description 里没有对应词：{miss}——用户那样说，技能不会被唤出")
+    else:
+        print(f"  ✓ {len(routes)} 类任务在 description 里都有对应词")
+
+    # 「emoji 当图标」和「正文表情」是两件事。原来两种都报 WARN、再附一句
+    # 「正文里的可忽略」——等于报完把判断丢回去。得真判：紧跟在 `>` 后面
+    # （元素内容的第一个字符）才算图标位，其余的降到 INFO。
+    print("— 反 AI 味：图标和正文表情分开判 —")
+    lint = [sys.executable, str(Path(__file__).resolve().parent / "frontend_lint.py")]
+
+    icon_dir = tmp / "_slop_icon"
+    icon_dir.mkdir()
+    (icon_dir / "index.html").write_text(
+        '<html lang="zh-CN"><head><meta charset="utf-8"><title>演示</title></head>'
+        '<body><ul><li><span>🚀</span>极速部署</li></ul></body></html>\n',
+        encoding="utf-8")
+    ico = subprocess.run(lint + [str(icon_dir)], capture_output=True, text=True, encoding="utf-8")
+    if "当图标用" not in ico.stdout:
+        failed += 1
+        print("  ✗ 单独占一个 <span> 的 emoji 没被判成图标——那就还是靠人自己猜")
+    else:
+        print("  ✓ 独占标签的 emoji 判成图标，报「当图标用」")
+
+    prose_dir = tmp / "_slop_prose"
+    prose_dir.mkdir()
+    (prose_dir / "index.html").write_text(
+        '<html lang="zh-CN"><head><meta charset="utf-8"><title>演示</title></head>'
+        '<body><p>今天心情不错😊，随便写点。</p></body></html>\n',
+        encoding="utf-8")
+    pro = subprocess.run(lint + [str(prose_dir)], capture_output=True, text=True, encoding="utf-8")
+    if "emoji" in pro.stdout:
+        failed += 1
+        print("  ✗ 句子中间的 emoji 还占着 WARN——「不用改」的东西不该挤进待办列表")
+    else:
+        print("  ✓ 正文表情降到 INFO，不占 WARN（默认档不显示）")
+
+    # 字体候选不能拿一张表里的一行代表整张表：5.1 分四档，
+    # 只推「编辑/文化」那三款，做后台的人会被指去用衬线编辑体。
+    font_dir = tmp / "_slop_font"
+    font_dir.mkdir()
+    (font_dir / "style.css").write_text(
+        "body {\n  font-family: Inter, sans-serif;\n}\n", encoding="utf-8")
+    fnt = subprocess.run(lint + [str(font_dir)], capture_output=True, text=True, encoding="utf-8")
+    if "技术档" not in fnt.stdout:
+        failed += 1
+        print("  ✗ 字体告警只报了编辑档——做技术工具站的人照着改会选错气质")
+    else:
+        print("  ✓ 字体告警按调性列出多档，不是拿一行代表一张表")
+
+    # 明度节奏试过做成规则：相邻背景色差 < 10 就报。结果三条全是误伤——
+    # 把文字色当区块底、把按钮浅底当区块底、给白色后台报「整页只有一层」。
+    # 判它需要的信息脚本没有（谁挨着谁、这是展示页还是后台）。
+    # 现在的契约：只列色卡，不下结论。这条测试守的就是「别偷偷把结论加回来」。
+    print("— 对比度：明度卡只呈现，不判定 —")
+    mdir = tmp / "_ladder"
+    mdir.mkdir()
+    (mdir / "white.css").write_text(
+        ":root {\n  --color-bg: #ffffff;\n  --color-panel: #fdfdfd;\n  --ink: #1a1a1a;\n}\n",
+        encoding="utf-8")
+    lad = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve().parent / "contrast_check.py"),
+         str(mdir / "white.css")],
+        capture_output=True, text=True, encoding="utf-8")
+    if "背景明度" not in lad.stdout:
+        failed += 1
+        print("  ✗ 没列出背景明度卡——那就等于没提供这条线索")
+    elif "只有一层" in lad.stdout or "同一片" in lad.stdout:
+        failed += 1
+        print("  ✗ 又下结论了——白底后台被判成「缺深色块」，这是误伤")
+    else:
+        print("  ✓ 只列色卡不下结论（白色后台不会被判成问题）")
+
+    shutil.rmtree(tmp, ignore_errors=True)
+
+    print()
+    if failed:
+        print(f"❌ {failed} 项不通过。规则要么太宽（误伤正常写法），要么太窄（抓不到真问题）。")
+        return 1
+    print("✅ 全部通过：正常写法 0 误报，问题样本全部抓到。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run())

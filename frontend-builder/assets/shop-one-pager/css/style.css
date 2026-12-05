@@ -1,0 +1,224 @@
+/* ===== 主题：改这几行就换整页气质 ===== */
+:root {
+  --paper: #fdfcf9;   /* 纸白，不用纯白 */
+  --desk: #e8e4db;    /* 纸张外围，桌面的颜色 */
+  --ink: #1b1a17;     /* 主文本 */
+  --ink-sub: #57534b; /* 次要文本，对纸白约 7.5:1 */
+  --line: #ddd7ca;    /* 表格细线 */
+  --red: #a83226;     /* 价格与电话，对纸白约 6.5:1 */
+  --green: #1c7040;   /* 营业中，对纸白约 6:1 */
+  --maxw: 620px;
+  --pad: 28px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  /* 零依赖系统栈；要换思源等字体见 anti-ai-slop 5.2，记得子集化 */
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 浏览器默认就有 [hidden] { display: none }，但作者写的 display 会盖掉它。
+   这里显式兜一层，避免以后加了 flex/grid 把 hidden 废掉。 */
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* ===== 纸张 ===== */
+.sheet {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: var(--pad) 24px 48px;
+  background: var(--paper);
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* 顶部红线出血到纸边：负 margin 要跟 .sheet 的 padding 同步改 */
+.sheet::before {
+  content: "";
+  display: block;
+  height: 5px;
+  background: var(--red);
+  margin: calc(var(--pad) * -1) -24px 28px;
+}
+
+@media (min-width: 680px) {
+  .sheet {
+    margin: 56px auto;
+    padding: 52px 56px 60px;
+    min-height: 0;
+    border: 1px solid var(--line);
+  }
+  .sheet::before { margin: -52px -56px 36px; }
+}
+
+/* ===== 抬头 ===== */
+.head__name {
+  margin: 0 0 8px;
+  font-size: clamp(32px, 9vw, 76px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+
+.head__line {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: var(--ink-sub);
+}
+
+.head__status {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.head__status[data-open="false"] {
+  border-color: var(--ink-sub);
+  color: var(--ink-sub);
+}
+
+/* ===== 区块 ===== */
+.block { margin-top: 40px; }
+
+.block__h {
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* ===== 价目表 ===== */
+.price {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* caption 不要写 display: block —— 移动端会塌成单字竖排 */
+.price caption {
+  padding-bottom: 8px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+
+.price th,
+.price td {
+  padding: 12px 8px;
+  text-align: left;
+  font-size: 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.price thead th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink-sub);
+  border-bottom: 1px solid var(--ink);
+}
+
+.price tbody th { font-weight: 600; }
+
+/* 首尾列去掉内边距，让表格内容和上方标题的左右边缘对齐 */
+.price th:first-child,
+.price td:first-child { padding-left: 0; }
+
+.price th:last-child,
+.price td:last-child { padding-right: 0; }
+
+.price .price__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--red);
+  white-space: nowrap;
+}
+
+/* ===== 怎么来 ===== */
+.ways {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.ways__row {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ways__k {
+  padding-top: 4px;
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+
+.ways__v { font-size: 15px; }
+
+.ways__tel {
+  display: inline-block;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--red);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ways__tel:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ways__map {
+  color: var(--ink);
+  text-decoration-color: var(--red);
+  text-underline-offset: 3px;
+}
+
+.ways__map:hover { color: var(--red); }
+
+.ways__tip {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+
+/* ===== 页脚 ===== */
+.foot {
+  margin-top: 44px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+  font-size: 14px;
+  color: var(--ink-sub);
+}
+
+.foot p { margin: 0; }
+
+/* 窄屏再收一档，保证三列不挤 */
+@media (max-width: 359px) {
+  .price th,
+  .price td { padding: 12px 4px; font-size: 14px; }
+  .ways__row { grid-template-columns: 42px 1fr; }
+}

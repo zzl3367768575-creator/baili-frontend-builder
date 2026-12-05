@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理后台 · 模板</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!--
+    B 端后台骨架，不是设计稿。这里刻意保持规整：
+    后台的非对称度要低（DESIGN_VARIANCE 2–3），四张等宽统计卡是行业惯例，不算 AI 味。
+    注意第 13、14 条「数三个数」只判展示型页面，后台不数这个——后台的判据是信息密度、
+    状态完整（空态/加载/错误都要有）、表格可读性、操作路径。拿数三个数来判后台，会得出荒谬结论。
+    三条替换线：
+    1. 统计卡 128 / 36 / 9 / 57 与"较上月 +12%"全是 mock，接真接口时整块换掉，别留假数据上线。
+    2. 表格数据由 js/app.js 里的 MOCK_PROJECTS 渲染，换成接口返回即可。
+    3. 侧边栏与顶栏文案换成产品里真有的模块名，不要"项目管理 / 成员管理"这种占位腔。
+  -->
+</head>
+<body>
+  <div class="layout">
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <span class="sidebar__logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span class="sidebar__name">Admin Console</span>
+      </div>
+      <nav class="sidebar__nav" aria-label="主导航">
+        <a href="#overview" class="sidebar__item is-active" aria-current="page">仪表盘</a>
+        <a href="#projects" class="sidebar__item">项目列表</a>
+        <!-- 加模块就照上面两行的写法补一条，href 指向页面里真实存在的 id。
+             不要为了凑出"四个模块"的样子留 href="#"：截图里看不出来，
+             点一次就知道是假的，而且地址栏会挂一个孤零零的 #。 -->
+      </nav>
+    </aside>
+    <div class="sidebar-mask" id="sidebarMask"></div>
+
+    <!-- 主区域 -->
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="topbar__menu" id="menuToggle" aria-label="打开菜单">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <div class="topbar__search">
+          <input type="search" placeholder="搜索项目、成员…" aria-label="搜索" />
+        </div>
+        <div class="topbar__user">
+          <span class="topbar__avatar" aria-hidden="true">U</span>
+          <span class="topbar__role">管理员</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 统计卡片 -->
+        <section class="cards" id="overview" aria-label="统计概览">
+          <article class="card">
+            <p class="card__label">总项目数</p>
+            <p class="card__value">128</p>
+            <p class="card__trend card__trend--up">较上月 +12%</p>
+          </article>
+          <article class="card">
+            <p class="card__label">进行中</p>
+            <p class="card__value">36</p>
+            <p class="card__trend card__trend--up">较上周 +4</p>
+          </article>
+          <article class="card">
+            <p class="card__label">待审核</p>
+            <p class="card__value">9</p>
+            <p class="card__trend card__trend--down">较上周 -2</p>
+          </article>
+          <article class="card">
+            <p class="card__label">成员总数</p>
+            <p class="card__value">57</p>
+            <p class="card__trend">本月新增 6 人</p>
+          </article>
+        </section>
+
+        <!-- 表格 -->
+        <section class="panel" id="projects">
+          <div class="panel__head">
+            <h2 class="panel__title">项目列表</h2>
+            <button type="button" class="btn btn--primary" id="openModal">新增项目</button>
+          </div>
+          <!-- 表格外面这层必须只有一层：overflow-x 给小屏横向滚动用，
+               B 端表格列多，转卡片会丢掉横向对比，正确做法是横向滚动 + 首列粘住。
+               套两层没有任何效果，只会让右侧渐隐叠两层。 -->
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">项目名称</th>
+                  <th scope="col">负责人</th>
+                  <th scope="col">状态</th>
+                  <th scope="col">更新时间</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"><!-- 由 app.js 渲染 --></tbody>
+            </table>
+          </div>
+          <nav class="pagination" aria-label="分页">
+            <button type="button" class="btn" id="prevPage" disabled>上一页</button>
+            <span class="pagination__info" id="pageInfo">第 1 / 1 页</span>
+            <button type="button" class="btn" id="nextPage">下一页</button>
+          </nav>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 弹窗 -->
+  <div class="modal-mask" id="modalMask" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__head">
+        <h3 id="modalTitle">新增项目</h3>
+        <button type="button" class="modal__close" id="closeModal" aria-label="关闭弹窗">×</button>
+      </div>
+      <form class="modal__body" id="projectForm">
+        <label class="field">
+          <span class="field__label">项目名称</span>
+          <input type="text" name="name" required placeholder="请输入项目名称" />
+        </label>
+        <label class="field">
+          <span class="field__label">负责人</span>
+          <input type="text" name="owner" required placeholder="请输入负责人" />
+        </label>
+        <label class="field">
+          <span class="field__label">状态</span>
+          <select name="status">
+            <option value="进行中">进行中</option>
+            <option value="待审核">待审核</option>
+            <option value="已完成">已完成</option>
+          </select>
+        </label>
+        <div class="modal__foot">
+          <button type="button" class="btn" id="cancelModal">取消</button>
+          <button type="submit" class="btn btn--primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
