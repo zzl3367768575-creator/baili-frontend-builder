@@ -208,10 +208,12 @@ Hero 或首屏这类决定第一印象的区块，让 AI **并排产出三种构
 
 | 落盘文件 | 内容 |
 |---|---|
-| `docs/requirements.md` | 需求七要素与 In/Out 边界清单 |
+| `docs/requirements.md` | 需求七要素与 In/Out 边界清单；**一屏页面时，1.0 视觉主张卡四项也写在这里**（省一个文件） |
 | `docs/adr/ADR-001-*.md` | 技术栈决策与备选方案 |
 | `docs/architecture.md` | 目录树与职责、数据流、分层与禁止事项、命名约定 |
 | 主题令牌文件 | 设计令牌表（颜色/间距/字号/圆角/阴影） |
+| `docs/screens/` | 桌面（宽 ≥1200）与移动（宽 300–700）各一张整页截图，`delivery_check.py` 会来查 |
+| `docs/reconciliation.md` | 交付前的视觉主张对账表（`verification-gates.md` 5.6），四项各一行判定 + 证据 |
 
 **一屏页面只落 2 份**（requirements + 令牌），按前面的分流表走。ADR 里"备选方案与未采纳原因"对"原生三件套 vs Vue"写出来是十几行谁也不会回头看的字，不写不丢信息；多页站和后台才值得写 ADR。
 

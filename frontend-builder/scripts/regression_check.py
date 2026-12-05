@@ -22,6 +22,7 @@
 """
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -1124,6 +1125,58 @@ def run():
               "——流程里不引用，等于只写在文档里")
     else:
         print("  ✓ 视觉主张卡在位、四项齐全、SKILL.md 与提示词模板都挂了入口")
+
+    # 交付核验查的是「过程留痕」，最容易在两个方向上坏掉：
+    # 太松（没有 docs 也算过，那它就只是又一个没人看的脚本），
+    # 太严（把模板目录误判成不合格交付物，逼人给模板造假文档）。
+    # 所以三个态各要一个样本：齐了 → 0、缺一样 → 1、没得测 → 2。
+    print("— 交付核验要能分辨「齐了 / 缺了 / 没得测」 —")
+    dv = [sys.executable, str(Path(__file__).resolve().parent / "delivery_check.py")]
+
+    def _shot(w, h):
+        # 脚本只读前 24 字节（签名 8 + 长度 4 + 类型 4 + 宽高各 4），造个头就够判。
+        return (b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\x0dIHDR" + struct.pack(">II", w, h)
+                + b"\x08\x06\x00\x00\x00")
+
+    def _mk(name, claim=True, recon=True, shot=True):
+        d = tmp / name
+        (d / "docs" / "screens").mkdir(parents=True)
+        if claim:
+            (d / "docs" / "requirements.md").write_text(
+                "① 喻体：一张贴在玻璃门上的价目表\n② 首屏摆什么物：一个缩小的浏览器窗口\n"
+                "③ 过分的一处：主标题 128px，两行错开\n④ 明度序列：黑 → 灰带 → 黑\n",
+                encoding="utf-8")
+        if recon:
+            (d / "docs" / "reconciliation.md").write_text(
+                "| ② | 1440 宽下 y≈710 起有个 1040×470 的框 | 符合 |\n"
+                "| ③ | 实测 128px，右对齐到容器右界 | 符合 |\n"
+                "| ④ | 黑 / 黑 / #17171c / 黑 | 符合 |\n"
+                "| ① | 说不出来，成品更像 SaaS 文档页 | 偏离 |\n", encoding="utf-8")
+        if shot:
+            (d / "docs" / "screens" / "desktop.png").write_bytes(_shot(1440, 4200))
+            (d / "docs" / "screens" / "mobile.png").write_bytes(_shot(505, 3600))
+        return d
+
+    dv_ok, dv_miss, dv_none = _mk("_dv_ok"), _mk("_dv_miss", recon=False), tmp / "_dv_none"
+    dv_none.mkdir()
+    r_ok = subprocess.run(dv + [str(dv_ok)], capture_output=True, text=True, encoding="utf-8")
+    r_miss = subprocess.run(dv + [str(dv_miss)], capture_output=True, text=True, encoding="utf-8")
+    r_none = subprocess.run(dv + [str(dv_none)], capture_output=True, text=True, encoding="utf-8")
+    if r_ok.returncode != 0:
+        failed += 1
+        print(f"  ✗ 齐了的样本被判失败（exit {r_ok.returncode}）——太严，逼人给模板造假文档")
+    elif r_miss.returncode != 1:
+        failed += 1
+        print(f"  ✗ 缺对账表却 exit {r_miss.returncode}——太松，「没写」混过去了")
+    elif "没有对账表" not in r_miss.stdout:
+        failed += 1
+        print("  ✗ 失败了但没说缺哪样——人看到红字还得自己找")
+    elif r_none.returncode != 2:
+        failed += 1
+        print(f"  ✗ 没有 docs 的目录 exit {r_none.returncode}，应为 2（没得测）——"
+              "把「没测」算成「通过」是最坏的一种")
+    else:
+        print("  ✓ 齐了 0 / 缺对账 1 / 没 docs 2，三态分得开")
 
     shutil.rmtree(tmp, ignore_errors=True)
 
