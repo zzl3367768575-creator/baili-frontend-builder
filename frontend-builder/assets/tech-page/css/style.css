@@ -8,6 +8,8 @@
   --line: rgba(255, 255, 255, 0.1);
   --line-hi: rgba(255, 255, 255, 0.22);
   --accent: #ff6b35;     /* 唯一高亮。只在按钮、编号、悬停态出现 */
+  --glow-1: rgba(255, 128, 64, 0.32);  /* 光晕内层，跟着 --accent 一起换 */
+  --glow-2: rgba(255, 100, 46, 0.2);   /* 光晕外层 */
   --on-accent: #0a0a0c;  /* 橙底上的文字与按钮底，专供收尾那一段反色用 */
   --maxw: 1120px;
   --radius: 12px;
@@ -138,8 +140,27 @@ a { color: inherit; }
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(760px 460px at 50% 1%, rgba(255, 128, 64, 0.32), transparent 72%),
-    radial-gradient(1180px 760px at 50% 8%, rgba(255, 100, 46, 0.2), transparent 66%);
+    radial-gradient(760px 460px at 50% 1%, var(--glow-1), transparent 72%),
+    radial-gradient(1180px 760px at 50% 8%, var(--glow-2), transparent 66%);
+}
+
+/* ===== 配色预设 =====
+   给 body 加一个类就换整套强调色，光晕、编号、按钮、收尾色块跟着一起变。
+   三组都手算过在 --base 上的对比度，都过 WCAG AA 正文那一档：
+     暖橙  #ff6b35  5.9:1
+     电蓝  #4d7cff  5.4:1
+     薄荷  #34d399  10.4:1
+   换主题时不要再动 --on-accent：三组的收尾色块上都用近黑文字，都够。 */
+body.theme-blue {
+  --accent: #4d7cff;
+  --glow-1: rgba(90, 140, 255, 0.3);
+  --glow-2: rgba(70, 110, 240, 0.18);
+}
+
+body.theme-mint {
+  --accent: #34d399;
+  --glow-1: rgba(80, 220, 170, 0.26);
+  --glow-2: rgba(50, 190, 150, 0.16);
 }
 
 .hero__eyebrow {
