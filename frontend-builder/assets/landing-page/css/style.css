@@ -169,22 +169,23 @@ body {
 .features {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 20px;
+  column-gap: 44px;
+  row-gap: 32px;
 }
 
+/* 卡片不填色。--surface 只比底色深 4%（L94 vs L96），缩一半看就是同一片，
+   却平白给页面糊上一层"上过色的卡片"的意思——这是 AI 页面的标准做法。
+   改成一列顶线，像目录条目：分组靠线，不靠色块。 */
 .feature {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 28px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0 0;
 }
 
+/* 主项不再单独上粗黑线：整页只有这一个深色元素，线的重量会盖过标题本身。
+   主次靠字号分（28px 对 18px），不靠线的深浅。 */
 .feature--lead {
   grid-row: span 2;
-  padding: 36px 32px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
+  padding: 12px 0 0;
 }
 
 .feature--lead h3 { font-size: 28px; margin-bottom: 20px; }
@@ -205,7 +206,8 @@ body {
   text-wrap: pretty;
 }
 
-.feature__list li + li { border-top: 1px solid var(--line); }
+/* 列表内部不要再画线。块顶已经有一条了，条目之间再加横线，
+   整块就变成一张"一格一格"的表——这些是并列的四句话，不是四行数据。 */
 
 .feature__list li::before {
   content: "";

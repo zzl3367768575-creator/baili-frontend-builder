@@ -202,8 +202,8 @@ body {
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
+  gap: 8px;
+  padding: 4px 12px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
