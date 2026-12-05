@@ -26,7 +26,13 @@ body {
   margin: 0;
   /* 零依赖用系统栈；中文项目按 anti-ai-slop 5.2 换思源等字体，并做子集化 */
   font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: var(--bg);
+  /* 格线铺在 body 上，整页就是同一张纸。
+     之前只给首屏和收尾铺，中间那段是白的没格——前后有纸、中间没纸，像两张拼起来的。 */
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, rgba(26, 23, 20, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(26, 23, 20, 0.04) 1px, transparent 1px);
+  background-size: 88px 88px;
   color: var(--ink);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -316,9 +322,26 @@ body {
 /* 两列就够：原来的"现状"列四行里三行都是"1 个"，是没有信息的一列（见 anti-ai-slop 7.5） */
 .spec__table td:first-child { width: 22%; }
 
+/* 表格也认编号系统：01–04 跟上面三块的 01–03 是同一套语汇。
+   不占列、不占格，用 inline-block 挤在项目名前——加一列会让表头多一个空 th。 */
+.spec__no {
+  display: inline-block;
+  width: 28px;
+  color: var(--accent);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
 /* ===== 收尾：中性深色，不是满版品牌色 ===== */
+/* 同一套格线在墨底上反相延续。首尾都有纸的经纬，中间那三段才不会像浮在白板上。 */
 .cta {
-  background: var(--ink);
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(to right, rgba(250, 248, 245, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(250, 248, 245, 0.065) 1px, transparent 1px);
+  background-size: 88px 88px;
   color: var(--bg);
   padding: 80px 0 64px;
 }
