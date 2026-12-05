@@ -63,7 +63,14 @@ body {
 
 .sidebar__item:hover { background: rgba(255, 255, 255, 0.08); }
 
-.sidebar__item.is-active { background: var(--color-primary); color: #fff; }
+/* 选中态不用整块蓝底：后台的视觉重心该在数据上，导航是背景。
+   一块 100% 饱和的蓝横条会把第一眼全抢走。改成左侧 3px 竖线 + 底色微亮。 */
+.sidebar__item.is-active {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
 
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
@@ -189,16 +196,35 @@ body {
 
 .table th { color: var(--color-text-sub); font-weight: 600; font-size: 14px; }
 
+/* 状态胶囊：颜色只放在 6px 的小圆点上，文字统一用近黑。
+   原来三个胶囊都是浅底 + 同色浅字（蓝字配浅蓝底、绿字配浅绿底），
+   单看每个都"合规"，但一排六个扫过去分不出谁是谁——看着有状态，其实没信息。 */
 .status {
   display: inline-flex;
-  padding: 2px 12px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
 }
 
-.status--doing { background: var(--color-primary-soft); color: var(--color-primary); }
-.status--review { background: #fef3c7; color: var(--color-warning); }
-.status--done { background: #dcfce7; color: var(--color-success); }
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: currentColor;
+}
+
+.status--doing { background: var(--color-primary-soft); }
+.status--doing::before { background: var(--color-primary); }
+.status--review { background: #fef3c7; }
+.status--review::before { background: var(--color-warning); }
+.status--done { background: #dcfce7; }
+.status--done::before { background: var(--color-success); }
 
 /* ===== 按钮 ===== */
 .btn {
@@ -215,7 +241,10 @@ body {
 .btn--primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 .btn--primary:hover { filter: brightness(1.05); }
 
-.link-btn { border: 0; background: none; color: var(--color-primary); cursor: pointer; padding: 0 8px; }
+/* 行内操作默认是灰的：一列 8 行、每行两个蓝字，整张表会变成蓝色噪点，
+   扫数据的人先看到"编辑删除"而不是"谁逾期了"。hover 才给蓝。 */
+.link-btn { border: 0; background: none; color: var(--color-text-sub); cursor: pointer; padding: 0 8px; }
+.link-btn:hover { color: var(--color-primary); text-decoration: underline; }
 
 /* ===== 分页 ===== */
 .pagination {
