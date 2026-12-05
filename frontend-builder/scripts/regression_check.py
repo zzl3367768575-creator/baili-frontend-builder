@@ -1099,6 +1099,32 @@ def run():
     else:
         print("  ✓ 只列色卡不下结论（白色后台不会被判成问题）")
 
+    # 视觉主张卡是「开工前必须写死的四句话」。它一旦被删、或者被收进正文，
+    # 「甲方只说 low」这个场景就又回到一遍遍改像素、把克制也改没的老路。
+    # 文档里的承诺最容易在下一次重构里消失，所以用测试锁住，而不是靠记得。
+    print("— 视觉主张卡四项都要在 —")
+    sp_path = skill_dir / "references" / "skeleton-plan.md"
+    sp_body = sp_path.read_text(encoding="utf-8", errors="replace") if sp_path.exists() else ""
+    claim_head = re.search(r"^###\s*1\.0\s+视觉主张卡", sp_body, re.M)
+    claim_marks = ["在现实里是什么东西", "首屏摆什么物", "故意做得过分", "明度序列"]
+    claim_missing = [m for m in claim_marks if m not in sp_body]
+    in_skill = "skeleton-plan.md` 1.0" in skill_md or "skeleton-plan.md` 1.0" in skill_md.replace("  ", " ")
+    in_tpl = "1.0 视觉主张" in (
+        (skill_dir / "references" / "prompt-templates.md").read_text(encoding="utf-8", errors="replace")
+        if (skill_dir / "references" / "prompt-templates.md").exists() else "")
+    if not claim_head:
+        failed += 1
+        print("  ✗ skeleton-plan.md 里没有 1.0 视觉主张卡——方案又变回「只有参数没有主张」")
+    elif claim_missing:
+        failed += 1
+        print(f"  ✗ 视觉主张卡缺项：{claim_missing}——四项砍成三项就不成卡了")
+    elif not in_skill or not in_tpl:
+        failed += 1
+        print(f"  ✗ 卡在位但没挂进 {'SKILL.md 第 2 步' if not in_skill else 'prompt-templates.md 第 3 条'}"
+              "——流程里不引用，等于只写在文档里")
+    else:
+        print("  ✓ 视觉主张卡在位、四项齐全、SKILL.md 与提示词模板都挂了入口")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
