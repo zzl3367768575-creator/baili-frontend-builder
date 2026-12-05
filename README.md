@@ -75,4 +75,4 @@ CI（`.github/workflows/check.yml`）每次 push 自动跑同一套，绿勾才�
 
 ## 许可
 
-自用为主，随便改。模板里的图和邮箱都是占位，换成自己的再上线。
+MIT，见 [LICENSE](LICENSE)。模板里的图和邮箱都是占位，换成自己的再上线。
