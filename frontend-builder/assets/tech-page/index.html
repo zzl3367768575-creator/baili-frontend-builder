@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深色落地页 · 模板</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!--
+    这是四套模板里唯一一套"深色 + 强对比"的，用来对付另一类需求：
+    甲方要"科技感""有价格感"，而落地页模板那套黑白编辑风永远给不了。
+
+    它和 landing-page 的分工：
+      landing-page  浅色、衬线、留白多 —— 适合工作室、咨询服务、出版、文化项目。
+      tech-page     深色、无衬线、大字压满 —— 适合开发者工具、SaaS、硬件、任何要“快”的东西。
+
+    它不违反 anti-ai-slop 的方式：
+      没有紫色渐变（光晕是暖橙的、单色、只出现一次）；
+      没有玻璃拟态（卡片是 1px 实边，不是 blur）；
+      没有编造数据（指标区只写 0 和 1，能数得出来）；
+      字号极端但不失控（首屏 120px，全页只此一处）。
+
+    用法：替换文案与高亮色变量，保留结构与断点。
+  -->
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="nav">
+    <div class="nav__inner">
+      <a href="#top" class="nav__logo">Studio</a>
+      <nav class="nav__links" id="navLinks" aria-label="页面导航">
+        <a href="#specs">规格</a>
+        <a href="#parts">组成</a>
+        <a href="#cta">联系</a>
+      </nav>
+      <button type="button" class="nav__toggle" id="navToggle" aria-label="展开菜单" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 首屏：顶部一圈暖橙光晕，是这一页唯一的"发光"处 -->
+    <section class="hero" id="top">
+      <div class="container">
+        <p class="hero__eyebrow">前端交付 · 三个文件起</p>
+        <h1 class="hero__title">把想法做成<br />能上线的页面</h1>
+        <p class="hero__desc">
+          五个区块、零依赖、一个 HTML 入口。改文案和配色就能用，不需要构建工具。
+        </p>
+        <div class="hero__actions">
+          <a href="#parts" class="btn btn--solid">看组成</a>
+          <a href="#specs" class="btn btn--line">读规格</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 指标：只写能数出来的数 -->
+    <section class="metrics" aria-label="交付规格">
+      <div class="container metrics__inner">
+        <div class="metric">
+          <span class="metric__num">0</span>
+          <span class="metric__label">外部依赖</span>
+        </div>
+        <div class="metric">
+          <span class="metric__num">3</span>
+          <span class="metric__label">文件：HTML / CSS / JS</span>
+        </div>
+        <div class="metric">
+          <span class="metric__num">1</span>
+          <span class="metric__label">断点：768px 转单列</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 组成：2×2 实边卡，hover 只亮边框不位移 -->
+    <section class="parts" id="parts">
+      <div class="container">
+        <header class="parts__head">
+          <h2 class="parts__title">逐条对得上</h2>
+          <p class="parts__note">交付时逐条对得上，不含“高质量”“专业”这类形容词。</p>
+        </header>
+        <div class="cards">
+          <article class="card">
+            <span class="card__no">01</span>
+            <h3 class="card__title">结构</h3>
+            <p class="card__body">导航、首屏、指标、组成、收尾。每块都能单独删掉而不塌。</p>
+          </article>
+          <article class="card">
+            <span class="card__no">02</span>
+            <h3 class="card__title">配色</h3>
+            <p class="card__body">一个深底、一个高亮。高亮只出现在按钮和悬停态，不铺面积。</p>
+          </article>
+          <article class="card">
+            <span class="card__no">03</span>
+            <h3 class="card__title">排版</h3>
+            <p class="card__body">首屏 120px 收紧字距，正文 16px 正常行高。全页只此一处大字号。</p>
+          </article>
+          <article class="card">
+            <span class="card__no">04</span>
+            <h3 class="card__title">交付</h3>
+            <p class="card__body">三个文件，双击打开就能看。上线时直接丢到任意静态托管。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 规格表：两列，左列是项目名，右列能核实 -->
+    <section class="specs" id="specs">
+      <div class="container">
+        <h2 class="specs__title">这份页面的实际规格</h2>
+        <table class="specs__table">
+          <caption>以下都是这一页自身的属性，换成你的项目时只写能核实的。</caption>
+          <thead>
+            <tr><th scope="col">项目</th><th scope="col">现状</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="specs__no">01</span>外部请求</td><td>零。字体用系统栈，图标用内联 SVG。</td></tr>
+            <tr><td><span class="specs__no">02</span>可访问性</td><td>全部文字过 WCAG AA；键盘可走完全页；跳过链接在首位。</td></tr>
+            <tr><td><span class="specs__no">03</span>动效</td><td>只有底色与边框的 160ms 过渡；系统开“减弱动态”时自动关掉。</td></tr>
+            <tr><td><span class="specs__no">04</span>脚本</td><td>一个文件，只负责移动端菜单开合与年份。禁用 JS 也能读完全页。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 收尾：同一套深色，不再换色 -->
+    <section class="cta" id="cta">
+      <div class="container cta__inner">
+        <div>
+          <h2 class="cta__title">先说要做什么</h2>
+          <p class="cta__desc">把用途、交付格式和截止时间讲一遍，我们看能不能接。</p>
+        </div>
+        <!-- 邮箱是占位：.example 是保留顶级域，永远不会有人收到 -->
+        <a href="mailto:hi@studio.example" class="btn btn--solid">写邮件</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="footer__copy">© <span id="year">2026</span> Studio. 保留所有权利。</p>
+      <nav class="footer__links" aria-label="页脚导航">
+        <a href="#top">回到顶部</a>
+        <a href="#specs">规格</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

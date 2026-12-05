@@ -1,0 +1,407 @@
+/* ===== 主题变量：改这几行就能换整页气质 ===== */
+:root {
+  --base: #08080a;         /* 近黑，不用纯黑：纯黑在 OLED 上边界会消失 */
+  --panel: #0e0e11;      /* 面板，比底色亮一档 */
+  --panel-hi: #17171c;   /* 悬停态，再亮一档 */
+  --text: #f4f4f6;        /* 主文本 */
+  --sub: #9a9aa4;    /* 次要文本，实测在 --base 上 7.1:1 */
+  --line: rgba(255, 255, 255, 0.1);
+  --line-hi: rgba(255, 255, 255, 0.22);
+  --accent: #ff6b35;     /* 唯一高亮。只在按钮、编号、悬停态出现 */
+  --maxw: 1120px;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+section[id] { scroll-margin-top: 72px; }
+
+body {
+  margin: 0;
+  /* 深底页面用系统无衬线；中文项目按 anti-ai-slop 5.2 换思源黑体并子集化 */
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--base);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container { max-width: var(--maxw); margin: 0 auto; padding: 0 32px; }
+
+/* 跳过链接：深底页最容易漏，键盘用户第一下 Tab 就该看到它 */
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--text);
+  color: var(--base);
+  padding: 12px 20px;
+  z-index: 100;
+}
+.skip:focus { left: 16px; top: 16px; }
+
+a { color: inherit; }
+
+/* 全局焦点样式：深底上 2px 白环，比浏览器默认的蓝环清楚 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ===== 按钮 ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.btn--solid { background: var(--text); color: var(--base); }
+.btn--solid:hover { background: var(--accent); color: var(--base); }
+
+.btn--line { border-color: var(--line-hi); color: var(--text); }
+.btn--line:hover { border-color: var(--text); }
+
+/* ===== 导航 ===== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--base);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav__inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav__logo {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.nav__links { display: flex; gap: 28px; }
+
+.nav__links a {
+  font-size: 14px;
+  color: var(--sub);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.nav__links a:hover { color: var(--text); }
+
+.nav__toggle {
+  display: none;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* ===== 首屏 ===== */
+/* 光晕是全页唯一的"发光"：径向渐变，暖橙，透明度 0.16，只出现在顶部。
+   它替代了"深色页面必须加个渐变底"的冲动——一层薄光就够，铺满就变廉价。 */
+.hero {
+  position: relative;
+  padding: 140px 0 120px;
+  background-image: radial-gradient(
+    1200px 620px at 50% -8%,
+    rgba(255, 107, 53, 0.26),
+    transparent 66%
+  );
+  border-bottom: 1px solid var(--line);
+}
+
+.hero__eyebrow {
+  margin: 0 0 24px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* 120px 是全页唯一的极端值。中文和西文的收紧规则不一样：
+   西文可以 0.9 行高 + -0.05em 字距，中文字形占满 em 框，行高低于 1.0 两行直接叠在一起，
+   字距收到 -0.03em 以下笔画就开始粘连。1.0 / -0.02em 是中文大字的下限。 */
+.hero__title {
+  margin: 0;
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.hero__desc {
+  margin: 36px 0 40px;
+  max-width: 36em;
+  font-size: 17px;
+  color: var(--sub);
+  text-wrap: pretty;
+}
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ===== 指标 ===== */
+.metrics { padding: 56px 0; border-bottom: 1px solid var(--line); }
+
+.metrics__inner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.metric { display: flex; flex-direction: column; gap: 8px; }
+
+.metric__num {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric__label { font-size: 14px; color: var(--sub); }
+
+/* ===== 组成 ===== */
+.parts { padding: 120px 0; }
+
+/* 标题和说明都靠左堆叠，别让说明飘到右边缘去。
+   两端对齐的章头在宽屏上会把说明推到离标题 400px 的地方，读起来像两块无关的东西。 */
+.parts__head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.parts__title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.parts__note { margin: 0; max-width: 34em; font-size: 15px; color: var(--sub); }
+
+/* 2×2 实边卡：边框 1px，hover 只亮边框不位移。
+   位移式的 hover（translateY -4px）是"模板味"的第二个来源，第一个是阴影。 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.card {
+  background: var(--panel);
+  padding: 40px 36px 44px;
+  transition: background-color 160ms ease;
+}
+
+.card:hover { background: var(--panel-hi); }
+
+.card__no {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card__title {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.card__body { margin: 0; font-size: 15px; color: var(--sub); }
+
+/* ===== 规格表 ===== */
+.specs { padding: 0 0 96px; }
+
+.specs__title {
+  margin: 0 0 40px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.specs__table {
+  width: 100%;
+  border-collapse: collapse;
+  caption-side: bottom;
+}
+
+.specs__table caption {
+  padding-top: 20px;
+  font-size: 13px;
+  color: var(--sub);
+  text-align: left;
+}
+
+.specs__table th,
+.specs__table td {
+  text-align: left;
+  padding: 20px 24px 20px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  vertical-align: top;
+}
+
+.specs__table th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sub);
+  border-bottom-color: var(--line-hi);
+}
+
+.specs__table td:first-child { width: 26%; }
+
+.specs__table td:last-child { color: var(--sub); }
+
+.specs__no {
+  display: inline-block;
+  width: 28px;
+  font-size: 12px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 收尾 ===== */
+.cta { padding: 96px 0; border-top: 1px solid var(--line); }
+
+.cta__inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.cta__title {
+  margin: 0 0 12px;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.cta__desc { margin: 0; font-size: 16px; color: var(--sub); }
+
+/* ===== 页脚 ===== */
+.footer { padding: 32px 0; border-top: 1px solid var(--line); }
+
+.footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.footer__copy { margin: 0; font-size: 13px; color: var(--sub); }
+
+.footer__links { display: flex; gap: 24px; }
+
+.footer__links a {
+  font-size: 13px;
+  color: var(--sub);
+  text-decoration: none;
+}
+
+.footer__links a:hover { color: var(--text); }
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  .container, .nav__inner { padding: 0 20px; }
+
+  .hero { padding: 88px 0 72px; }
+
+  .hero__title { font-size: 52px; letter-spacing: -0.035em; }
+
+  .hero__desc { font-size: 16px; margin: 28px 0 32px; }
+
+  .metrics { padding: 40px 0; }
+
+  .metrics__inner { grid-template-columns: 1fr; gap: 24px; }
+
+  .metric__num { font-size: 40px; }
+
+  .parts { padding: 72px 0; }
+
+  .parts__title { font-size: 28px; }
+
+  .cards { grid-template-columns: 1fr; }
+
+  .card { padding: 28px 24px 32px; }
+
+  .specs { padding: 0 0 72px; }
+
+  .specs__title { font-size: 24px; }
+
+  .cta { padding: 72px 0; }
+
+  .cta__title { font-size: 34px; }
+
+  .cta__inner { align-items: flex-start; }
+
+  .nav__toggle { display: block; }
+
+  /* 移动端菜单：不做全屏遮罩，就在导航下面展开一层，点链接自动收 */
+  .nav__links {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: var(--base);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 20px 16px;
+  }
+
+  .nav__links.is-open { display: flex; }
+
+  .nav__links a { padding: 12px 0; font-size: 15px; }
+}
+
+/* 用户开了"减弱动态效果"时，去掉所有过渡 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

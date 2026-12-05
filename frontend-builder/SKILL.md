@@ -58,6 +58,7 @@ description: "多栈通用的 AI 辅助前端开发工作流、代码规范与�
 | 你要做 | 按顺序读，读完就够 |
 |---|---|
 | 从零做落地页 / 官网 / 活动页 | `references/clarify-questions.md`（先问清 4 个问题，选项从里面挑） → `references/skeleton-plan.md` 0、1 → `references/anti-ai-slop.md` 1、2 → `assets/landing-page/` 头部注释 → `references/code-checklist.md` 2、4 |
+| 对方要「科技感 / 有价格感 / 别那么素」 | `assets/tech-page/` 头部注释 → `references/anti-ai-slop.md` 5.4 第 15、16 条 → `references/code-checklist.md` 2 | 这一路最容易翻车的是中文大字：`line-height` 低于 1.0 两行直接叠，字距低于 -0.03em 笔画粘连 |
 | 对方只说了「做个网站」 | `references/clarify-questions.md` 全文 → 按选项库问完 4 个问题 → `references/skeleton-plan.md` 0 | 别边问边写代码 |
 | 做 B 端后台 | `assets/admin-dashboard/` 头部注释 → `references/code-checklist.md` 3 → `references/anti-ai-slop.md` 4（**后台只查第 1、2、5、6、9、10、11 条，其余不适用**；别去数材质） |
 | 做报价页 / 套餐页 / 服务清单 | `assets/quote-sheet/` 头部注释 → `references/anti-ai-slop.md` 第 1 节补充、第 2 节 → `references/code-checklist.md` 4 |
@@ -322,8 +323,11 @@ Start-Sleep -Seconds 2
 | 落地页 / H5 / 活动页（导航 + Hero + 特性 + 数据 + CTA + 页脚） | `assets/landing-page/` | 一大两小替代三等分；规格表转卡片（padding 权重、caption 塌陷）；注释里如实写清它自己没过第 13 条、交付前要补什么 |
 | 报价页 / 套餐页 / 服务清单（纵向条目 + 数值层级） | `assets/quote-sheet/` | 信息天生三等分时怎么排；字号随数值量级；表格卡片用 `data-label` 补回语义 |
 | 小店单页（打印店、餐馆、维修、家教：店名 + 价目 + 电话 + 营业状态） | `assets/shop-one-pager/` | 三列表格 360 宽也不溢出、**不做卡片化**（比价是这页唯一用途）；电话 `tel:` 可点；营业状态按本地时间自动切换；`<title>` 写成微信分享里能独立看懂的样子 |
+| 深色 / 科技感落地页（SaaS、开发者工具、硬件、任何要"快"的东西） | `assets/tech-page/` | 深底反白的对比度怎么算；**120px 中文大字的行高下限是 1.0、字距下限是 -0.02em**（西文那套 0.9 / -0.05em 直接叠字）；光晕浓度上限 0.26；1px 实边卡只亮边框、不做位移 |
 
-四个模板都守住了这几条：没有渐变底、没有等分卡片、没有编造的效果数据。但**它们不是"过完 14 条"的成品**——骨架要能塞进任何行业，就必然停在极简形态，landing 正是这种情况，它在自己的注释里如实写明了没过第 13 条。抄结构没问题，抄完当成品交才出问题：每个模板的 HTML 头部注释都写着自己的替换线，以及它还缺哪一步。
+前四个模板都守住了这几条：没有渐变底、没有等分卡片、没有编造的效果数据。但**它们不是"过完 14 条"的成品**——骨架要能塞进任何行业，就必然停在极简形态，landing 正是这种情况，它在自己的注释里如实写明了没过第 13 条。抄结构没问题，抄完当成品交才出问题：每个模板的 HTML 头部注释都写着自己的替换线，以及它还缺哪一步。
+
+**tech-page 是唯一的例外**：它敢上 120px 大字、敢用光晕、敢整块翻墨底，是因为它不打算塞进所有行业——它只服务"要快、要有价格感"的那一类。用它的前提是对方明说了要这个调子，否则它会比极简模板更不合适。
 
 自检模板本身时**在技能根目录下**跑 `python "$skill\scripts\frontend_lint.py" "$skill\assets" --allow-placeholders`（`$skill` 同上：SKILL.md 所在目录）；扫真实产物时不要加这个开关，模板里的 `studio.example` 邮箱必须在第一条替换线里换掉。
 
@@ -352,7 +356,7 @@ Start-Sleep -Seconds 2
 | 开工前骨架方案八维度（风格/技术/组件库/目录/边界/复用/样式/计划） | `references/skeleton-plan.md` | 动手前 |
 | 去 AI 味：禁用清单 14 条、替换表、三旋钮、七轴质量门、中文字体与中文排版、结构性七问、材质接缝与容器层次、官方美学提示词 | `references/anti-ai-slop.md` | 动手前读 1、2 节；出稿后读 4、5 节 |
 | 技术栈选型决策与各栈通用目录、命名、样式约定；**多栈下 lint 的能力边界**（Vue SFC 查得到，SCSS 属性嵌套查不到） | `references/stack-guidance.md` | 选栈时、迁框架后 |
-| 后台、落地页、报价页的起步骨架 | `assets/` 下对应目录 | 动手前，先抄结构再改 |
+| 后台、落地页、报价页、小店单页、深色页的起步骨架 | `assets/` 下对应目录 | 动手前，先抄结构再改 |
 | 各阶段可直接复用的提示词（澄清、拆分、分块生成、局部修改、代码审查、去 AI 味、文案重写、被判丑后的重做） | `references/prompt-templates.md` | 每一步开工前挑一条 |
 | 文案 AI 味：判断标准、七种高频病、跨区块重复、表格同值列、编号自洽、检查清单、可粘贴指令 | `references/anti-ai-slop.md` 第 7 节，模板见 `references/prompt-templates.md` 第 11 条 | 文案写完 |
 | 合规红线与正规工程标准（版权/协议/商标/个保/广告法/供应链/基线） | `references/compliance-standards.md` | 动手前认档位；交付前核红线 |
