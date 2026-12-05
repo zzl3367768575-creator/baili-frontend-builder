@@ -1,5 +1,8 @@
 # baili-frontend-builder
 
+[![check](https://github.com/zzl3367768575-creator/baili-frontend-builder/actions/workflows/check.yml/badge.svg)](https://github.com/zzl3367768575-creator/baili-frontend-builder/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 豆包 AI 前端开发技能。把通用 AI 产出的前端代码，按**可维护、可验收、可上线**的标准交付。
 
 不是"帮你画个页面"——它管工程过程：需求澄清、分步生成、反 AI 味、合规红线、静态扫描、78 项回归。
