@@ -8,6 +8,9 @@
   --accent: #b4442e;    /* 唯一的强调色（朱砂），只用于小面积 */
   --radius: 8px;
   --maxw: 1080px;
+  /* 标题衬线栈：这个字体串只写在这一处，三处标题都引用它。
+     写在三个地方，将来换字体必然漏一个。 */
+  --font-serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
 }
 
 * { box-sizing: border-box; }
@@ -56,8 +59,10 @@ body {
 .btn--ghost { border-color: var(--line); color: var(--ink); }
 .btn--ghost:hover { border-color: var(--ink); }
 
-.btn--light { background: var(--bg); color: var(--ink); }
-.btn--light:hover { background: #fff; color: var(--accent); }
+/* 深色块上的按钮走描边：白底实心会在整片墨色上砸出一块最亮的东西，
+   把"收尾"变成"广告位"。描边先给位置，hover 才填满。 */
+.btn--light { background: transparent; border-color: rgba(250, 248, 245, 0.55); color: var(--bg); }
+.btn--light:hover { background: var(--bg); border-color: var(--bg); color: var(--ink); }
 
 /* ===== 导航 ===== */
 .nav {
@@ -78,10 +83,12 @@ body {
   justify-content: space-between;
 }
 
+/* 刊名也走衬线，字距正着开：标题是紧的，logo 是松的，两端才咬得住 */
 .nav__logo {
+  font-family: var(--font-serif);
   font-weight: 700;
-  font-size: 18px;
-  letter-spacing: -0.01em;
+  font-size: 19px;
+  letter-spacing: 0.02em;
   color: var(--ink);
   text-decoration: none;
 }
@@ -119,10 +126,14 @@ body {
   align-items: end;
 }
 
+/* 标题用衬线：一页里两族字体（衬线标题 + 黑体正文）是中文排版里最省力的"编辑感"。
+   黑体大字配默认字距，看起来就是 Word 里的标题样式——这是这页"low"最主要的来源。 */
 .hero__title {
-  font-size: 52px;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-family: var(--font-serif);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
   margin: 0;
   text-wrap: balance;
 }
@@ -152,8 +163,11 @@ body {
 }
 
 .section__title {
-  font-size: 32px;
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   margin: 0;
   text-wrap: balance;
 }
@@ -188,7 +202,7 @@ body {
   padding: 12px 0 0;
 }
 
-.feature--lead h3 { font-size: 28px; margin-bottom: 20px; }
+.feature--lead h3 { font-size: 22px; margin-bottom: 20px; letter-spacing: -0.015em; }
 
 .feature__list {
   margin: 0;
@@ -219,9 +233,18 @@ body {
   background: var(--accent);
 }
 
-.feature__icon { color: var(--accent); margin-bottom: 16px; }
+/* 编号代替图标。三个跟内容毫无关系的细线图标，是"模板感"最强的地方——
+   它们不说明任何事，只是把角落填满。编号至少说明这三块是一套有序的东西。 */
+.feature__no {
+  display: block;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
 
-.feature__icon svg { display: block; }
+.feature--lead .feature__no { font-size: 15px; }
 
 .feature h3 {
   margin: 0 0 8px;
@@ -251,8 +274,11 @@ body {
 }
 
 .spec__title {
-  font-size: 32px;
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   margin: 0 0 8px;
 }
 
@@ -306,8 +332,11 @@ body {
 }
 
 .cta__title {
-  font-size: 34px;
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   margin: 0 0 12px;
 }
 
