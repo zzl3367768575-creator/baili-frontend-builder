@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>深色落地页 · 模板</title>
+  <script>document.documentElement.className += ' js';</script>
   <link rel="stylesheet" href="css/style.css" />
   <!--
     这是五套模板里唯一一套"深色 + 强对比"的，用来对付另一类需求：
@@ -47,17 +48,17 @@
     <!-- 首屏：顶部一圈暖橙光晕，是这一页唯一的"发光"处 -->
     <section class="hero" id="top">
       <div class="container">
-        <p class="hero__eyebrow">前端交付 · 三个文件起</p>
-        <h1 class="hero__title"><span>把想法做成</span><span>能上线的页面</span></h1>
-        <p class="hero__desc">
+        <p class="hero__eyebrow rise rise-0">前端交付 · 三个文件起</p>
+        <h1 class="hero__title"><span class="rise rise-1">把想法做成</span><span class="rise rise-2">能上线的页面</span></h1>
+        <p class="hero__desc rise rise-3">
           五个区块、零依赖、一个 HTML 入口。改文案和配色就能用，不需要构建工具。
         </p>
-        <div class="hero__actions">
+        <div class="hero__actions rise rise-4">
           <a href="#parts" class="btn btn--solid">看组成</a>
           <a href="#specs" class="btn btn--line">读规格</a>
         </div>
         <!-- 首屏底边一排小字：压住右下那片空，顺便把"技术栈"一次说完。纯装饰。 -->
-        <p class="hero__stack" aria-hidden="true">
+        <p class="hero__stack rise rise-5" aria-hidden="true">
           <span>HTML</span><span>CSS</span><span>JS</span><span>0 DEPENDENCIES</span><span>1 BREAKPOINT</span><span>WCAG AA</span><span>NO BUILD STEP</span>
         </p>
       </div>
@@ -67,7 +68,7 @@
          内容取自这套模板真实的三个文件，不是示意截图。 -->
     <section class="tree" aria-label="交付文件">
       <div class="container tree__inner">
-        <div class="tree__code">
+        <div class="tree__code reveal">
           <div class="tree__bar" aria-hidden="true"><i></i><i></i><i></i></div>
           <pre class="tree__pre"><code><span class="c-dim">site/</span>
 ├── <span class="c-key">index.html</span>   <span class="c-dim">6.6 KB  · 结构</span>
@@ -77,7 +78,7 @@
 <span class="c-dim">$</span> open index.html
 <span class="c-ok">✓</span> 已在浏览器里</code></pre>
         </div>
-        <div class="tree__side">
+        <div class="tree__side reveal reveal-1">
           <h2 class="tree__title">全部的家当<br />一屏看得完</h2>
           <p class="tree__note">没有 node_modules，没有构建配置，没有环境变量。三个文件扔进任何一个静态托管就能访问。</p>
         </div>
@@ -87,15 +88,15 @@
     <!-- 指标：只写能数出来的数 -->
     <section class="metrics" aria-label="交付规格">
       <div class="container metrics__inner">
-        <div class="metric">
+        <div class="metric reveal">
           <span class="metric__num">0</span>
           <span class="metric__label">外部依赖</span>
         </div>
-        <div class="metric">
+        <div class="metric reveal">
           <span class="metric__num">3</span>
           <span class="metric__label">文件：HTML / CSS / JS</span>
         </div>
-        <div class="metric">
+        <div class="metric reveal">
           <span class="metric__num">1</span>
           <span class="metric__label">断点：768px 转单列</span>
         </div>
@@ -105,12 +106,12 @@
     <!-- 组成：2×2 实边卡，hover 只亮边框不位移 -->
     <section class="parts" id="parts">
       <div class="container">
-        <header class="parts__head">
+        <header class="parts__head reveal">
           <h2 class="parts__title">逐条对得上</h2>
           <p class="parts__note">交付时逐条对得上，不含“高质量”“专业”这类形容词。</p>
         </header>
         <div class="cards">
-          <article class="card">
+          <article class="card reveal">
             <div class="card__visual" aria-hidden="true">
               <div class="wire">
                 <i class="wire__nav"></i>
@@ -123,7 +124,7 @@
             <h3 class="card__title">结构</h3>
             <p class="card__body">导航、首屏、指标、组成、收尾。每块都能单独删掉而不塌。</p>
           </article>
-          <article class="card">
+          <article class="card reveal">
             <div class="card__visual" aria-hidden="true">
               <div class="swatches">
                 <i class="swatch swatch--base"></i>
@@ -135,7 +136,7 @@
             <h3 class="card__title">配色</h3>
             <p class="card__body">一个深底、一个高亮。高亮只出现在按钮和悬停态，不铺面积。</p>
           </article>
-          <article class="card">
+          <article class="card reveal">
             <div class="card__visual" aria-hidden="true">
               <div class="scale">
                 <span class="scale__a">Aa</span>
@@ -146,7 +147,7 @@
             <h3 class="card__title">排版</h3>
             <p class="card__body">首屏 128px 收紧字距，正文 16px 正常行高。全页只此一处大字号。</p>
           </article>
-          <article class="card">
+          <article class="card reveal">
             <div class="card__visual" aria-hidden="true">
               <div class="files">
                 <i class="files__i">html</i>
@@ -165,8 +166,8 @@
     <!-- 规格表：两列，左列是项目名，右列能核实 -->
     <section class="specs" id="specs">
       <div class="container">
-        <h2 class="specs__title">这份页面的实际规格</h2>
-        <table class="specs__table">
+        <h2 class="specs__title reveal">这份页面的实际规格</h2>
+        <table class="specs__table reveal reveal-1">
           <caption>以下都是这一页自身的属性，换成你的项目时只写能核实的。</caption>
           <thead>
             <tr><th scope="col">项目</th><th scope="col">现状</th></tr>
@@ -185,7 +186,7 @@
          不铺满全宽——铺满会变成一条橙色横幅，留出两侧黑边才像"一块色"而不是"一条带"。 -->
     <section class="cta" id="cta">
       <div class="container">
-        <div class="cta__panel">
+        <div class="cta__panel reveal">
           <div>
             <h2 class="cta__title">先说要做什么</h2>
             <p class="cta__desc">把用途、交付格式和截止时间讲一遍，我们看能不能接。</p>

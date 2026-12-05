@@ -24,3 +24,32 @@ navToggle.addEventListener("click", toggleNav);
 navLinks.querySelectorAll("a").forEach(function (link) {
   link.addEventListener("click", closeNav);
 });
+
+// 滚动入场：带 .reveal 的元素进来一次就永久 is-in，出去不还原。
+// 不支持 IntersectionObserver 的老浏览器直接全部亮出来，不做降级动画——
+// 让内容看不见比没有动画严重。
+var revealTargets = document.querySelectorAll(".reveal");
+
+if (revealTargets.length) {
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.06 }
+    );
+
+    revealTargets.forEach(function (el) {
+      io.observe(el);
+    });
+  } else {
+    revealTargets.forEach(function (el) {
+      el.classList.add("is-in");
+    });
+  }
+}

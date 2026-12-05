@@ -122,17 +122,24 @@ a { color: inherit; }
 }
 
 /* ===== 首屏 ===== */
-/* 光晕是全页唯一的"发光"：径向渐变，暖橙，透明度 0.16，只出现在顶部。
-   它替代了"深色页面必须加个渐变底"的冲动——一层薄光就够，铺满就变廉价。 */
+/* 光晕是全页唯一的"发光"：径向渐变，暖橙，只出现在顶部。
+   两层叠：内层小而亮（像一盏灯打在墙上），外层大而淡（把灯扩散开）。
+   单层永远要么脏要么断崖，两层之间才有"光落在墙上的厚度"。
+   渐变中心必须落在视口内——写 at 50% -8% 时圆心在屏幕上方之外，桌面端看不见。 */
 .hero {
   position: relative;
   padding: 140px 0 120px;
-  /* 两层叠：内层小而亮（像一盏灯打在墙上），外层大而淡（把灯扩散开）。
-     单层永远要么脏要么断崖，两层之间才有"光落在墙上的厚度"。 */
+  border-bottom: 1px solid var(--line);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background-image:
     radial-gradient(760px 460px at 50% 1%, rgba(255, 128, 64, 0.32), transparent 72%),
     radial-gradient(1180px 760px at 50% 8%, rgba(255, 100, 46, 0.2), transparent 66%);
-  border-bottom: 1px solid var(--line);
 }
 
 .hero__eyebrow {
@@ -594,9 +601,60 @@ a { color: inherit; }
 }
 
 /* 用户开了"减弱动态效果"时，去掉所有过渡 */
+/* ===== 动效：只做两件事 =====
+   深色页面最容易堆动效，堆上去就是"模板味"。这里只保留：
+   1) 元素滚入时上移 20px 淡入，一次，不回来（.reveal，靠 IntersectionObserver 加 .is-in）
+   2) 首屏元素加载即播，不用等滚动（.rise，先后顺序由 .rise-N 给 --d）
+   3) 光晕极慢地呼吸，9 秒一轮，透明度只动 0.28
+
+   全部挂 .js 前缀：脚本没跑起来或被禁时，html 上没有 js 这个类，
+   .reveal 就不会 opacity:0，内容直接可见。这是进场动效最容易出事的一处——
+   样式里先隐藏、脚本再显示，中间任何一步失败就是整页空白。 */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 640ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 640ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .js .reveal.is-in { opacity: 1; transform: none; }
+
+  .js .rise {
+    opacity: 0;
+    animation: rise 720ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .hero::before { animation: glow 9s ease-in-out infinite alternate; }
+
+  @keyframes glow {
+    from { opacity: 0.72; }
+    to { opacity: 1; }
+  }
+}
+
+/* 先后顺序：类给 --d，样式里读，不在 HTML 里写内联 style */
+.rise-0 { --d: 0ms; }
+.rise-1 { --d: 80ms; }
+.rise-2 { --d: 160ms; }
+.rise-3 { --d: 320ms; }
+.rise-4 { --d: 400ms; }
+.rise-5 { --d: 520ms; }
+.reveal-1 { --d: 100ms; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
 }
