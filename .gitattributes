@@ -1,0 +1,6 @@
+# 统一换行符，避免 Windows 上 checkout 出 CRLF 后脚本/CI 出现平台相关行为。
+# 之前 CI 两次 13-15 秒失败，根因是编码不是换行，但换行警告刷屏会掩盖真正的报错。
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
