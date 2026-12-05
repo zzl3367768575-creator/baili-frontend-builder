@@ -380,7 +380,7 @@ body.theme-mint {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 128px;
+  height: 176px;
   margin-bottom: 28px;
   background: var(--base);
   border: 1px solid var(--line);
@@ -388,43 +388,106 @@ body.theme-mint {
   overflow: hidden;
 }
 
-/* 01 结构：三层线框，看得出来是"导航 / 首屏 / 正文"。
-   原来用 --panel-hi 画首屏块，它和卡片底只差 10 级，在缩略尺寸下直接消失，
-   整格只剩一根横线——线框必须用同一个色值再靠透明度分三层，不能靠换颜色。 */
-.wire { display: flex; flex-direction: column; gap: 8px; width: 76%; }
-.wire__nav { height: 6px; background: var(--line-hi); border-radius: 2px; }
-.wire__hero { height: 36px; background: var(--line-hi); opacity: 0.5; border-radius: 3px; }
-.wire__line { height: 5px; background: var(--line-hi); opacity: 0.42; border-radius: 2px; }
-.wire__line--s { width: 40%; }
+.card__visual--screen { padding: 0; }
+
+/* 01 结构：一块真的缩略页面，不是三条灰线。
+   缩略图里画不出字，能认的只有构图——所以用块面讲：
+   顶栏三个点 / 一条导航 / 左两行标题 + 右一块色块 / 一排三张卡。
+   全部同色值（--line-hi）靠透明度分层：在 176px 的高度里换颜色会直接糊掉。
+   橙色只给右下那块，10% 浓度——它是"高亮只出现在一处"的现场演示。 */
+.mini {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+}
+
+.mini__bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.mini__bar i { width: 5px; height: 5px; border-radius: 50%; background: var(--line-hi); }
+
+.mini__nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.mini__nav b { width: 34px; height: 6px; border-radius: 2px; background: var(--line-hi); }
+.mini__nav span { width: 16px; height: 4px; border-radius: 2px; background: var(--line-hi); opacity: 0.45; }
+.mini__nav span:first-of-type { margin-left: auto; }
+
+.mini__hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  padding: 0 16px;
+}
+.mini__type { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.mini__type b { height: 16px; border-radius: 3px; background: var(--line-hi); }
+.mini__type b:first-child { width: 86%; }
+.mini__type b:last-child { width: 62%; opacity: 0.55; }
+.mini__type i { width: 34%; height: 4px; border-radius: 2px; background: var(--line-hi); opacity: 0.34; }
+.mini__block {
+  width: 34%;
+  align-self: stretch;
+  margin: 12px 0;
+  border-radius: 5px;
+  background: var(--accent);
+  opacity: 0.2;
+  border: 1px solid var(--accent);
+}
+
+.mini__row {
+  display: flex;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 12px;
+}
+.mini__row span {
+  flex: 1;
+  background: var(--line-hi);
+  opacity: 0.18;
+  border-radius: 4px;
+}
 
 /* 02 配色：三个圆，深的、抬一档的、唯一的高亮 */
-.swatches { display: flex; gap: 12px; }
-.swatch { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-hi); }
+.swatches { display: flex; gap: 16px; }
+.swatch { width: 60px; height: 60px; border-radius: 50%; border: 1px solid var(--line-hi); }
 .swatch--base { background: var(--base); }
 .swatch--panel { background: var(--panel-hi); }
 .swatch--accent { background: var(--accent); }
 
 /* 03 排版：一个字阶示意，不是装饰 */
-.scale { display: flex; align-items: flex-end; gap: 16px; }
-.scale__a { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
-.scale__bars { display: flex; align-items: flex-end; gap: 4px; padding-bottom: 4px; }
-.scale__bars i { width: 4px; background: var(--accent); border-radius: 1px; }
-.scale__bars i:nth-child(1) { height: 12px; opacity: 0.3; }
-.scale__bars i:nth-child(2) { height: 20px; opacity: 0.52; }
-.scale__bars i:nth-child(3) { height: 28px; opacity: 0.76; }
-.scale__bars i:nth-child(4) { height: 36px; }
+.scale { display: flex; align-items: flex-end; gap: 20px; }
+.scale__a { font-size: 54px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.scale__bars { display: flex; align-items: flex-end; gap: 4px; padding-bottom: 8px; }
+.scale__bars i { width: 5px; background: var(--accent); border-radius: 1px; }
+.scale__bars i:nth-child(1) { height: 16px; opacity: 0.3; }
+.scale__bars i:nth-child(2) { height: 27px; opacity: 0.52; }
+.scale__bars i:nth-child(3) { height: 38px; opacity: 0.76; }
+.scale__bars i:nth-child(4) { height: 50px; }
 
 /* 04 交付：三个方块，就是三个文件 */
-.files { display: flex; gap: 8px; }
+.files { display: flex; gap: 12px; }
 .files__i {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
+  width: 82px;
+  height: 82px;
   font-style: normal;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--sub);
   background: var(--panel-hi);
@@ -635,7 +698,7 @@ body.theme-mint {
 
   .card { padding: 28px 24px 32px; }
 
-  .card__visual { height: 96px; margin-bottom: 24px; }
+  .card__visual { height: 132px; margin-bottom: 24px; }
 
   .specs { padding: 64px 0; }
 
