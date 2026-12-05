@@ -8,6 +8,7 @@
   --line: rgba(255, 255, 255, 0.1);
   --line-hi: rgba(255, 255, 255, 0.22);
   --accent: #ff6b35;     /* 唯一高亮。只在按钮、编号、悬停态出现 */
+  --on-accent: #0a0a0c;  /* 橙底上的文字与按钮底，专供收尾那一段反色用 */
   --maxw: 1120px;
   --radius: 12px;
   --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
@@ -165,6 +166,20 @@ a { color: inherit; }
 
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
+/* 首屏底边一排小字。字小、字距大、透明度低——它只负责压住画面下缘，
+   不跟标题抢。这一排和下方光晕是同一种橙在替页面收边。 */
+.hero__stack {
+  display: flex;
+  gap: 56px;
+  margin: 88px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.32);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
 /* ===== 文件树：全页唯一的"物" =====
    字多的地方要有东西坐住，否则读到底只剩一片黑。这页最诚实的物是目录结构。 */
 .tree { padding: 104px 0; border-bottom: 1px solid var(--line); }
@@ -228,18 +243,25 @@ a { color: inherit; }
 }
 
 /* ===== 指标 ===== */
+/* 三个数字等分三列、中间不挡东西，读起来像仪表盘。
+   加竖线分隔 + 数字拉到 88px，它才像"三件事实"而不是"三个空槽"。 */
 .metrics { padding: 56px 0; border-bottom: 1px solid var(--line); }
 
 .metrics__inner {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
+  gap: 0;
 }
 
 .metric { display: flex; flex-direction: column; gap: 8px; }
 
+.metric + .metric {
+  border-left: 1px solid var(--line);
+  padding-left: 40px;
+}
+
 .metric__num {
-  font-size: 56px;
+  font-size: 88px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -430,25 +452,39 @@ a { color: inherit; }
 }
 
 /* ===== 收尾 ===== */
+/* 整块翻成高亮色，圆角收在容器里。整页只有这一处把橙铺成面积，其余地方橙只做点缀。
+   不铺满全宽：铺满会变成一条橙色横幅，两侧留出黑边，它才像"一块色"而不是"一条带"。 */
 .cta { padding: 96px 0; border-top: 1px solid var(--line); }
 
-.cta__inner {
+.cta__panel {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 40px;
   flex-wrap: wrap;
+  padding: 88px 64px;
+  background: var(--accent);
+  border-radius: 20px;
+  color: var(--on-accent);
 }
 
+/* 标题左侧一条黑竖线。橙块只有标题和一段话，不加这一笔就是一条橙色横幅；
+   加了之后标题有了"起笔"，整块的左边界才立得住。 */
 .cta__title {
-  margin: 0 0 12px;
-  font-size: 56px;
+  margin: 0 0 16px;
+  padding-left: 32px;
+  border-left: 4px solid var(--on-accent);
+  font-size: 72px;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.02;
   letter-spacing: -0.035em;
+  color: var(--on-accent);
 }
 
-.cta__desc { margin: 0; font-size: 16px; color: var(--sub); }
+.cta__desc { margin: 0; padding-left: 36px; font-size: 16px; color: rgba(10, 10, 12, 0.85); }
+
+.cta .btn--solid { background: var(--on-accent); color: var(--text); }
+.cta .btn--solid:hover { background: #24242a; }
 
 /* ===== 页脚 ===== */
 .footer { padding: 32px 0; border-top: 1px solid var(--line); }
@@ -490,9 +526,17 @@ a { color: inherit; }
 
   .metrics { padding: 40px 0; }
 
-  .metrics__inner { grid-template-columns: 1fr; gap: 24px; }
+  .metrics__inner { grid-template-columns: 1fr; gap: 0; }
 
-  .metric__num { font-size: 40px; }
+  .metric + .metric {
+    border-left: none;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+    padding-top: 24px;
+    margin-top: 24px;
+  }
+
+  .metric__num { font-size: 56px; }
 
   .parts { padding: 72px 0; }
 
@@ -508,11 +552,13 @@ a { color: inherit; }
 
   .specs__title { font-size: 24px; }
 
-  .cta { padding: 72px 0; }
+  .cta { padding: 64px 0; }
 
-  .cta__title { font-size: 34px; }
+  .cta__panel { padding: 56px 32px; border-radius: 16px; }
 
-  .cta__inner { align-items: flex-start; }
+  .cta__title { font-size: 40px; letter-spacing: -0.03em; padding-left: 20px; }
+
+  .cta__desc { padding-left: 24px; }
 
   .nav__toggle { display: block; }
 

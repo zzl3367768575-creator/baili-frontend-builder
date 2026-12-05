@@ -56,6 +56,10 @@
           <a href="#parts" class="btn btn--solid">看组成</a>
           <a href="#specs" class="btn btn--line">读规格</a>
         </div>
+        <!-- 首屏底边一排小字：压住右下那片空，顺便把"技术栈"一次说完。纯装饰。 -->
+        <p class="hero__stack" aria-hidden="true">
+          <span>HTML</span><span>CSS</span><span>JS</span><span>0 DEPENDENCIES</span><span>1 BREAKPOINT</span><span>WCAG AA</span><span>NO BUILD STEP</span>
+        </p>
       </div>
     </section>
 
@@ -177,15 +181,18 @@
       </div>
     </section>
 
-    <!-- 收尾：同一套深色，不再换色 -->
+    <!-- 收尾：整块翻成高亮色，圆角收在容器里。
+         不铺满全宽——铺满会变成一条橙色横幅，留出两侧黑边才像"一块色"而不是"一条带"。 -->
     <section class="cta" id="cta">
-      <div class="container cta__inner">
-        <div>
-          <h2 class="cta__title">先说要做什么</h2>
-          <p class="cta__desc">把用途、交付格式和截止时间讲一遍，我们看能不能接。</p>
+      <div class="container">
+        <div class="cta__panel">
+          <div>
+            <h2 class="cta__title">先说要做什么</h2>
+            <p class="cta__desc">把用途、交付格式和截止时间讲一遍，我们看能不能接。</p>
+          </div>
+          <!-- 邮箱是占位：.example 是保留顶级域，永远不会有人收到 -->
+          <a href="mailto:hi@studio.example" class="btn btn--solid">写邮件</a>
         </div>
-        <!-- 邮箱是占位：.example 是保留顶级域，永远不会有人收到 -->
-        <a href="mailto:hi@studio.example" class="btn btn--solid">写邮件</a>
       </div>
     </section>
   </main>
