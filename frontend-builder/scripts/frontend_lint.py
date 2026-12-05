@@ -23,7 +23,7 @@ Usage:
 
 Arguments:
     project_dir   Directory to scan (default: current directory).
-    --level       Minimum severity to report: ERROR (default), WARN, INFO.
+    --level       Minimum severity to report: WARN (default), ERROR, INFO.
     --ext         Comma-separated file extensions to scan.
     --allow-placeholders
                   Skip the PLACEHOLDER rule. ONLY for scanning this skill's own
@@ -68,6 +68,15 @@ import re
 import sys
 from difflib import get_close_matches
 from pathlib import Path
+
+# Windows 控制台默认非 UTF-8（GitHub Actions 的 windows-latest 尤其）：
+# 输出中文会抛 UnicodeEncodeError，退出码 1，看着像"查出问题"，实际一个字没扫。
+if sys.platform == "win32":
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
 
 # --- 扩展名集合：定义一次，其余全部引用 --------------------------------
 # 这里曾经手写四份：SCAN_EXTS 一份、MARKUP_EXTS 一份、strip_line_comment 里一份、

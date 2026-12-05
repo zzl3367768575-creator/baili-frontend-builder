@@ -27,6 +27,16 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Windows 控制台默认不是 UTF-8。GitHub Actions 的 windows-latest 上直接跑，
+# print 中文和 ✓ 会抛 UnicodeEncodeError、退出码 1——看着像 78 项测试失败，
+# 其实一个字都没测。脚本自己兜住，不指望调用方去设 PYTHONIOENCODING。
+if sys.platform == "win32":
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from frontend_lint import (  # noqa: E402
     MARKUP_EXTS,

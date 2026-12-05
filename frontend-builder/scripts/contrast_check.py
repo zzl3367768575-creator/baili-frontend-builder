@@ -37,6 +37,14 @@ import sys
 import unicodedata
 from pathlib import Path
 
+# 同 regression_check：Windows 控制台默认非 UTF-8，中文输出会直接把脚本打断。
+if sys.platform == "win32":
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
+
 # `--name: <anything up to ; or }>`, then parse the value as a colour.
 VAR_RE = re.compile(r"(--[\w-]+)\s*:\s*([^;{}]+)")
 # Every colour token in the file, used to count what the matrix did NOT cover.

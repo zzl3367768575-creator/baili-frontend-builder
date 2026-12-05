@@ -5,6 +5,9 @@ on: [push, pull_request]
 jobs:
   regression:
     runs-on: windows-latest
+    env:
+      # 脚本自己也 reconfigure 了 stdout，这里再加一道：万一以后新写的脚本忘了。
+      PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
 
