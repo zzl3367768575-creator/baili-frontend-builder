@@ -1,4 +1,4 @@
-# 安装 / 更新 frontend-builder 到豆包用户技能目录
+﻿# 安装 / 更新 frontend-builder 到豆包用户技能目录
 # 用法：在仓库根目录运行 .\install.ps1
 
 $ErrorActionPreference = "Stop"
