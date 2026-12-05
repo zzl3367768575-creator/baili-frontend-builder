@@ -262,7 +262,10 @@ a { color: inherit; }
   gap: 0;
 }
 
-.metric { display: flex; flex-direction: column; gap: 8px; }
+/* 数字和标签同行，标签紧贴数字右侧、基线对齐。
+   原来竖排时每列右半截空着；改成横排后标签被 justify-content: space-between
+   推到列尾，反而和下一个数字撞在一起——所以不能用 space-between，只给一个 gap。 */
+.metric { display: flex; align-items: center; gap: 20px; }
 
 .metric + .metric {
   border-left: 1px solid var(--line);
