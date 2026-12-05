@@ -58,7 +58,7 @@ description: "多栈通用的 AI 辅助前端开发工作流、代码规范与�
 | 你要做 | 按顺序读，读完就够 |
 |---|---|
 | 从零做落地页 / 官网 / 活动页 | `references/clarify-questions.md`（先问清 4 个问题，选项从里面挑） → `references/skeleton-plan.md` 0、1 → `references/anti-ai-slop.md` 1、2 → `assets/landing-page/` 头部注释 → `references/code-checklist.md` 2、4 |
-| 对方要「科技感 / 有价格感 / 别那么素」 | `assets/tech-page/` 头部注释 → `references/anti-ai-slop.md` 5.4 第 15、16 条 → `references/code-checklist.md` 2 | 这一路最容易翻车的是中文大字：`line-height` 低于 1.0 两行直接叠，字距低于 -0.03em 笔画粘连 |
+| 对方要「科技感 / 有价格感 / 别那么素」 | `assets/tech-page/` 头部注释 → `references/anti-ai-slop.md` 5.4 第 15–18 条 → `references/code-checklist.md` 2 | 这一路最容易翻车的是中文大字：`line-height` 低于 1.0 两行直接叠，字距低于 -0.03em 笔画粘连 |
 | 对方只说了「做个网站」 | `references/clarify-questions.md` 全文 → 按选项库问完 4 个问题 → `references/skeleton-plan.md` 0 | 别边问边写代码 |
 | 做 B 端后台 | `assets/admin-dashboard/` 头部注释 → `references/code-checklist.md` 3 → `references/anti-ai-slop.md` 4（**后台只查第 1、2、5、6、9、10、11 条，其余不适用**；别去数材质） |
 | 做报价页 / 套餐页 / 服务清单 | `assets/quote-sheet/` 头部注释 → `references/anti-ai-slop.md` 第 1 节补充、第 2 节 → `references/code-checklist.md` 4 |

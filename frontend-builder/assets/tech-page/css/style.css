@@ -10,6 +10,7 @@
   --accent: #ff6b35;     /* 唯一高亮。只在按钮、编号、悬停态出现 */
   --maxw: 1120px;
   --radius: 12px;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
 }
 
 * { box-sizing: border-box; }
@@ -125,11 +126,11 @@ a { color: inherit; }
 .hero {
   position: relative;
   padding: 140px 0 120px;
-  background-image: radial-gradient(
-    1200px 620px at 50% -8%,
-    rgba(255, 107, 53, 0.26),
-    transparent 66%
-  );
+  /* 两层叠：内层小而亮（像一盏灯打在墙上），外层大而淡（把灯扩散开）。
+     单层永远要么脏要么断崖，两层之间才有"光落在墙上的厚度"。 */
+  background-image:
+    radial-gradient(760px 460px at 50% 1%, rgba(255, 128, 64, 0.32), transparent 72%),
+    radial-gradient(1180px 760px at 50% 8%, rgba(255, 100, 46, 0.2), transparent 66%);
   border-bottom: 1px solid var(--line);
 }
 
@@ -147,7 +148,7 @@ a { color: inherit; }
    字距收到 -0.03em 以下笔画就开始粘连。1.0 / -0.02em 是中文大字的下限。 */
 .hero__title {
   margin: 0;
-  font-size: 120px;
+  font-size: 128px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -163,6 +164,68 @@ a { color: inherit; }
 }
 
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ===== 文件树：全页唯一的"物" =====
+   字多的地方要有东西坐住，否则读到底只剩一片黑。这页最诚实的物是目录结构。 */
+.tree { padding: 104px 0; border-bottom: 1px solid var(--line); }
+
+.tree__inner {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.tree__code {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.tree__bar {
+  display: flex;
+  gap: 8px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tree__bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line-hi);
+}
+
+.tree__pre {
+  margin: 0;
+  padding: 28px 32px 32px;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--text);
+  overflow-x: auto;
+}
+
+.c-dim { color: var(--sub); }
+.c-key { color: var(--text); font-weight: 600; }
+.c-ok { color: var(--accent); }
+
+.tree__title {
+  margin: 0 0 20px;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+
+.tree__note {
+  margin: 0;
+  max-width: 30em;
+  font-size: 16px;
+  line-height: 1.72;
+  color: var(--sub);
+}
 
 /* ===== 指标 ===== */
 .metrics { padding: 56px 0; border-bottom: 1px solid var(--line); }
@@ -186,7 +249,7 @@ a { color: inherit; }
 .metric__label { font-size: 14px; color: var(--sub); }
 
 /* ===== 组成 ===== */
-.parts { padding: 120px 0; }
+.parts { padding: 120px 0 0; }
 
 /* 标题和说明都靠左堆叠，别让说明飘到右边缘去。
    两端对齐的章头在宽屏上会把说明推到离标题 400px 的地方，读起来像两块无关的东西。 */
@@ -247,7 +310,15 @@ a { color: inherit; }
 .card__body { margin: 0; font-size: 15px; color: var(--sub); }
 
 /* ===== 规格表 ===== */
-.specs { padding: 0 0 96px; }
+/* 规格表整段抬一档底色：从首屏到这里，前面全是同一块黑，
+   连续四个区块同色会让"上重下轻"变成"上重下平"。
+   抬一档 + 上下各一条线，页面被切成"黑 → 灰带 → 黑"，节奏才成立。 */
+.specs {
+  padding: 88px 0;
+  background: var(--panel-hi);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
 
 .specs__title {
   margin: 0 0 40px;
@@ -272,9 +343,9 @@ a { color: inherit; }
 .specs__table th,
 .specs__table td {
   text-align: left;
-  padding: 20px 24px 20px 0;
+  padding: 24px 24px 24px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 15px;
+  font-size: 16px;
   vertical-align: top;
 }
 
@@ -353,6 +424,11 @@ a { color: inherit; }
 
   .hero__desc { font-size: 16px; margin: 28px 0 32px; }
 
+  .tree { padding: 72px 0; }
+  .tree__inner { grid-template-columns: 1fr; gap: 40px; }
+  .tree__title { font-size: 34px; }
+  .tree__pre { font-size: 12.5px; padding: 24px 20px 28px; }
+
   .metrics { padding: 40px 0; }
 
   .metrics__inner { grid-template-columns: 1fr; gap: 24px; }
@@ -367,7 +443,7 @@ a { color: inherit; }
 
   .card { padding: 28px 24px 32px; }
 
-  .specs { padding: 0 0 72px; }
+  .specs { padding: 64px 0; }
 
   .specs__title { font-size: 24px; }
 
