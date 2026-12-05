@@ -7,7 +7,7 @@
 ## 装（30 秒）
 
 ```powershell
-git clone https://github.com/feibnj/baili-frontend-builder.git
+git clone https://github.com/zzl3367768575-creator/baili-frontend-builder.git
 cd baili-frontend-builder
 .\install.ps1
 ```
