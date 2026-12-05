@@ -7,10 +7,10 @@
   --sub: #9a9aa4;    /* 次要文本，实测在 --base 上 7.1:1 */
   --line: rgba(255, 255, 255, 0.1);
   --line-hi: rgba(255, 255, 255, 0.22);
-  --accent: #ff6b35;     /* 唯一高亮。只在按钮、编号、悬停态出现 */
-  --glow-1: rgba(255, 128, 64, 0.32);  /* 光晕内层，跟着 --accent 一起换 */
-  --glow-2: rgba(255, 100, 46, 0.2);   /* 光晕外层 */
-  --on-accent: #0a0a0c;  /* 橙底上的文字与按钮底，专供收尾那一段反色用 */
+  --accent: #4d7cff;     /* 唯一高亮。只在按钮、编号、悬停态出现 */
+  --glow-1: rgba(90, 140, 255, 0.3);   /* 光晕内层，跟着 --accent 一起换 */
+  --glow-2: rgba(70, 110, 240, 0.18);  /* 光晕外层 */
+  --on-accent: #0a0a0c;  /* 色块上的文字与按钮底，专供收尾那一段反色用 */
   --maxw: 1120px;
   --radius: 12px;
   --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
@@ -146,15 +146,16 @@ a { color: inherit; }
 
 /* ===== 配色预设 =====
    给 body 加一个类就换整套强调色，光晕、编号、按钮、收尾色块跟着一起变。
+   默认是电蓝——这一类页面卖的"快"和"技术"，冷色比暖色更像。
    三组都手算过在 --base 上的对比度，都过 WCAG AA 正文那一档：
-     暖橙  #ff6b35  5.9:1
      电蓝  #4d7cff  5.4:1
+     琥珀  #ff6b35  5.9:1
      薄荷  #34d399  10.4:1
    换主题时不要再动 --on-accent：三组的收尾色块上都用近黑文字，都够。 */
-body.theme-blue {
-  --accent: #4d7cff;
-  --glow-1: rgba(90, 140, 255, 0.3);
-  --glow-2: rgba(70, 110, 240, 0.18);
+body.theme-amber {
+  --accent: #ff6b35;
+  --glow-1: rgba(255, 128, 64, 0.32);
+  --glow-2: rgba(255, 100, 46, 0.2);
 }
 
 body.theme-mint {
@@ -223,7 +224,12 @@ body.theme-mint {
 
 .tree__inner {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  /* 必须 minmax(0, Nfr)：1fr 的最小尺寸是 auto，会取子项的内容宽度。
+     左边那棵文件树是 <pre>，最长一行有几十个等宽字符，
+     min-content 直接比屏幕还宽，把整个页面撑出横向滚动条——
+     表现是"标题第二行被右边切掉"，看起来像字太大，其实是一个就跟随行的小 bug。
+     桌面上看不出来（1120 够宽），手机上全页向右溢出。 */
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 80px;
   align-items: center;
 }
@@ -290,10 +296,12 @@ body.theme-mint {
   gap: 0;
 }
 
-/* 数字和标签同行，标签紧贴数字右侧、基线对齐。
-   原来竖排时每列右半截空着；改成横排后标签被 justify-content: space-between
-   推到列尾，反而和下一个数字撞在一起——所以不能用 space-between，只给一个 gap。 */
-.metric { display: flex; align-items: center; gap: 20px; }
+/* 三格竖排：数字 → 名词 → 一句解释。
+   横排（数字 + 标签同行）时每列内容只占 150px，右边 220px 空着，
+   整条读起来是"三个空槽"；竖排且补一句解释，才撑满列宽、像"三条承诺"。
+   列宽是 1/3 屏，文案长度靠 padding-right 兜住，不要再给 note 设 max-width——
+   两个约束叠在一起时，中文没有断字点，宽度会算重、直接顶出右边框。 */
+.metric { display: flex; flex-direction: column; align-items: flex-start; padding-right: 48px; }
 
 .metric + .metric {
   border-left: 1px solid var(--line);
@@ -301,14 +309,27 @@ body.theme-mint {
 }
 
 .metric__num {
-  font-size: 88px;
+  font-size: 96px;
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
+  margin-bottom: 12px;
 }
 
-.metric__label { font-size: 14px; color: var(--sub); }
+.metric__label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.metric__note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--sub);
+}
 
 /* ===== 组成 ===== */
 .parts { padding: 120px 0 0; }
@@ -559,8 +580,19 @@ body.theme-mint {
 
   .hero__desc { font-size: 16px; margin: 28px 0 32px; }
 
+  /* 这排小字带 nowrap + overflow:hidden，桌面排得下，窄屏会从"1 BREAKPOINT"
+     那个词中间硬切断——看起来像截图没截全，其实是内容被裁。
+     窄屏放开换行，同时收紧字距，让它排成两行排完整。 */
+  .hero__stack {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-top: 56px;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+  }
+
   .tree { padding: 72px 0; }
-  .tree__inner { grid-template-columns: 1fr; gap: 40px; }
+  .tree__inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .tree__title { font-size: 34px; }
   .tree__pre { font-size: 12.5px; padding: 24px 20px 28px; }
 

@@ -15,14 +15,20 @@
       tech-page     深色、无衬线、大字压满 —— 适合开发者工具、SaaS、硬件、任何要“快”的东西。
 
     它不违反 anti-ai-slop 的方式：
-      没有紫色渐变（光晕是暖橙的、单色、只出现一次）；
+      没有紫色渐变（光晕是单色的、只出现一次，颜色跟强调色走）；
       没有玻璃拟态（卡片是 1px 实边，不是 blur）；
       没有编造数据（指标区只写 0、3、1，都是能数出来的）；
       四格不等分（bento，1.22fr / 1fr），且每格顶部一块纯 CSS 画的示意图，
       不是四个文字块横平竖直地摆着；
       字号极端但不失控（首屏 128px，全页只此一处）。
 
-    用法：替换文案与高亮色变量，保留结构与断点。
+    换品牌色：不要再改 :root 里的强调色单点。
+    光晕已经拆分出去，只改那个色值会让底光和按钮不同色。
+    body 上加 class="theme-amber" 或 "theme-mint" 整套换；
+    要一个全新的牌子，就照着这两组的写法补一组四个变量（强调色、内层光晕、外层光晕、反色字）。
+    改完必须复核强调色在深底上的对比度，小字也会用到它。
+
+    用法：替换文案与主题类，保留结构与断点。
   -->
 </head>
 <body>
@@ -91,14 +97,17 @@
         <div class="metric reveal">
           <span class="metric__num">0</span>
           <span class="metric__label">外部依赖</span>
+          <p class="metric__note">字体走系统栈，图标内联，零外部请求。</p>
         </div>
         <div class="metric reveal">
           <span class="metric__num">3</span>
-          <span class="metric__label">文件：HTML / CSS / JS</span>
+          <span class="metric__label">交付文件</span>
+          <p class="metric__note">三个文件，加起来不到 17 KB。</p>
         </div>
         <div class="metric reveal">
           <span class="metric__num">1</span>
-          <span class="metric__label">断点：768px 转单列</span>
+          <span class="metric__label">响应断点</span>
+          <p class="metric__note">768px 以下整体转单列。</p>
         </div>
       </div>
     </section>
