@@ -66,7 +66,7 @@ description: "多栈通用的 AI 辅助前端开发工作流、代码规范与�
 | 用 Vue / React / 小程序（不是纯 HTML） | `references/stack-guidance.md` 1 → 5 → **7**（第 7 节讲 lint 在这个栈下能查什么、查不到什么，别指望它替你看 SFC 预处理器） |
 | 只改文案 | `references/anti-ai-slop.md` 第 7 节 → `references/prompt-templates.md` 第 11 条 |
 | 页面被判"AI 感强 / 丑" | `references/prompt-templates.md` 第 12 条 → `references/anti-ai-slop.md` 5.4 七问，症状中三条以上就重做结构 |
-| 交付前自查 | `references/code-checklist.md` 全文 → `references/compliance-standards.md` 红线逐项 → `references/verification-gates.md` 5.1–5.5 → 跑 `scripts/frontend_lint.py` |
+| 交付前自查 | `references/code-checklist.md` 全文 → `references/compliance-standards.md` 红线逐项 → `references/verification-gates.md` 5.1–5.6（**5.6 是视觉主张对账，别跳**） → 跑 `scripts/frontend_lint.py` |
 
 同一份文件在不同任务里读的节不一样——这很正常。**别为了"把文档读完"而读**，读完整份 `anti-ai-slop.md` 不会让你少犯一个错，边做边查才会。
 
@@ -159,7 +159,9 @@ description: "多栈通用的 AI 辅助前端开发工作流、代码规范与�
 
 ### 6. 交付前自检
 
-**顺序不能跳**：静态扫描 → 溢出断言 → 桌面截图 → 移动截图 → 手走核心旅程（就是第 1 步七要素里定的那条，不是临到交付自己现编的）。
+**顺序不能跳**：静态扫描 → 溢出断言 → 桌面截图 → 移动截图 → 整页缩略复核 → **视觉主张对账** → 手走核心旅程（就是第 1 步七要素里定的那条，不是临到交付自己现编的）。
+
+- **视觉主张对账**（`references/verification-gates.md` 5.6）：把 `skeleton-plan.md` 1.0 那张卡摊开，四项逐行对截图，每行必须跟证据——"符合"写不出证据等于没对。出现"偏离 / 没做"时**默认改成品、不改卡**：卡是冷静时写的，成品是一轮轮改出来的，改到第五轮还在优化的东西通常是偏离了卡。这条是唯一能挡住"做着做着把承诺做没了"的环节，别跳。
 
 - 逐项过 `references/code-checklist.md`：结构质量、HTML 标准、交互状态、响应式兼容、合规版权、安全、性能、可访问性。
 - 合规红线对照 `references/compliance-standards.md` 逐项确认；授权或合法性存疑的素材、依赖一律不用。
@@ -270,6 +272,7 @@ Start-Sleep -Seconds 2
 - contrast_check.py：全部达 AA（退出码 2 = 根本没核，不算通过）
 - viewport_probe.html：PASS / FAIL / 未测三色；灰色那行是「没得测」，不是通过
 - 截图：桌面 1440 / 移动 500，见 docs/screens/
+- 视觉主张对账：① 符合 / ② 符合 / ③ 偏离（写一句差在哪） / ④ 符合——**偏离和没做都要写是改成品还是改卡**
 - 七轴：1、6、7 轴脚本通过；3、5 轴脚本 + 人看均通过；2 轴（首屏有一个明确的主操作——按钮、电话链接、表单都算）、4 轴（间距全 4 的倍数）人判通过
 ```
 
@@ -362,7 +365,7 @@ Start-Sleep -Seconds 2
 | 文案 AI 味：判断标准、七种高频病、跨区块重复、表格同值列、编号自洽、检查清单、可粘贴指令 | `references/anti-ai-slop.md` 第 7 节，模板见 `references/prompt-templates.md` 第 11 条 | 文案写完 |
 | 合规红线与正规工程标准（版权/协议/商标/个保/广告法/供应链/基线） | `references/compliance-standards.md` | 动手前认档位；交付前核红线 |
 | 交付前逐项验收（质量/标准/状态/兼容/合规/安全/性能/无障碍） | `references/code-checklist.md` | 交付前 |
-| 机器门禁与四层验证（lint/类型/单测/静态扫描、L1-L4）、无头截图自检 SOP | `references/verification-gates.md` | 交付前 |
+| 机器门禁与四层验证（lint/类型/单测/静态扫描、L1-L4）、无头截图自检 SOP、**视觉主张对账**（卡上四项逐行对截图，偏离默认改成品） | `references/verification-gates.md` | 交付前 |
 | 静态扫描密钥、调试残留、无障碍缺失、AI 味套路、文案病（营销黑话 `COPY_BUZZ` / 标题数数量 `COPY_COUNT` / 对偶句超一次 `COPY_PARALLEL` / 中文里用直引号 `COPY_QUOTE`）、注释里留的交接待办（`HANDOFF`：客户右键查看源代码就能看见「改号：还没换」）、默认隐藏内容的进场效果、结构线（`LAYOUT`）、间距不在 4 的倍数上（`SPACING`）、`transition: all`（`MOTION`）、`100vh` 单写（`VIEWPORT_HEIGHT`，移动端地址栏会挤掉一截；`100vh; 100svh` 双写算正确）、`!important` 滥用（`IMPORTANT`，reduced-motion 兜底与 `[hidden]` 除外）、`outline: none`（`A11Y`）、`@font-face` 缺 `font-display`（`FONT`）、中文混半角标点（`COPY`）、`hidden` 无 `[hidden]` 兜底（`A11Y`，跨文件）、空链接与断点锚点（`LINK`，锚点缺 id 时会指出文件里最接近的那个）、页间链接指向不存在的页面（`PAGE_LINK`，多页站专用）、`label[for]` 与 `aria-*` 指向不存在的 id（`A11Y`，同样给候选）、缺 `lang`（`A11Y`）、`eval`/`document.write`（`SECURITY`）、`v-html` / `dangerouslySetInnerHTML` 原样插 HTML（`SECURITY`）、注释里出现连续 `--`（`COMMENT_INVALID`）、`type="module"`/`fetch` 在双击交付下会挂（`FILE_PROTOCOL`）、非等宽字体超过 2 个（`FONT_COUNT`）。**单文件交付页把样式塞在 `<style>` 里照样查**——间距、`100vh`、`!important`、`@font-face`、`outline: none` 按「这一行属于 markup / style / script」判断，不看扩展名 | `scripts/frontend_lint.py` | 每改完一轮 |
 | 检测横向溢出、定位越界元素；量导航锚点落点是否被贴顶头部盖住（只测 `href="#…"` 指向的目标，结果分 PASS / FAIL / 未测三态） | `scripts/viewport_probe.html` | 布局改完 |
 | 算主题色的对比度矩阵；认 `#rgb` / `#rrggbb` / `rgb()` / `hsl()`，硬编码色和认不出的写法会单独点出来；末尾列一张背景明度卡（只列色值，**不判**哪个分区挨着哪个） | `scripts/contrast_check.py` | 改配色前后各一次 |
