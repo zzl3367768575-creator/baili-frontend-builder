@@ -1178,6 +1178,81 @@ def run():
     else:
         print("  ✓ 齐了 0 / 缺对账 1 / 没 docs 2，三态分得开")
 
+    # ---- 交付前串联脚本 ----
+    # 第 6 步原来是六条手工命令，每条带两三个必须记住的参数（reduce 开关、窗口高度、
+    # 移动端宽度、%20）。少记一个，失败是静默的：截图发灰、漏掉下半页、截到上一轮旧图。
+    # 这组测的不是"脚本能跑"，而是"它有没有退化回人估"。
+    print("\n— 交付前一条命令：机器门要串起来 —")
+    scripts = Path(__file__).resolve().parent
+    skill_root = scripts.parent
+    pf = scripts / "preflight.py"
+    if not pf.exists():
+        failed += 1
+        print("  ✗ 没有 preflight.py——第 6 步又退回成六条手工命令")
+    else:
+        print("  ✓ preflight.py 在")
+        src = pf.read_text(encoding="utf-8", errors="replace")
+
+        # 判定逻辑不能再实现一份：两边一旦分叉，同一份产物会有两个结论，
+        # 而且永远是"松的那个"赢——人会挑通过的那条命令。
+        reimpl = [n for n in ("frontend_lint.py", "delivery_check.py")
+                  if f'run_script("{n}"' not in src]
+        if reimpl:
+            failed += 1
+            print(f"  ✗ 没有复用 {'、'.join(reimpl)} 的判定——同一份产物会出现两个结论")
+        else:
+            print("  ✓ 复用 lint 与 delivery_check，不自己重造判定")
+
+        # 这个脚本存在的理由就是"高度不靠人估"。默认值被改回猜，它就没有价值了。
+        if "default=500" in src:
+            print("  ✓ 移动端默认 500（Windows 无头窗口最小约 492，390 会被撑大再裁切）")
+        else:
+            failed += 1
+            print("  ✗ 移动端默认宽度不是 500——会被无头窗口撑大再裁切")
+
+        if "scrollHeight" in src and "--allow-file-access-from-files" in src:
+            print("  ✓ 先量 scrollHeight 再截，高度不靠人估")
+        else:
+            failed += 1
+            print("  ✗ 没有量高逻辑——又回到「人估 4200、实际 4450」那条老路")
+
+        # --help 要能跑通：argparse 写错，第一条命令就崩，而且崩在交付前最后一刻。
+        r = subprocess.run([sys.executable, str(pf), "--help"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            failed += 1
+            print(f"  ✗ --help 退出码 {r.returncode}，第一条命令就跑不起来")
+        elif not ("0 全过" in r.stdout and "2 前提不成立" in r.stdout):
+            failed += 1
+            print("  ✗ help 里没写清三态——2 会被当成「失败」而不是「没得测」")
+        else:
+            print("  ✓ --help 正常，三态退出码写在 description 里")
+
+        # 缺页要给 2 和一句能照做的话，不是 IndexError 或"文件不存在"。
+        missing = tempfile.mkdtemp()
+        r = subprocess.run([sys.executable, str(pf), missing, "--page", "nope.html"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        shutil.rmtree(missing, ignore_errors=True)
+        if r.returncode != 2:
+            failed += 1
+            print(f"  ✗ 入口页不存在却 exit {r.returncode}，应为 2")
+        elif "--page" not in r.stdout:
+            failed += 1
+            print("  ✗ 没说「多页站用 --page 指明」——人只会反复重跑同一条命令")
+        else:
+            print("  ✓ 缺入口页 exit 2，并指出该用 --page")
+
+        # 脚本写了但流程里没入口 = 没写。这条踩过：卡和对账做好了几轮，
+        # 因为 SKILL.md 里没写"去跑"，实际一次没跑过。
+        for doc in ("SKILL.md", "references/verification-gates.md"):
+            p = skill_root / doc
+            txt = p.read_text(encoding="utf-8", errors="replace") if p.exists() else ""
+            if "preflight.py" in txt:
+                print(f"  ✓ {doc} 挂了入口")
+            else:
+                failed += 1
+                print(f"  ✗ {doc} 里没有 preflight.py——脚本存在但没人会被叫去用")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
