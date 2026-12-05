@@ -9,13 +9,37 @@
 
 ## 装（30 秒）
 
+**给人用的话，选下面最省事的那条。**
+
+### 方法一：一行命令（推荐，不用 git）
+
+在 PowerShell 里粘这一整行：
+
+```powershell
+irm https://raw.githubusercontent.com/zzl3367768575-creator/baili-frontend-builder/main/install-online.ps1 | iex
+```
+
+它会自己下载、解压、装到豆包技能目录、跑一遍自检。你只需要有 Python 3.9+。
+
+### 方法二：双击
+
+网页点 **Code → Download ZIP**，解压，**双击 `install.bat`**。
+
+不用敲命令，不用管执行策略——bat 里已经带了 `-ExecutionPolicy Bypass`。
+
+### 方法三：用 git 的人
+
 ```powershell
 git clone https://github.com/zzl3367768575-creator/baili-frontend-builder.git
 cd baili-frontend-builder
 .\install.ps1
 ```
 
-`install.ps1` 做三件事：复制到豆包技能目录、跑一遍自检、告诉你能不能用了。下载 zip 解压后同样跑这一条。
+---
+
+`install.ps1` 做三件事：复制到豆包技能目录、跑一遍自检、告诉你能不能用了。
+
+**给别人装之前，先确认他的机器有 Python 3.9+。** 没有的话，让他装 Python 时勾上「Add to PATH」。
 
 ## 用法
 
