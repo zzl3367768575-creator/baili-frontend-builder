@@ -153,15 +153,24 @@ a { color: inherit; }
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 
+/* 两行错开：第一行靠左，第二行靠右，两行之间形成一条对角。
+   左对齐的两行会把整块标题挤在左半边，右侧那片黑永远用不上；
+   错开之后标题自己把整幅宽度占满，不需要再加任何装饰。 */
+.hero__title span { display: block; }
+.hero__title span + span { text-align: right; }
+
+/* 标题第二行靠右之后，左下角那段说明会显得"没挂住"——
+   它上方是空的，左边又没有起点。加一条 2px 橙竖线把它钉在左边界上，
+   同时和上面那行橙色小字（eyebrow）前后呼应，整页只有两处橙线。 */
 .hero__desc {
-  margin: 36px 0 40px;
-  max-width: 36em;
+  margin: 40px 0;
+  padding-left: 24px;
+  border-left: 2px solid var(--accent);
+  max-width: 42em;
   font-size: 17px;
   color: var(--sub);
-  text-wrap: pretty;
 }
 
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
