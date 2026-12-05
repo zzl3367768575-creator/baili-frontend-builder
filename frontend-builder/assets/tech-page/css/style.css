@@ -272,9 +272,12 @@ a { color: inherit; }
 
 /* 2×2 实边卡：边框 1px，hover 只亮边框不位移。
    位移式的 hover（translateY -4px）是"模板味"的第二个来源，第一个是阴影。 */
+/* 2×2 改成 bento：左列略宽，四格不再等分。
+   等分的四格读起来像"功能介绍"，一格一个示意图才像"证据"。
+   每格顶部一块视觉，视觉里的东西全部用 CSS 画的——不是配图，不编造。 */
 .cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1.22fr 1fr;
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
@@ -284,11 +287,67 @@ a { color: inherit; }
 
 .card {
   background: var(--panel);
-  padding: 40px 36px 44px;
+  padding: 32px 32px 36px;
   transition: background-color 160ms ease;
 }
 
 .card:hover { background: var(--panel-hi); }
+
+.card__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 128px;
+  margin-bottom: 28px;
+  background: var(--base);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* 01 结构：三层线框，看得出来是"导航 / 首屏 / 正文"。
+   原来用 --panel-hi 画首屏块，它和卡片底只差 10 级，在缩略尺寸下直接消失，
+   整格只剩一根横线——线框必须用同一个色值再靠透明度分三层，不能靠换颜色。 */
+.wire { display: flex; flex-direction: column; gap: 8px; width: 76%; }
+.wire__nav { height: 6px; background: var(--line-hi); border-radius: 2px; }
+.wire__hero { height: 36px; background: var(--line-hi); opacity: 0.5; border-radius: 3px; }
+.wire__line { height: 5px; background: var(--line-hi); opacity: 0.42; border-radius: 2px; }
+.wire__line--s { width: 40%; }
+
+/* 02 配色：三个圆，深的、抬一档的、唯一的高亮 */
+.swatches { display: flex; gap: 12px; }
+.swatch { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-hi); }
+.swatch--base { background: var(--base); }
+.swatch--panel { background: var(--panel-hi); }
+.swatch--accent { background: var(--accent); }
+
+/* 03 排版：一个字阶示意，不是装饰 */
+.scale { display: flex; align-items: flex-end; gap: 16px; }
+.scale__a { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.scale__bars { display: flex; align-items: flex-end; gap: 4px; padding-bottom: 4px; }
+.scale__bars i { width: 4px; background: var(--accent); border-radius: 1px; }
+.scale__bars i:nth-child(1) { height: 12px; opacity: 0.3; }
+.scale__bars i:nth-child(2) { height: 20px; opacity: 0.52; }
+.scale__bars i:nth-child(3) { height: 28px; opacity: 0.76; }
+.scale__bars i:nth-child(4) { height: 36px; }
+
+/* 04 交付：三个方块，就是三个文件 */
+.files { display: flex; gap: 8px; }
+.files__i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--sub);
+  background: var(--panel-hi);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
 
 .card__no {
   display: block;
@@ -296,13 +355,13 @@ a { color: inherit; }
   font-weight: 600;
   letter-spacing: 0.12em;
   color: var(--accent);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   font-variant-numeric: tabular-nums;
 }
 
 .card__title {
   margin: 0 0 12px;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
@@ -322,7 +381,7 @@ a { color: inherit; }
 
 .specs__title {
   margin: 0 0 40px;
-  font-size: 32px;
+  font-size: 40px;
   font-weight: 700;
   letter-spacing: -0.025em;
 }
@@ -442,6 +501,8 @@ a { color: inherit; }
   .cards { grid-template-columns: 1fr; }
 
   .card { padding: 28px 24px 32px; }
+
+  .card__visual { height: 96px; margin-bottom: 24px; }
 
   .specs { padding: 64px 0; }
 
