@@ -120,44 +120,89 @@ body {
 }
 
 /* ===== 首屏：左右不对称，无渐变底 ===== */
+/* 首屏撑到近一屏高、内容垂直居中。原来 400px 高、内容 200px，
+   上下四百里全是空——"空"和"留白"的区别是：留白四周有东西压着，空就是没东西。 */
 .hero {
-  padding: 104px 0 88px;
+  padding: 120px 0 96px;
+  /* 用固定高度不用 78vh：vh 让首屏高度跟着视口变，同一页在 900 和 2100 高的窗口里
+     是完全两种构图，截图和实际观感对不上。660 是"标题两行 + 一行说明 + 上下呼吸"的下限。 */
+  min-height: 660px;
+  display: flex;
+  align-items: center;
   border-bottom: 1px solid var(--line);
 }
 
+/* 单列：标题压满整宽，说明和按钮落成下面一行。
+   左右分栏时左栏只有 576px，"能上线的前端页面"八个字最多撑到 72px——
+   一个字号一被算住，气势就没了。把右栏挪下去，标题才敢到 96px。 */
 .hero__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  grid-template-columns: 1fr;
   gap: 56px;
-  align-items: end;
+  width: 100%;
 }
 
 /* 标题用衬线：一页里两族字体（衬线标题 + 黑体正文）是中文排版里最省力的"编辑感"。
-   黑体大字配默认字距，看起来就是 Word 里的标题样式——这是这页"low"最主要的来源。 */
+   黑体大字配默认字距，看起来就是 Word 里的标题样式——这是这页"low"最主要的来源。
+   96px 是这一页唯一的"极端值"：一页里必须有一处做得过分，每处都中等就是没做完。 */
 .hero__title {
   font-family: var(--font-serif);
-  font-size: 64px;
+  font-size: 96px;
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.035em;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   margin: 0;
   text-wrap: balance;
 }
 
-.hero__side { padding-bottom: 8px; }
+/* 说明和按钮收成一行，中间拉一条线——像封面下方的编者按 */
+.hero__side {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--ink);
+}
 
 .hero__desc {
-  max-width: 30em;
+  max-width: 46em;
   color: var(--ink-sub);
-  font-size: 16px;
-  margin: 0 0 28px;
+  font-size: 17px;
+  margin: 0;
   text-wrap: pretty;
 }
 
-.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-left: auto; flex: none; }
 
 /* ===== 说明区块 ===== */
 .section { padding: 88px 0; }
+
+/* 说明区翻成墨底。整页 90% 是白的，白得再多也只是一张纸；
+   白-墨-米-墨 这样交替，页面才有"翻页"的节奏，深色块也才有足够重量压住首屏的大字。
+   翻底之后所有次要文字都得重定：原来的 --ink-sub 在墨底上等于消失。 */
+.section--dark {
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(to right, rgba(250, 248, 245, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(250, 248, 245, 0.07) 1px, transparent 1px);
+  background-size: 88px 88px;
+  padding: 104px 0;
+  color: var(--bg);
+}
+
+.section--dark .section__note,
+.section--dark .feature p,
+.section--dark .feature__list li {
+  color: rgba(250, 248, 245, 0.72);
+}
+
+.section--dark .feature { border-top-color: rgba(250, 248, 245, 0.28); }
+
+.section--dark .feature code { background: rgba(250, 248, 245, 0.12); }
+
+/* 朱砂在墨底上只有 3.4:1，编号和项目符号都会糊掉；提到 #e05a3c 才够读 */
+.section--dark .feature__no { color: #e05a3c; }
+.section--dark .feature__list li::before { background: #e05a3c; }
 
 .section__head {
   display: flex;
