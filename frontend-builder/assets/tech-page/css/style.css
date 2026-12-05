@@ -1,7 +1,7 @@
 /* ===== 主题变量：改这几行就能换整页气质 ===== */
 :root {
   --base: #08080a;         /* 近黑，不用纯黑：纯黑在 OLED 上边界会消失 */
-  --panel: #0e0e11;      /* 面板，比底色亮一档 */
+  --panel: #0e0e11;      /* 面板，比底色亮一档，保持中性——偏蓝会让整页变同质，冷暖对比就没了 */
   --panel-hi: #17171c;   /* 悬停态，再亮一档 */
   --text: #f4f4f6;        /* 主文本 */
   --sub: #9a9aa4;    /* 次要文本，实测在 --base 上 7.1:1 */
@@ -622,6 +622,8 @@ body.theme-mint {
 .cta { padding: 96px 0; border-top: 1px solid var(--line); }
 
 .cta__panel {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -632,6 +634,26 @@ body.theme-mint {
   border-radius: 20px;
   color: var(--on-accent);
 }
+
+/* 色块里也铺一层格线，和首屏那层是同一套语言。
+   注意颜色是反的：首屏是暗底上的白线（3%），这里是亮底上的深线（7%）。
+   亮底色块不铺材质就是一整块死色——远看像一张贴纸贴上去的。
+   mask 从左上往右下淡出：标题那一侧有刻度，按钮那一侧保持干净，
+   不然两个元素都在格子里，眼睛找不到落点。 */
+.cta__panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(10, 10, 12, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 10, 12, 0.055) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(115% 130% at 12% 20%, #000 12%, transparent 72%);
+  mask-image: radial-gradient(115% 130% at 12% 20%, #000 12%, transparent 72%);
+}
+
+.cta__panel > * { position: relative; z-index: 1; }
 
 /* 标题左侧一条黑竖线。橙块只有标题和一段话，不加这一笔就是一条橙色横幅；
    加了之后标题有了"起笔"，整块的左边界才立得住。 */
