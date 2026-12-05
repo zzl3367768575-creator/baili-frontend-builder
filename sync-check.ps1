@@ -13,13 +13,29 @@ if (-not (Test-Path $live)) {
     exit 1
 }
 
+# 文本文件统一换行符后再算哈希：CRLF 与 LF 只是行尾不同，不算内容差异。
+# 二进制文件（图片等）直接算原哈希。
+$textExt = @(".md", ".py", ".html", ".css", ".js", ".json", ".yml", ".yaml", ".ps1", ".bat", ".txt")
+
+function Get-NormalizedHash($path) {
+    if ($textExt -contains [System.IO.Path]::GetExtension($path).ToLower()) {
+        $text = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+        $text = $text -replace "`r`n", "`n"
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($text)
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        try { return ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace "-", "") }
+        finally { $sha.Dispose() }
+    }
+    return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+}
+
 function Get-Tree($root) {
     $map = @{}
     Get-ChildItem $root -Recurse -File | Where-Object {
         $_.FullName -notmatch '\\__pycache__\\' -and $_.Extension -ne ".pyc"
     } | ForEach-Object {
         $rel = $_.FullName.Substring($root.Length).TrimStart("\", "/")
-        $map[$rel] = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+        $map[$rel] = Get-NormalizedHash $_.FullName
     }
     return $map
 }
