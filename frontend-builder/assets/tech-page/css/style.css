@@ -456,57 +456,74 @@ body.theme-mint {
    连续四个区块同色会让"上重下轻"变成"上重下平"。
    抬一档 + 上下各一条线，页面被切成"黑 → 灰带 → 黑"，节奏才成立。 */
 .specs {
-  padding: 88px 0;
+  padding: 120px 0;
   background: var(--panel-hi);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
+/* 左边立标题、右边四条规格。
+   原来是标题横在顶上、表格通铺整幅——167 个字撑不到右边，
+   后面 700px 全是空的，读起来像"把表格塞进了一个太宽的框"。
+   分栏之后标题有了第二行、表格有了自己的边界，整页也多出一个纵向节奏。 */
+.specs__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.specs__eyebrow {
+  margin: 0 0 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+}
+
 .specs__title {
-  margin: 0 0 40px;
-  font-size: 40px;
+  margin: 0;
+  font-size: 46px;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+}
+
+.specs__lead {
+  margin: 24px 0 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--sub);
 }
 
 .specs__table {
   width: 100%;
   border-collapse: collapse;
-  caption-side: bottom;
+  margin-top: 4px;
 }
 
-.specs__table caption {
-  padding-top: 20px;
-  font-size: 13px;
-  color: var(--sub);
-  text-align: left;
-}
-
-.specs__table th,
 .specs__table td {
   text-align: left;
-  padding: 24px 24px 24px 0;
+  padding: 28px 0;
   border-bottom: 1px solid var(--line);
   font-size: 16px;
+  line-height: 1.65;
   vertical-align: top;
 }
 
-.specs__table th {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--sub);
-  border-bottom-color: var(--line-hi);
+.specs__table tr:first-child td { border-top: 1px solid var(--line-hi); }
+
+.specs__table td:first-child {
+  width: 30%;
+  padding-right: 24px;
+  white-space: nowrap;
 }
 
-.specs__table td:first-child { width: 26%; }
-
-.specs__table td:last-child { color: var(--sub); }
+.specs__table td:last-child { color: var(--sub); padding-right: 8px; }
 
 .specs__no {
   display: inline-block;
-  width: 28px;
+  width: 34px;
   font-size: 12px;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
@@ -622,7 +639,18 @@ body.theme-mint {
 
   .specs { padding: 64px 0; }
 
-  .specs__title { font-size: 24px; }
+  /* 窄屏收成单列：左栏标题在上，表格在下。
+     表格的 label 列不再 nowrap——"可访问性"四个字在 30% 的窄列里会挤成两行，
+     拆开写更干净。 */
+  .specs__inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+
+  .specs__title { font-size: 26px; }
+
+  .specs__lead { margin-top: 16px; }
+
+  .specs__table td { padding: 20px 0; font-size: 15px; }
+
+  .specs__table td:first-child { width: 34%; white-space: normal; padding-right: 16px; }
 
   .cta { padding: 64px 0; }
 

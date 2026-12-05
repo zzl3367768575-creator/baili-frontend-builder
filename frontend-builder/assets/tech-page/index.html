@@ -174,18 +174,18 @@
 
     <!-- 规格表：两列，左列是项目名，右列能核实 -->
     <section class="specs" id="specs">
-      <div class="container">
-        <h2 class="specs__title reveal">这份页面的实际规格</h2>
-        <table class="specs__table reveal reveal-1">
-          <caption>以下都是这一页自身的属性，换成你的项目时只写能核实的。</caption>
-          <thead>
-            <tr><th scope="col">项目</th><th scope="col">现状</th></tr>
-          </thead>
+      <div class="container specs__inner">
+        <div class="specs__head reveal">
+          <p class="specs__eyebrow">规格 · 四项</p>
+          <h2 class="specs__title" id="specs-title">这份页面的<br />实际规格</h2>
+          <p class="specs__lead">以下都是这一页自身的属性。换成你的项目时，只写能核实的，不写形容词。</p>
+        </div>
+        <table class="specs__table reveal reveal-1" aria-labelledby="specs-title">
           <tbody>
             <tr><td><span class="specs__no">01</span>外部请求</td><td>零。字体用系统栈，图标用内联 SVG。</td></tr>
-            <tr><td><span class="specs__no">02</span>可访问性</td><td>全部文字过 WCAG AA；键盘可走完全页；跳过链接在首位。</td></tr>
-            <tr><td><span class="specs__no">03</span>动效</td><td>只有底色与边框的 160ms 过渡；系统开“减弱动态”时自动关掉。</td></tr>
-            <tr><td><span class="specs__no">04</span>脚本</td><td>一个文件，只负责移动端菜单开合与年份。禁用 JS 也能读完全页。</td></tr>
+            <tr><td><span class="specs__no">02</span>可访问性</td><td>全部文字过 WCAG AA，键盘可走完全页。</td></tr>
+            <tr><td><span class="specs__no">03</span>动效</td><td>只过渡底色与边框，160ms；减弱动态时关掉。</td></tr>
+            <tr><td><span class="specs__no">04</span>脚本</td><td>一个文件，只管菜单与年份。禁用 JS 也能读。</td></tr>
           </tbody>
         </table>
       </div>
