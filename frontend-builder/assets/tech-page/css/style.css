@@ -130,7 +130,9 @@ a { color: inherit; }
    光晕叠在网格上，像灯打在墙上的记号上：亮处格子更清楚，暗处自然退掉。 */
 .hero {
   position: relative;
-  padding: 140px 0 120px;
+  /* 底部只留 64px：产品窗口本身带一段渐隐，渐隐之后如果还压 120px 空白，
+     视觉上就是"窗口飘在半空、底下挖了个洞"，区块之间的节奏也断在那里。 */
+  padding: 140px 0 64px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -228,19 +230,144 @@ body.theme-mint {
 
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* 首屏底边一排小字。字小、字距大、透明度低——它只负责压住画面下缘，
-   不跟标题抢。这一排和下方光晕是同一种橙在替页面收边。 */
-.hero__stack {
+/* ===== 首屏产品窗口 =====
+   整块是一张"缩小的网页"，里面是真排版不是占位灰块。
+   为什么值得占掉首屏 500px：这一页在卖"一个页面"，全篇却到第三屏才出现第一个
+   能看出是页面的东西。观众读到大标题时脑子里没有形状，只能凭"前端交付"四个字想象。
+   放一个真页面在这儿，等于把产品摆在柜台上。
+   底色比 --base 亮一档（#0b0b0e）：它是"贴在墙上的另一块平面"，要和墙面分开一点，
+   但不能分得太开，否则会变成一张浮在页面上的卡片、抢掉标题。 */
+.hero__sample {
+  margin: 56px auto 0;
+  max-width: 1040px;
+  /* 底部渐隐：硬切一条边会像「卡片到此为止」，渐隐才像页面往下还长着。
+     起点定在 72%：再晚渐隐区只剩几十像素，看起来仍是一条边，只是末端虚化。 */
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+
+.sample {
+  /* 三边有框、底边故意开口。底边一画上，渐隐区里就留两根一直拖到玻璃尽头的边框腿，
+     看起来像卡片被撕了一半；开口之后它才是「从页面下方升上来的另一层」。 */
+  border: 1px solid var(--line-hi);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  background: #0b0b0e;
+  /* 两层阴影：贴着边缘的一圈暗（压住厚度），和一大片向下的黑（把它从背景里抬起来）。
+     往上那一层蓝色辉光必须很弱——它只是"这块屏在发光"，不是霓虹灯。 */
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 48px 120px -48px rgba(0, 0, 0, 0.95),
+    0 0 90px -30px var(--glow-1);
+}
+
+/* 顶栏做浏览器 chrome：三个点 + 一条地址。
+   地址是真的字，不是灰条——灰条一眼就是"设计稿占位"，真地址才像"已经上线了"。 */
+.sample__chrome {
   display: flex;
-  gap: 56px;
-  margin: 88px 0 0;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.sample__chrome i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-hi);
+}
+
+.sample__url {
+  margin-left: 12px;
   font-family: var(--mono);
   font-size: 11px;
-  letter-spacing: 0.3em;
-  color: rgba(255, 255, 255, 0.32);
-  white-space: nowrap;
-  overflow: hidden;
+  color: var(--sub);
+  letter-spacing: 0;
 }
+
+.sample__view { padding: 32px 36px 0; }
+
+.sample__nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sample__logo {
+  margin-right: auto;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.sample__navlink { font-size: 12px; color: var(--sub); }
+
+.sample__eyebrow {
+  margin: 32px 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.sample__h {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.sample__lead {
+  margin: 12px 0 20px;
+  max-width: 30em;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--sub);
+}
+
+.sample__cta {
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sample__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/* 三张作品卡：只在缩略里靠一档底色 + 一条边分开。
+   缩略尺寸下"比底再亮 10 级"的对比直接看不见，必须同色值靠透明度分层。 */
+.sample__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.sample__cell b { font-size: 13px; font-weight: 600; }
+
+.sample__cell span { font-size: 11px; color: var(--sub); }
+
+/* 首屏原来在最底下压着一排 11px 的技术标签（HTML / CSS / JS / 0 DEPENDENCIES…），
+   那是产品窗口没出现时用来"压住右下那片空"的。窗口进来之后，两个东西争的是同一块面积，
+   留两个就是两样都想说。删掉标签，把这块面积整个让给窗口。
+   标签里的信息本来就是重复的：0 DEPENDENCIES / 1 BREAKPOINT / WCAG AA 在下面
+   的指标区和规格表里各说了一遍，而且那边说得更完整。 */
 
 /* ===== 文件树：全页唯一的"物" =====
    字多的地方要有东西坐住，否则读到底只剩一片黑。这页最诚实的物是目录结构。 */
@@ -729,20 +856,39 @@ body.theme-mint {
 
   .hero { padding: 88px 0 72px; }
 
-  .hero__title { font-size: 52px; letter-spacing: -0.035em; }
+  /* 46px 时第二行「能上线的页面」六个字 276px，右对齐会顶破右边界 5px；
+     42px 留出余量，同时两行仍然错得开。 */
+  .hero__title { font-size: 42px; letter-spacing: -0.03em; }
 
   .hero__desc { font-size: 16px; margin: 28px 0 32px; }
 
-  /* 这排小字带 nowrap + overflow:hidden，桌面排得下，窄屏会从"1 BREAKPOINT"
-     那个词中间硬切断——看起来像截图没截全，其实是内容被裁。
-     窄屏放开换行，同时收紧字距，让它排成两行排完整。 */
-  .hero__stack {
-    flex-wrap: wrap;
-    gap: 12px 20px;
-    margin-top: 56px;
-    font-size: 10px;
-    letter-spacing: 0.18em;
+  /* 产品窗口在窄屏整体缩一档：里面的字号是按 1040 宽排的，
+     不缩的话 32px 的假标题会顶到窗口边框上，看起来像溢出。
+     窄屏同时关掉底部渐隐：桌面版渐隐是为了"页面往下还长着"，
+     但窄屏窗口只剩标题和按钮，渐隐直接把按钮吃掉，变成"做到一半断了"。
+     关掉之后补回底边和完整圆角，让它是一个收得干净的盒子。 */
+  .hero__sample {
+    margin-top: 40px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
+
+  .sample {
+    border-bottom: 1px solid var(--line-hi);
+    border-radius: 12px;
+  }
+
+  .sample__view { padding: 24px 20px 28px; }
+
+  .sample__h { font-size: 24px; }
+
+  .sample__lead { font-size: 13px; margin: 12px 0 16px; }
+
+  /* 三个导航链接在窄屏挤成一团，只留 logo。 */
+  .sample__navlink { display: none; }
+
+  .sample__row { display: none; }
+
 
   .tree { padding: 72px 0; }
   .tree__inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
@@ -865,6 +1011,7 @@ body.theme-mint {
 .rise-3 { --d: 320ms; }
 .rise-4 { --d: 400ms; }
 .rise-5 { --d: 520ms; }
+.rise-6 { --d: 640ms; }
 .reveal-1 { --d: 100ms; }
 
 @media (prefers-reduced-motion: reduce) {

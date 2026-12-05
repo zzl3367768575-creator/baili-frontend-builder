@@ -63,10 +63,34 @@
           <a href="#parts" class="btn btn--solid">看组成</a>
           <a href="#specs" class="btn btn--line">读规格</a>
         </div>
-        <!-- 首屏底边一排小字：压住右下那片空，顺便把"技术栈"一次说完。纯装饰。 -->
-        <p class="hero__stack rise rise-5" aria-hidden="true">
-          <span>HTML</span><span>CSS</span><span>JS</span><span>0 DEPENDENCIES</span><span>1 BREAKPOINT</span><span>WCAG AA</span><span>NO BUILD STEP</span>
-        </p>
+        <!-- 产品窗口：首屏到这里为止全是字，没有一样"东西"。
+             观众读完标题不知道你到底交付什么形状的东西，只能靠想象；
+             而这一页卖的恰好就是"一个页面"，那最诚实的做法就是放一个页面在这。
+             里面不是占位灰块——是真排版：真标题、真副文、真按钮、真三张卡，
+             字全部可读。窗口只负责"被看见"，不承担信息，所以整块 aria-hidden。 -->
+        <div class="hero__sample rise rise-5" aria-hidden="true">
+          <div class="sample">
+            <div class="sample__chrome"><i></i><i></i><i></i><span class="sample__url">studio.example</span></div>
+            <div class="sample__view">
+              <div class="sample__nav">
+                <span class="sample__logo">STUDIO</span>
+                <span class="sample__navlink">作品</span>
+                <span class="sample__navlink">流程</span>
+                <span class="sample__navlink">价格</span>
+              </div>
+              <p class="sample__eyebrow">独立工作室 · 本季度还可接 2 单</p>
+              <p class="sample__h">把你的素材，<br>剪成能发出去的片子</p>
+              <p class="sample__lead">从粗剪到成片，三天交付。先看样片，合适再谈价钱。</p>
+              <span class="sample__cta">看样片</span>
+              <div class="sample__row">
+                <div class="sample__cell"><b>纪实</b><span>3 分钟 · 已交付</span></div>
+                <div class="sample__cell"><b>口播</b><span>60 秒 · 已交付</span></div>
+                <div class="sample__cell"><b>品牌</b><span>90 秒 · 已交付</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </section>
 
