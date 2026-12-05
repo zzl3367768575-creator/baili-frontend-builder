@@ -124,20 +124,44 @@ a { color: inherit; }
 }
 
 /* ===== 首屏 ===== */
-/* 光晕是全页唯一的"发光"：径向渐变，暖橙，只出现在顶部。
-   两层叠：内层小而亮（像一盏灯打在墙上），外层大而淡（把灯扩散开）。
-   单层永远要么脏要么断崖，两层之间才有"光落在墙上的厚度"。
-   渐变中心必须落在视口内——写 at 50% -8% 时圆心在屏幕上方之外，桌面端看不见。 */
+/* 两层：底下是网格刻度，上面是光晕。
+   网格是这一段的"材质"——纯色黑在 OLED 上边界会消失，也没有任何比例感；
+   铺一层 64px 的淡格线之后，黑底有了"尺子"，大标题压在上面才有尺寸。
+   光晕叠在网格上，像灯打在墙上的记号上：亮处格子更清楚，暗处自然退掉。 */
 .hero {
   position: relative;
   padding: 140px 0 120px;
   border-bottom: 1px solid var(--line);
 }
 
+.hero > .container { position: relative; z-index: 2; }
+
+/* 网格：两条 1px 线性渐变拼出来的方格，不引任何图片。
+   透明度只有 0.03——再高就变成"设计稿"，再低就看不见。
+   底部用 mask 渐隐收掉，否则会在 hero 的下边框那里出现一条硬边。 */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 86%);
+  mask-image: linear-gradient(to bottom, #000 10%, transparent 86%);
+}
+
+/* 光晕是全页唯一的"发光"：径向渐变，只出现在顶部。
+   两层叠：内层小而亮（像一盏灯打在墙上），外层大而淡（把灯扩散开）。
+   单层永远要么脏要么断崖，两层之间才有"光落在墙上的厚度"。
+   渐变中心必须落在视口内——写 at 50% -8% 时圆心在屏幕上方之外，桌面端看不见。 */
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   background-image:
     radial-gradient(760px 460px at 50% 1%, var(--glow-1), transparent 72%),
