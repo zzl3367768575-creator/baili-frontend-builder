@@ -674,7 +674,13 @@ body.theme-mint {
 .cta .btn--solid:hover { background: #24242a; }
 
 /* ===== 页脚 ===== */
-.footer { padding: 32px 0; border-top: 1px solid var(--line); }
+/* 页脚分两层：上面一行版权，下面一块顶天的大字。
+   overflow: hidden 是必须的——那块字比容器宽，不给裁切就会出现横向滚动条。 */
+.footer {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
 
 .footer__inner {
   display: flex;
@@ -682,6 +688,27 @@ body.theme-mint {
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
+  padding: 32px 0;
+}
+
+/* 页脚大字：和首屏标题同一个量级，透明度压到 5%。
+   它不讲信息，只负责把页面收住——首屏 128px 开场，结尾用同样大的字压回去，
+   中间那些 40px 的标题才像"呼吸"而不是"缩水"。
+   底部用负 margin 吃掉一块，让字被下边缘裁掉一截：完整放在框里会像一条横幅，
+   裁掉之后才像"印在纸边上的虬字"。
+   字号用 vw 算，不写死——写死 300px 时窄屏会直接溢出，
+   vw + 上限 300 让它在任何宽度都刚好占满一行。 */
+.footer__mark {
+  margin: 32px 0 -0.14em;
+  font-size: min(22vw, 300px);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  color: var(--text);
+  opacity: 0.05;
 }
 
 .footer__copy { margin: 0; font-size: 13px; color: var(--sub); }
