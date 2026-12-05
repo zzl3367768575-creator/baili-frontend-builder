@@ -937,6 +937,38 @@ def run():
         failed += 1
         print("  ✗ SKILL.md 里的路由表小节被改掉了，这条检查无从下手")
 
+    # 澄清阶段问得糙，后面全白做：只给 4 个选项、每个一句话，用户选完了你还是
+    # 不知道要几个屏、要不要表单。规则写进 clarify-questions.md 的硬规则第 1 条，
+    # 但**写下来的规则没人守就会烂**——所以要数，不是要读。
+    print("— 澄清选项库每组不少于 6 个选项 —")
+    cq_path = skill_dir / "references" / "clarify-questions.md"
+    if not cq_path.exists():
+        print("  · 没有 clarify-questions.md，跳过")
+    else:
+        cq_text = cq_path.read_text(encoding="utf-8")
+        secs = re.split(r"^## ", cq_text, flags=re.M)[1:]
+        too_few, checked = [], 0
+        for sec in secs:
+            title = sec.split("\n", 1)[0].strip()
+            if not re.match(r"[一二三四五六]、", title):
+                continue
+            rows = [ln for ln in sec.split("\n") if ln.startswith("|")]
+            # 清单类小节（手上有什么）用列表不用表格，rows 不足两行，不算选择题
+            if len(rows) < 2:
+                continue
+            data = rows[2:]  # 去掉表头与分隔行
+            checked += 1
+            if len(data) < 6:
+                too_few.append(f"{title}（{len(data)} 个）")
+        if too_few:
+            failed += 1
+            print(f"  ✗ 选项太少：{too_few}——少于 6 个说明没想全，用户会选「都不是」")
+        elif checked < 4:
+            failed += 1
+            print(f"  ✗ 只认出 {checked} 组选择题，预期至少 4 组——小节标题格式变了，这条等于没查")
+        else:
+            print(f"  ✓ {checked} 组选择题都在 6 个以上")
+
     # 文档互相指路：77 处「xxx.md 第 N 节」、87 个目录锚点。改一个标题就断，
     # 而断链读起来完全正常——点了没反应，或者跳到页首，没人会怀疑是文档错了。
     print("— 文档交叉引用要落地 —")

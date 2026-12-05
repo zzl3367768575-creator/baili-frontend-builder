@@ -5,7 +5,7 @@
 
 豆包 AI 前端开发技能。把通用 AI 产出的前端代码，按**可维护、可验收、可上线**的标准交付。
 
-不是"帮你画个页面"——它管工程过程：需求澄清、分步生成、反 AI 味、合规红线、静态扫描、78 项回归。
+不是"帮你画个页面"——它管工程过程：需求澄清、分步生成、反 AI 味、合规红线、静态扫描、79 项回归。
 
 ## 装（30 秒）
 
@@ -55,7 +55,7 @@ cd baili-frontend-builder
 |---|---|
 | `frontend-builder/SKILL.md` | 主文件：七步工作流、任务分流、质量门、合规红线 |
 | `references/` | 7 份：骨架方案、反 AI 味、代码清单、合规标准、验证门禁、提示词模板、技术栈 |
-| `scripts/` | `frontend_lint.py`（34 条规则）、`contrast_check.py`、`regression_check.py`（78 项）、`viewport_probe.html` |
+| `scripts/` | `frontend_lint.py`（34 条规则）、`contrast_check.py`、`regression_check.py`（79 项）、`viewport_probe.html` |
 | `assets/` | 4 套起手模板：落地页 / B 端后台 / 报价页 / 小店单页 |
 
 24 个文件，427 KB，**纯 Python 标准库**。
@@ -88,7 +88,7 @@ git pull
 python frontend-builder\scripts\regression_check.py
 ```
 
-78 项覆盖：正常写法 0 误报、问题样本全部抓到、CLI 入口、能力边界表、默认档、文档交叉引用。**改 lint 规则必须同步加一对最小正反例**，否则回归会红。
+79 项覆盖：正常写法 0 误报、问题样本全部抓到、CLI 入口、能力边界表、默认档、文档交叉引用。**改 lint 规则必须同步加一对最小正反例**，否则回归会红。
 
 CI（`.github/workflows/check.yml`）每次 push 自动跑同一套，绿勾才算能用。
 
