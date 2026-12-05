@@ -45,7 +45,7 @@ Copy-Item $src $dest -Recurse
 Get-ChildItem $dest -Recurse -Directory -Filter "__pycache__" | Remove-Item -Recurse -Force
 
 Write-Host ""
-Write-Host "跑自检（78 项）..."
+Write-Host "跑自检..."
 & python (Join-Path $dest "scripts\regression_check.py")
 if ($LASTEXITCODE -ne 0) {
     Write-Host ""
