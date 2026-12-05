@@ -57,7 +57,8 @@ description: "多栈通用的 AI 辅助前端开发工作流、代码规范与�
 
 | 你要做 | 按顺序读，读完就够 |
 |---|---|
-| 从零做落地页 / 官网 / 活动页 | `references/skeleton-plan.md` 0、1 → `references/anti-ai-slop.md` 1、2 → `assets/landing-page/` 头部注释 → `references/code-checklist.md` 2、4 |
+| 从零做落地页 / 官网 / 活动页 | `references/clarify-questions.md`（先问清 4 个问题，选项从里面挑） → `references/skeleton-plan.md` 0、1 → `references/anti-ai-slop.md` 1、2 → `assets/landing-page/` 头部注释 → `references/code-checklist.md` 2、4 |
+| 对方只说了「做个网站」 | `references/clarify-questions.md` 全文 → 按选项库问完 4 个问题 → `references/skeleton-plan.md` 0 | 别边问边写代码 |
 | 做 B 端后台 | `assets/admin-dashboard/` 头部注释 → `references/code-checklist.md` 3 → `references/anti-ai-slop.md` 4（**后台只查第 1、2、5、6、9、10、11 条，其余不适用**；别去数材质） |
 | 做报价页 / 套餐页 / 服务清单 | `assets/quote-sheet/` 头部注释 → `references/anti-ai-slop.md` 第 1 节补充、第 2 节 → `references/code-checklist.md` 4 |
 | 做小店 / 本地服务单页（打印店、餐馆、维修） | `assets/shop-one-pager/` 头部注释 → `references/code-checklist.md` 2、4 → `references/anti-ai-slop.md` 第 7 节（这页一半是文案） |
@@ -89,6 +90,8 @@ description: "多栈通用的 AI 辅助前端开发工作流、代码规范与�
 3. **手上有什么**——现成的文案、图片、logo、旧网站链接
 
 再加一个时间点：什么时候要。这四个答完，就够出骨架方案了。
+
+**这几个问题的选项不许临场编，从 `references/clarify-questions.md` 里挑。** 每个问题至少 6 个选项，每个选项必须带一句"这意味着什么"——写完必备区块和关键约束。只给三四个选项、每个一句话，用户选完了你还是不知道要做什么，等于白问。
 
 **其余的自己定，别问。** 问得越多，对方越觉得这事麻烦：
 
