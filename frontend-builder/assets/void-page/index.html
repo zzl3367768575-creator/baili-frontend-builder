@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>留白 · 独立决策顾问 · 先问对，再动手</title>
+<meta name="description" content="不接长期托管，只做一件事：在你做决定之前，把问题问到能回答为止。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!--
+  负空间挖空模板 · 第 4 种狠法（见 references/peak-library.md 第 4 条）
+
+  适用：咨询、设计工作室、律师事务所、任何"卖判断力"的生意。
+  不适用：电商、产品落地页、需要说服人多买一件的页——这页故意不热情。
+
+  这页的狠在哪儿：首屏 74% 是空的。内容挤在左下角一小块，占视口约 25%。
+  不是"没做完"，是"敢空"。空的地方不填渐变、不加插画，因为一填就从
+  "奢侈"变成"没做完"。唯一的视觉线索是右下角那行 12px 的"往下"。
+
+  改这四样就能变成你的：
+  1. <title> 和 meta description —— 搜索结果里看到的就是这两行
+  2. 首屏那两行大字（保持两行、每行不超过 7 个字；换长度要重算字号）
+  3. 三行工作记录（客户类型 / 问了什么 / 结论）
+  4. 联系方式
+
+  几个已经定下来的决定，别改回去：
+  - 首屏 90dvh，内容 align-end。用 90 不用 100：留一条下一屏的边，
+    让人知道下面还有东西，比一个箭头可靠。
+  - 大字 112px、两行，行高 1.0。中文超过 120px 行高要抬到 1.02，
+    这页卡在 112 就是为了吃满 1.0 还不粘。
+  - 空的区域是纯色 #f7f6f3，没有任何渐变。加一层 2% 的噪点可以，
+    加一层线性渐变就等于承认这块是背景，不是留白。
+  - 三个区块的通栏线只有 1px、透明度 12%。线一粗，留白就变成"表格的空行"。
+-->
+<header class="top">
+  <a class="top__mark" href="#main">留白<span aria-hidden="true">——</span>LIUBAI</a>
+  <nav class="top__nav" aria-label="页内导航">
+    <a href="#work">做过什么</a>
+    <a href="#contact">约一次</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero__block">
+      <p class="hero__kicker">独立决策顾问 · 上海 · 只接一件事</p>
+      <h1 class="hero__title">不是没答案<br>是问题问错了</h1>
+      <p class="hero__note">不接长期托管，不做陪跑。在你按下决定的按钮之前，坐两个小时，把问题问到能回答为止。</p>
+    </div>
+    <a class="hero__more" href="#work">往下<span aria-hidden="true">↓</span></a>
+  </section>
+
+  <section class="work" id="work">
+    <h2 class="work__head">三次，问到点子上</h2>
+    <ol class="work__list">
+      <li class="row">
+        <span class="row__who">做少儿美术的</span>
+        <span class="row__what">要不要开第二个校区</span>
+        <span class="row__end">先别开。把周末的满班率提到 85%，比多一间教室便宜。</span>
+      </li>
+      <li class="row">
+        <span class="row__who">做工业零件的</span>
+        <span class="row__what">要不要换掉十年老客户</span>
+        <span class="row__end">不换。那家占营收 31%，但毛利最高，换掉要先有替代订单。</span>
+      </li>
+      <li class="row">
+        <span class="row__who">做社区诊所的</span>
+        <span class="row__what">要不要上线预约系统</span>
+        <span class="row__end">先上。排队十分钟流失的人，比系统年费贵。</span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="band">
+    <p class="band__line">大部分方案，死在第一周。</p>
+    <p class="band__sub">不是想错了，是没人替它问一句：这件事谁来做，做到哪天为止。</p>
+  </section>
+
+  <section class="contact" id="contact">
+    <h2 class="contact__head">先聊二十分钟，不收费。</h2>
+    <p class="contact__sub">二十分钟里如果我说不出有用的东西，这件事就到此为止，不收钱也不留联系方式。</p>
+    <a class="contact__mail" href="mailto:hi@liubai.example">hi@liubai.example</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="foot__line">留白 · 独立决策顾问 · 上海</p>
+  <p class="foot__line">© 2026 · 不做长期托管</p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

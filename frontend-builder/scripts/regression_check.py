@@ -1581,16 +1581,16 @@ def run():
             print(f"  ✗ tech-page 台阶不齐（四级{'在' if steps_ok else '缺'}，"
                   f"残留 {stray}）——模板自己不达标，等于把不达标教给每个抄它的人")
 
-    # ---- 五套模板：模板自己不达标，规范写十遍也没用 ----
-    # 由来：type_scale 接进门之后，对五套模板全量扫了一遍，一套都没过。
+    # ---- 六套模板：模板自己不达标，规范写十遍也没用 ----
+    # 由来：type_scale 接进门之后，对六套模板全量扫了一遍，一套都没过。
     # quote-sheet 14 级、landing-page 6 级（36/32/30 只差 1.07 倍）、
     # admin-dashboard 26/22/18.72 差 1.18 倍、shop-one-pager 24/20 差 1.2 倍。
-    # 病根不是不会写，是「每加一块顺手写个数」——而五套模板就在教这件事。
-    print("\n— 五套模板：模板自己不达标，规范写十遍也没用 —")
+    # 病根不是不会写，是「每加一块顺手写个数」——而六套模板就在教这件事。
+    print("\n— 六套模板：模板自己不达标，规范写十遍也没用 —")
     ac = scripts / "assets_check.py"
     if not ac.exists():
         failed += 1
-        print("  ✗ 没有 assets_check.py——五套模板只能靠人记得挨个手跑")
+        print("  ✗ 没有 assets_check.py——六套模板只能靠人记得挨个手跑")
     else:
         a_txt = ac.read_text(encoding="utf-8", errors="replace")
 
@@ -1698,7 +1698,7 @@ def run():
         print("  ✗ preflight 没调 align_check——写了不接，等于没写")
 
     if ac.exists() and "align_check.py" in ac.read_text(encoding="utf-8", errors="replace"):
-        print("  ✓ 五套模板自检也跑对齐")
+        print("  ✓ 六套模板自检也跑对齐")
     else:
         failed += 1
         print("  ✗ assets_check 没跑对齐——模板排歪了没人知道")
@@ -1757,7 +1757,7 @@ def run():
         print("  ✗ preflight 没调 rhythm_check")
 
     if ac.exists() and "rhythm_check.py" in ac.read_text(encoding="utf-8", errors="replace"):
-        print("  ✓ 五套模板自检也跑节奏")
+        print("  ✓ 六套模板自检也跑节奏")
     else:
         failed += 1
         print("  ✗ assets_check 没跑节奏")
@@ -1817,7 +1817,7 @@ def run():
         print("  ✗ preflight 没调 extreme_check")
 
     if ac.exists() and "extreme_check.py" in ac.read_text(encoding="utf-8", errors="replace"):
-        print("  ✓ 五套模板自检也跑峰值")
+        print("  ✓ 六套模板自检也跑峰值")
     else:
         failed += 1
         print("  ✗ assets_check 没跑峰值")
@@ -1900,6 +1900,73 @@ def run():
     else:
         failed += 1
         print("  ✗ 卡第 ③ 项没指——填卡时想不到有现成做法")
+
+    # ---- 第六套模板：狠法库第一次有可运行的样本 ----
+    # 十二种狠法写了，一条都没真跑过。这页挑第 4 种「负空间挖空」——
+    # 最便宜（不要材料、不要图），也最难（空得住不住，一眼就看出来）。
+    print("\n— 第六套模板：负空间挖空，狠法库的第一份样本 —")
+    vp = skill_root / "assets" / "void-page"
+    if not vp.exists():
+        failed += 1
+        print("  ✗ 没有 void-page——狠法库十二条一条都没跑过，全是纸上的话")
+    else:
+        vh = vp / "index.html"
+        vc = vp / "css" / "style.css"
+        vj = vp / "js" / "app.js"
+        for p in (vh, vc, vj):
+            if not p.exists():
+                failed += 1
+                print(f"  ✗ 缺 {p.name}")
+
+        if vc.exists():
+            v = vc.read_text(encoding="utf-8", errors="replace")
+            if "90vh" in v and "90dvh" in v:
+                print("  ✓ 首屏 90vh + 90dvh 两行——svh 在 headless 里算成 800 那个坑不再踩")
+            else:
+                failed += 1
+                print("  ✗ 首屏高度只写了一行 dvh/vh，老浏览器和 headless 会各算各的")
+
+            pads = [n for n in (128, 96, 64) if f"{n}px" in v]
+            if len(pads) == 3:
+                print("  ✓ 留白三档 128 / 96 / 64，落差 2.0")
+            else:
+                failed += 1
+                print(f"  ✗ 留白档位不全（只找到 {pads}）——挖空型页面靠留白撑着，档位散了就塌")
+
+            if "--band-soft" in v and "--band-ink" in v:
+                print("  ✓ 深色带上的字单独起名（--band-ink / --band-soft），对比度矩阵才分得清谁在谁上面")
+            else:
+                failed += 1
+                print("  ✗ 带上还在复用纸色变量——那就一定会被判「纸色上 2.3:1」")
+
+        if vh.exists():
+            h = vh.read_text(encoding="utf-8", errors="replace")
+            if "负空间挖空" in h and "peak-library" in h:
+                print("  ✓ 头部注释写清了这是第几种狠法、指向哪份文档")
+            else:
+                failed += 1
+                print("  ✗ 头部没写「这是第 4 种狠法」——三个月后没人知道这页为什么这么空")
+
+            if "往下" in h:
+                print("  ✓ 留了「往下」的线索——纯空但没指示，读者会以为页面没加载完")
+            else:
+                failed += 1
+                print("  ✗ 没有任何「往下」的暗示，74% 的空白就成了加载失败")
+
+    # 对比度矩阵的「带分组」：一条横跨深浅两极的页面必然踩到的误报
+    cc = scripts / "contrast_check.py"
+    if cc.exists():
+        c_txt = cc.read_text(encoding="utf-8", errors="replace")
+        if "BAND_ROOTS" in c_txt and "band_root(" in c_txt:
+            print("  ✓ 对比度矩阵认得「带」：--band-soft 只跟 --band 判，不跟纸色判")
+        else:
+            failed += 1
+            print("  ✗ 没有带分组——跨深浅的页面会被报「纸色上 2.3:1」，而那个组合从不存在")
+        if '"·"' in c_txt:
+            print("  ✓ 不相干的格子标 ·，不是标红——表里每一格都红，人就不看了")
+        else:
+            failed += 1
+            print("  ✗ 没有 · 标记，不相干的组合会被算成不合格")
 
     shutil.rmtree(tmp, ignore_errors=True)
 

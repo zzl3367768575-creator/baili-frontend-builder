@@ -1,0 +1,328 @@
+/* ============================================================
+   留白 · 负空间挖空模板
+   第 4 种狠法：首屏 74% 是空的，内容压在左下角。
+   改之前读 index.html 顶部的注释，四条决定都写了理由。
+   ============================================================ */
+
+:root {
+  --paper: #f7f6f3;
+  --ink: #1a1917;
+  --ink-soft: #56534c;
+  --band: #14120e;
+  --band-ink: #f2efe9;
+  --band-soft: #a8a49a;
+  --rule: rgba(26, 25, 23, 0.12);
+  --gutter: 64px;
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, p, ol, li {
+  margin: 0;
+  padding: 0;
+}
+
+ol { list-style: none; }
+
+a { color: inherit; }
+
+/* ---------- 顶栏：只有两行小字，故意不抢首屏 ---------- */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.top__mark {
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.top__mark span {
+  margin: 0 8px;
+  color: var(--ink-soft);
+}
+
+.top__nav {
+  display: flex;
+  gap: 24px;
+}
+
+.top__nav a {
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--ink-soft);
+}
+
+.top__nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- 首屏：90dvh 里 74% 是空的 ---------- */
+
+.hero {
+  display: grid;
+  align-content: end;
+  min-height: 90vh;
+  min-height: 90dvh;
+  padding: 0 var(--gutter) 64px;
+  position: relative;
+}
+
+.hero__block {
+  max-width: 760px;
+}
+
+.hero__kicker {
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+}
+
+.hero__title {
+  font-family: var(--serif);
+  font-size: clamp(56px, 7.8vw, 112px);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+.hero__note {
+  max-width: 30em;
+  margin-top: 32px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.hero__more {
+  position: absolute;
+  transition: opacity 0.2s ease;
+  right: var(--gutter);
+  bottom: 40px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.hero__more span {
+  margin-left: 8px;
+}
+
+/* ---------- 三行工作记录：不是卡片，是账本 ---------- */
+
+.work {
+  padding: 128px var(--gutter) 96px;
+  border-top: 1px solid var(--rule);
+}
+
+.work__head {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1.25;
+  font-weight: 400;
+  margin-bottom: 48px;
+}
+
+.work__list {
+  max-width: 1120px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 200px 260px minmax(0, 1fr);
+  gap: 32px;
+  align-items: baseline;
+  padding: 32px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.row__who {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.row__what {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.row__end {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* ---------- 反差段：整块翻黑 ---------- */
+
+.band {
+  background: var(--band);
+  color: var(--band-ink);
+  padding: 128px var(--gutter);
+}
+
+.band__line {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1.25;
+  max-width: 20em;
+}
+
+.band__sub {
+  margin-top: 24px;
+  max-width: 32em;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--band-soft);
+}
+
+/* ---------- 收尾：还是空的 ---------- */
+
+.contact {
+  padding: 128px var(--gutter) 96px;
+}
+
+.contact__head {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1.25;
+  font-weight: 400;
+}
+
+.contact__sub {
+  max-width: 30em;
+  margin-top: 24px;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.contact__mail {
+  display: inline-block;
+  margin-top: 40px;
+  font-size: 18px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 4px;
+}
+
+.contact__mail:hover {
+  color: var(--ink-soft);
+  border-bottom-color: var(--ink-soft);
+}
+
+/* ---------- 页脚 ---------- */
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px var(--gutter) 48px;
+  border-top: 1px solid var(--rule);
+}
+
+.foot__line {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+/* ---------- 移动端：空的地方收小，但别填满 ---------- */
+
+@media (max-width: 900px) {
+  :root { --gutter: 24px; }
+
+  .hero {
+    min-height: 86vh;
+    min-height: 86dvh;
+    padding-bottom: 72px;
+  }
+
+  .hero__title {
+    font-size: clamp(44px, 11vw, 64px);
+  }
+
+  .hero__note {
+    margin-top: 24px;
+  }
+
+  .hero__more {
+    bottom: 24px;
+  }
+
+  .work {
+    padding: 72px var(--gutter) 64px;
+  }
+
+  .work__head {
+    font-size: 32px;
+    margin-bottom: 32px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 24px 0;
+  }
+
+  .band {
+    padding: 48px var(--gutter);
+  }
+
+  .band__line,
+  .contact__head {
+    font-size: 28px;
+  }
+
+  .contact {
+    padding: 72px var(--gutter) 64px;
+  }
+
+  .foot {
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px var(--gutter) 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0.01ms !important; }
+}

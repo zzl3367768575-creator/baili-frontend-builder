@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""五套模板全量自检：字号阶梯 + 明度阶梯。
+"""六套模板全量自检：字号阶梯 + 明度阶梯 + 对齐 + 留白节奏 + 极端值。
 
 为什么单独有这一个脚本：
-type_scale.py 和 ladder_check.py 每次只量一个目录，而技能自带五套模板。
+type_scale.py 和 ladder_check.py 每次只量一个目录，而技能自带六套模板。
 「模板自己达不达标」这件事从来没被系统查过——上一轮挨个手跑，五套里四套
 不达标（quote-sheet 14 级、landing-page 6 级、admin 26/22/18.72 差 1.18 倍）。
 模板差一截，等于把「差一截」教给每个抄它的人。
 
 用法：
-    python assets_check.py                   # 五套全跑
+    python assets_check.py                   # 六套全跑
     python assets_check.py --only quote-sheet
     python assets_check.py --browser "C:/.../msedge.exe"
 
 退出码：
-    0  五套全过
+    0  六套全过
     1  有模板不达标
     2  一套都没找到（不是通过）
 """
@@ -51,7 +51,7 @@ def _key_lines(out: str, limit: int = 3, rc: int = 0) -> list:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="五套模板的字号与明度全量自检")
+    ap = argparse.ArgumentParser(description="六套模板的字号与明度全量自检")
     ap.add_argument("--browser", help="浏览器可执行文件路径，不给就自动找")
     ap.add_argument("--only", help="只跑某一套（目录名）")
     args = ap.parse_args()
@@ -70,7 +70,7 @@ def main() -> int:
 
     extra = ["--browser", args.browser] if args.browser else []
 
-    print(f"五套模板自检：{len(sets)} 套\n{'=' * 60}")
+    print(f"六套模板自检：{len(sets)} 套\n{'=' * 60}")
     fails, skips, details = 0, 0, []
 
     for d in sets:
@@ -131,7 +131,7 @@ def main() -> int:
         print("   先改模板，再谈规范——规范写十遍，不如模板做对一遍。")
         return 1
 
-    print("\n✅ 五套模板都站得住：字号成阶、明度分段、排得成线、呼吸成拍、有一处够狠。")
+    print("\n✅ 六套模板都站得住：字号成阶、明度分段、排得成线、呼吸成拍、有一处够狠。")
     if skips:
         print("   （跳过的那几项没验到，不算通过。）")
     return 0

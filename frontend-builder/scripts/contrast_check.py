@@ -63,9 +63,32 @@ MAYBE_COLOR_RE = re.compile(
 # A variable counts as a possible background if its name says so, or if it is
 # the usual "paper"/"ink" pair that doubles as the page and the dark band.
 BG_HINTS = ("bg", "background", "panel", "paper", "surface", "soft", "canvas", "white")
-BG_EXACT = {"--ink", "--dark", "--black"}
+BG_EXACT = {"--ink", "--dark", "--black", "--band", "--night"}
 # Lines and borders are never a text background.
 BG_EXCLUDE = ("line", "rule", "border", "shadow", "stroke")
+
+# Names that end this way are secondary *text* colours, not surfaces. Without
+# this, `--band-soft`（深色带上的浅灰小字）gets treated as a surface too, and
+# the matrix then reports `--paper` on it at 2.2 — a combination that never
+# occurs on the page, because that grey only ever sits on the dark band.
+# 一个横跨深、浅两极的页面必然踩到：它同时有"浅底深字"和"深底浅字"，
+# 中间那个灰做前景对两头都够、做背景对两头都不够，数学上无解。
+FG_SUFFIX = ("-soft", "-muted", "-dim", "-subtle")
+# 一个深色带上的字，只会出现在那条带上。／`--band-soft` 在 `--band` 上是 7.5:1，
+# 在 `--paper` 上是 2.3:1——而它从不出现在纸上。把它跟纸色配对判红，是纯误报，
+# 而且数学上无解：中间那个灰对 L96 和 L6 不可能同时够 4.5。
+# 所以带上的字只跟自己的带判，其余背景一律「不相干」。
+BAND_ROOTS = ("--band", "--dark", "--black", "--night")
+FG_PREFIX = ("--on-",)
+
+
+def is_fg_only(name: str) -> bool:
+    low = name.lower()
+    if any(low.startswith(p) for p in ("--bg", "--surface", "--panel", "--canvas")):
+        return False
+    if any(low.startswith(p) for p in FG_PREFIX):
+        return True
+    return any(low.endswith(s) for s in FG_SUFFIX)
 
 AA_TEXT = 4.5
 AA_LARGE = 3.0
@@ -157,12 +180,24 @@ def _pad(s: str, width: int, right: bool = False) -> str:
     return gap + s if right else s + gap
 
 
+def band_root(name: str, variables) -> str:
+    """`--band-soft` 的根是 `--band`。只有根真的存在、且是个局部底色时才成立。"""
+    for cand in BAND_ROOTS:
+        if name != cand and name.startswith(cand + "-") and cand in variables:
+            return cand
+    return ""
+
+
 def classify(variables):
     """Split variables into (text, background) candidate lists."""
     backgrounds, fore = [], []
     for name, rgb in variables.items():
         low = name.lower()
         if any(x in low for x in BG_EXCLUDE):
+            continue
+        # 名字说了它是字色（-soft / -muted / --on-*），就别再让它当底
+        if is_fg_only(name):
+            fore.append((name, rgb))
             continue
         is_bg = any(h in low for h in BG_HINTS) or name in BG_EXACT
         (backgrounds if is_bg else fore).append((name, rgb))
@@ -225,14 +260,20 @@ def check(path: Path) -> int:
     for name, rgb in fore:
         cells = []
         fg_l = luminance(rgb)
+        root = band_root(name, variables)
         for bg_name, bg_rgb in backgrounds:
+            if root and bg_name != root:
+                cells.append(_pad("·", 16, right=True))
+                continue
             if name == bg_name:
                 cells.append(_pad("—", 16, right=True))
                 continue
             bg_l = luminance(bg_rgb)
             # 暗字配暗底、亮字配亮底，现实中不会这样用。
             # 判定它们只会把表刷满红叉，人就不看了——工具也就废了。
-            if (fg_l > 0.5) == (bg_l > 0.5):
+            # 带上的字对带本身，必须真算——「深字配深底」的启发式在这里是错的：
+            # 深色带上的浅灰小字，两边相对亮度都 < 0.5，但它有 7.5:1。
+            if not (root and bg_name == root) and (fg_l > 0.5) == (bg_l > 0.5):
                 cells.append(_pad("(同深浅)", 16, right=True))
                 continue
             r = ratio(rgb, bg_rgb)
@@ -244,7 +285,7 @@ def check(path: Path) -> int:
                 cells.append(_pad(f"{r:.2f}{mark}", 16, right=True))
         print(_pad(name[:20], 22) + "".join(cells))
 
-    print("  图例：空白=达到正文 AA(4.5)  * = 仅够大字(3.0)  ! = 不合格  — = 同色  (同深浅) = 不会这样配，跳过")
+    print("  图例：空白=达到正文 AA(4.5)  * = 仅够大字(3.0)  ! = 不合格  — = 同色  (同深浅) = 不会这样配，跳过　· = 不属于这一带")
 
     # 没进矩阵的颜色必须说出来。一个用了 4 个变量、规则里又硬编码 12 处颜色的页面，
     # 上面这张全部合规的表只覆盖了前 4 个——不说，它就是在替整个页面背书。
