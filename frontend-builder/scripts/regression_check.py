@@ -1838,6 +1838,69 @@ def run():
             failed += 1
             print("  ✗ quote-sheet 抬头又退回 108px 了")
 
+    # ---- 狠法库：会验「不够狠」了，还得会「怎么狠」 ----
+    # extreme_check 只会说「这页是平的」。用户听懂了要改，翻遍文档找不到
+    # 一处告诉它具体怎么办——十一把尺全是判官，没有一个是参谋。
+    print("\n— 狠法库：那一处过分，具体怎么过分 —")
+    pk = skill_dir / "references" / "peak-library.md"
+    if not pk.exists():
+        failed += 1
+        print("  ✗ 没有 peak-library.md——能验出平，但不会告诉人怎么不平")
+    else:
+        pk_txt = pk.read_text(encoding="utf-8", errors="replace")
+        import re as _re
+        heads = _re.findall(r"^## (\d+)\. (.+)$", pk_txt, _re.M)
+        if len(heads) == 12 and [int(h[0]) for h in heads] == list(range(1, 13)):
+            print(f"  ✓ 十二种齐全：{'、'.join(h[1] for h in heads[:4])}…")
+        else:
+            failed += 1
+            print(f"  ✗ 应该是 12 种、编号 1–12，实际 {len(heads)} 种")
+
+        crash = pk_txt.count("会怎么翻车")
+        if crash >= 12:
+            print(f"  ✓ 每种都写了「会怎么翻车」（{crash} 处）")
+        else:
+            failed += 1
+            print(f"  ✗ 只有 {crash} 种写了翻车点——没有失败例的做法，照抄必翻")
+
+        if "一条总则" in pk_txt and "从别处抢" in pk_txt:
+            print("  ✓ 开头有总则：狠是从别处抢的，先问这页什么不是必须的")
+        else:
+            failed += 1
+            print("  ✗ 缺总则——十二种会变成「装饰清单」，做出来是花哨不是狠")
+
+        if "答不出来" in pk_txt and "三秒" in pk_txt:
+            print("  ✓ 收尾留了一条人眼关：给没看过的人看三秒，问他记住了什么")
+        else:
+            failed += 1
+            print("  ✗ 收尾全是机器判据——最准的那条恰恰自动化不了")
+
+        if "三种" in pk_txt or "三个问题" in pk_txt or "三问" in pk_txt:
+            print("  ✓ 有「怎么挑」的三问：卖什么 / 材料够不够 / 切完剩几件")
+        else:
+            failed += 1
+            print("  ✗ 十二种平铺没人挑得动——缺选择依据等于没有")
+
+    if "references/peak-library.md" in skill_txt:
+        print("  ✓ SKILL.md 路由表挂了两个入口（被判 low / 尺子报平）")
+    else:
+        failed += 1
+        print("  ✗ SKILL.md 路由表没挂——文档写了没人读得到")
+
+    bo = skill_dir / "references" / "build-order.md"
+    if bo.exists() and "peak-library.md" in bo.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ build-order ④ 道（决定哪一处过分）指向了狠法库")
+    else:
+        failed += 1
+        print("  ✗ build-order ④ 道没指——正是最需要它的那一道")
+
+    sk = skill_dir / "references" / "skeleton-plan.md"
+    if sk.exists() and "peak-library.md" in sk.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ 视觉主张卡第 ③ 项也指了（填卡的时候就能挑）")
+    else:
+        failed += 1
+        print("  ✗ 卡第 ③ 项没指——填卡时想不到有现成做法")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

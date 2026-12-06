@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 全量回归（二十七组）
+      - name: 全量回归（二十八组）
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
