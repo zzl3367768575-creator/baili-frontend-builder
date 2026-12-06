@@ -2445,6 +2445,69 @@ def run():
         failed += 1
         print("  ✗ preflight 没接键盘可达性")
 
+
+    # ---- 第 ⑭ 组：多页站，几页像几个人做的 ----
+    # 前十三道门都是一页一页看的。多页站的问题不在页内，在页间：
+    # 首页标题 128、产品页 96，每页单看都过关，连起来是拼的。
+    print("\n— 第 ⑭ 组：多页站，几页像一个人做的 —")
+    sc = skill_root / "scripts" / "site_check.py"
+    if not sc.exists():
+        failed += 1
+        print("  ✗ 没有 site_check.py")
+    else:
+        sc_t = sc.read_text(encoding="utf-8", errors="replace")
+        # 判定「是不是一个站」靠互链，不是靠目录里堆了几个 html
+        if "def links_to" in sc_t and "def components" in sc_t:
+            print("  ✓ 靠互链找站：目录里堆十个孤立 html 也不是一个站")
+        else:
+            failed += 1
+            print("  ✗ 没有互链判定，会把一堆无关的页当成一个站")
+        for need, why in (
+            ("共用同一份样式", "两页引同一份 css 才说明 token 是同一套，各写各的必然分裂"),
+            ("1.0", "正文基准差超 1px，读者就会觉得「这页的字好像小一点」"),
+            ("0.15", "峰值差超 15% 就是两套系统，各页可以有不同的峰值但不能差一个量级"),
+        ):
+            if need in sc_t:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+        # 不能依赖 extreme_check：它对一屏内的短页会 exit 2，而多页站里常见短页
+        if "extreme_check.py" not in sc_t:
+            print("  ✓ 不依赖 extreme_check（它对一屏内的页会 exit 2，多页站里短页很常见）")
+        else:
+            failed += 1
+            print("  ✗ 又去调 extreme_check 了——短页会被判不适用，对比直接失效")
+
+    # 单页目录要能自己说「这不是多页站」，而不是报一堆不一致
+    land = skill_root / "assets" / "landing-page"
+    if land.exists() and sc.exists():
+        r = subprocess.run([sys.executable, str(sc), str(land)], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=120)
+        if r.returncode == 2 and "独立的页" in (r.stdout or ""):
+            print("  ✓ 单页模板跑它 → 退出 2 说「不是多页站」，不误报")
+        else:
+            failed += 1
+            print(f"  ✗ 单页目录跑出 exit {r.returncode}，把单页当多页站判了")
+
+    # 文档得挂上，不然脚本在那儿没人跑
+    sk_t = (skill_root / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+    if "site_check.py" in sk_t:
+        print("  ✓ SKILL 里挂了多页站这条路")
+    else:
+        failed += 1
+        print("  ✗ SKILL 没提 site_check，脚本等于没人知道")
+
+    pf2 = skill_root / "scripts" / "preflight.py"
+    if pf2.exists():
+        pt2 = pf2.read_text(encoding="utf-8", errors="replace")
+        if "五件" in pt2 and "site_check" in pt2:
+            print("  ✓ preflight 收尾会数 html，多页时提示再跑一次 site_check")
+        else:
+            failed += 1
+            print("  ✗ preflight 收尾没提多页站——人跑完一页就以为做完了")
+
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

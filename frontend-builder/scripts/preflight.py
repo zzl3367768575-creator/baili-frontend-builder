@@ -715,13 +715,21 @@ def main(argv):
         for s in soft:
             print(f"  · {s}")
 
-    print("\n机器判不了、还得你做的四件：")
+    print("\n机器判不了、还得你做的五件：")
     print("  1. 整页缩到一半宽再看一次（贴图接缝、区块雷同、材质抢戏——明度差机器已经量了，")
     print("     这一眼要看的是量不出来的：两块明明差够、但摆在一起就是像同一块）")
     print("  2. 视觉主张对账：卡上四项逐行对截图，每行跟证据（verification-gates 5.6）")
     print("  3. 一致性核验：从上到下每个区块的主语是不是同一个（5.7）——")
     print("     主语分裂不会被任何机器检查抓到，但读者那一瞬间的走神就是「像模板」的来源")
     print("  4. 手走核心旅程：按第 1 步七要素定下的那条路径点一遍")
+
+    # 这一条只在多页站时才有用；单页跑一遍会立刻说「不是多页站」，不吵
+    multi = [p for p in prod.rglob("*.html")
+             if "docs" not in p.relative_to(prod).parts and "node_modules" not in p.parts]
+    if len(multi) > 1:
+        print("  5. 这是个多页站（%d 个 html）：每页的 preflight 要各跑一次，"
+              "再跑一次 site_check.py 看这几页像不像一个人做的——" % len(multi))
+        print("     每一页单独合格，凑起来也可能是拼的。")
     return 1 if hard else 0
 
 
