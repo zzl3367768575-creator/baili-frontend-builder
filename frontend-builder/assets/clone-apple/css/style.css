@@ -1,0 +1,186 @@
+/* 临摹样本 3/3 · C 型骨架（居中产品型）
+   参数全部来自 apple.com.cn 首屏 1440×900 的实测，见 index.html 头注释。
+   这一版的验收标准是「和参考站逐像素对齐」，不是「好不好看」。 */
+
+:root {
+  --ink: #1d1d1f;
+  --ink-soft: rgba(0, 0, 0, .8);
+  --band: #f5f5f7;
+  --blue: #0071e3;
+  --nav-h: 44px;
+  --gutter: 22px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "SF Pro Text",
+    "PingFang SC", "Microsoft YaHei", Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+
+/* 顶栏：44 高、纯白、内容宽 980 居中。
+   三个站里最矮的一条，因为它装的是「去哪逛」，不是「怎么用」。 */
+.nav {
+  height: var(--nav-h);
+  background: #fff;
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 980px;
+  height: 100%;
+  margin: 0 auto;
+}
+
+.nav__item {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-soft);
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition: opacity .2s ease;
+}
+
+.nav__item:hover { opacity: .6; }
+
+.nav__item--logo { padding-top: 2px; }
+
+.nav__item--icon { display: flex; align-items: center; }
+
+/* 首屏带：44→736，高 692。导航白、内容带浅灰，这条交界就是首屏的分界。 */
+.hero {
+  position: relative;
+  height: 692px;
+  background: var(--band);
+  text-align: center;
+  overflow: hidden;
+  /* 产品图要出血到带底，所以这一段用绝对定位，文字留在正常流里 */
+}
+
+/* 主标题：字形高 42、宽 167。中文字号算法在这里反过来用不了——
+   这是英文单词，按字高反推：42 ÷ 0.75 ≈ 56。 */
+.hero__wordmark {
+  padding-top: 59px;
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.02em;
+  transform: scaleX(.977);
+  transform-origin: center top;
+}
+
+.hero__sub {
+  margin-top: 14px;
+  font-size: 24.85px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: .004em;
+}
+
+.hero__cta {
+  display: flex;
+  justify-content: center;
+  gap: 17px;
+  margin-top: 20px;
+}
+
+/* 按钮 44 高全胶囊。实心 119 宽、描边 134 宽，差的那 15 是「选购」比「进一步」宽。
+   算法：17px 字 × 5 字 = 85，加两侧 17 内边距 = 119。 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 17px;
+  border-radius: 980px;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.btn--fill {
+  width: 119px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.btn--fill:hover { background: #0077ed; }
+
+.btn--line {
+  width: 134px;
+  padding: 0 15px;
+  border: 1px solid var(--blue);
+  color: var(--blue);
+}
+
+.btn--line:hover {
+  background: var(--blue);
+  color: #fff;
+}
+
+/* 产品图：483×420，正中，内容底边落在 701，离带底留 34。 */
+.hero__shot {
+  position: absolute;
+  left: 50%;
+  top: 239px;
+  width: 483px;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+/* 下一屏条带：顶 748（离首屏 12 的白缝），三块 556 / 320 / 556，间隙 4，
+   满幅无圆角——它出血到左右边，圆角会被切掉，所以干脆不设。 */
+.tiles {
+  display: grid;
+  grid-template-columns: 556px minmax(0, 1fr) 556px;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.tile {
+  display: block;
+  overflow: hidden;
+}
+
+.tile img {
+  width: 100%;
+  height: 152px;
+  object-fit: cover;
+}
+
+/* 窄屏：C 型的居中骨架最怕这个——三个元素一起居中，一挤就叠。
+   处理方式不是缩字号，是让产品图先退出绝对定位，回到流里。 */
+@media (max-width: 1068px) {
+  .nav__inner { width: auto; padding: 0 var(--gutter); }
+  .hero { height: auto; padding-bottom: 0; }
+  .hero__wordmark { padding-top: 48px; font-size: 44px; }
+  .hero__sub { margin-top: 16px; font-size: 21px; padding: 0 var(--gutter); }
+  .hero__cta { margin-top: 22px; }
+  .hero__shot {
+    position: static;
+    width: min(100%, 420px);
+    margin: 22px auto 0;
+    transform: none;
+  }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .nav__inner { padding: 0 16px; }
+  .nav__item:not(.nav__item--logo):not(.nav__item--icon) { display: none; }
+  .nav__inner { justify-content: space-between; }
+  .hero__wordmark { font-size: 38px; }
+  .hero__sub { font-size: 19px; }
+  .btn { height: 40px; font-size: 15px; padding: 0 15px; }
+  .hero__cta { gap: 12px; }
+  .tile img { height: 220px; object-fit: cover; }
+}

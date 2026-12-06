@@ -3264,6 +3264,12 @@ p a{color:#8a3b28}</style></head><body>
         failed += 1
         print("  ✗ 缺中文标题的字号算法——不看这条，下一个做中文大标题的还会错")
 
+    if "锁按钮宽度" in mpt or "width: 119px" in mpt:
+        print("  ✓ 平台差写进去了（中文宽一档、按钮锁宽度、照片只能裁）")
+    else:
+        failed += 1
+        print("  ✗ 缺平台差那一节——不写，下次复刻还会在按钮上差 6px 找不到原因")
+
     cs = skill_root / "assets" / "clone-stripe"
     if (cs / "index.html").exists():
         print("  ✓ B 型样板在位（Stripe 那一路的可运行证据）")
@@ -3281,6 +3287,34 @@ p a{color:#8a3b28}</style></head><body>
     else:
         failed += 1
         print("  ✗ 没有 clone-stripe 样本")
+
+    ca = skill_root / "assets" / "clone-apple"
+    if (ca / "index.html").exists():
+        print("  ✓ C 型样板在位（Apple 那一路的可运行证据）")
+        acss = (ca / "css" / "style.css").read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("--nav-h: 44px", "顶栏 44——三个站里最矮的一条，C 型的签名"),
+            ("width: 980px", "导航内容宽 980 居中，不是满幅"),
+            ("height: 692px", "首屏带 44→736，高 692，底色 f5f5f7 不是纯白"),
+            ("width: 119px", "按钮宽度锁死：字形宽度随平台变，锁宽度版式才对得齐"),
+            ("width: 134px", "描边按钮 134：和实心差 15，是两个词长度之差不是手调"),
+            ("top: 239px", "产品图居中、底边贴在带底上 34"),
+            ("556px minmax(0, 1fr) 556px", "第三层三块条带 556 / 320 / 556，缝 4"),
+        ):
+            if need in acss:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+        note = (ca / "index.html").read_text(encoding="utf-8", errors="replace")
+        if "裁自参考截图" in note:
+            print("  ✓ 裁来的素材在文件头注明了只作临摹、不用于交付")
+        else:
+            failed += 1
+            print("  ✗ 裁了原站图却没注明——这条松了口子，素材就会被搬进交付物")
+    else:
+        failed += 1
+        print("  ✗ 没有 clone-apple 样本")
 
     cl = skill_root / "assets" / "clone-linear"
     if not (cl / "index.html").exists():

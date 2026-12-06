@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPhone - Apple（中国大陆）· 临摹样本</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<!--
+  临摹样本 3/3 · C 型骨架：居中产品型（照着 apple.com.cn 首页首屏做，1440×900）
+
+  量出来的东西，不是猜的：
+    顶栏 44（三个站里最矮的一个，因为它的导航是「进店逛逛」，不是功能区）
+    导航内容宽 980，居中 —— 左界 230 + 右界 1210，13 个条目在里头均分
+    导航字 12px，灰 rgba(0,0,0,.8)，没有一个字是加粗的
+    首屏带 44→736，高 692，底色 #f5f5f7（注意不是纯白：导航白、内容带浅灰）
+    主标题 "iPhone" 字形高 42、宽 167、正中 x=720
+    副题字形高 23、宽 322
+    按钮 44 高全胶囊，实心 119 宽、描边 134 宽，间隔 17
+    产品图 483×420，内容底边落在 701，离带底还留 34 —— 出血但没出到底
+    下一屏条带顶 748，三块 556 / 320 / 556，间隙 4
+
+  为什么产品图和三个小图标是裁的：
+    手机渲染图、Apple logo、放大镜、购物袋在新站里是照片和图标字体，
+    用 DOM 重画只会画成「像」，而这一页的验收标准是「一模一样」。
+    这四个 png 裁自参考截图，只作临摹学习用，不随技能外发、不用于交付。
+    剩下的每一处排版（导航、字、按钮、三块条带）都是真 DOM 真 CSS。
+
+  文案照抄，只此一份：标题、副题、按钮上的字全是原站原文，
+  包括「迄今最强阵容」这种广告法上的绝对化用语。
+  照抄是为了对齐字宽和断行，不是为了搬运。任何一个真交付物上线前，
+  这整句都要重写，否则「最强」两个字是能罚钱的。
+-->
+<body>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="nav__item nav__item--logo" href="https://www.apple.com.cn/"><img src="img/nav-logo.png" alt="Apple" width="16" height="19"></a>
+      <a class="nav__item" href="https://www.apple.com.cn/store">商店</a>
+      <a class="nav__item" href="https://www.apple.com.cn/mac/">Mac</a>
+      <a class="nav__item" href="https://www.apple.com.cn/ipad/">iPad</a>
+      <a class="nav__item" href="https://www.apple.com.cn/iphone/">iPhone</a>
+      <a class="nav__item" href="https://www.apple.com.cn/watch/">Watch</a>
+      <a class="nav__item" href="https://www.apple.com.cn/apple-vision-pro/">Vision</a>
+      <a class="nav__item" href="https://www.apple.com.cn/airpods/">AirPods</a>
+      <a class="nav__item" href="https://www.apple.com.cn/shop/accessories/all/home-accessories">家居</a>
+      <a class="nav__item" href="https://www.apple.com.cn/entertainment/">娱乐</a>
+      <a class="nav__item" href="https://www.apple.com.cn/shop/accessories/all">配件</a>
+      <a class="nav__item" href="https://support.apple.com/zh-cn">技术支持</a>
+      <a class="nav__item nav__item--icon" href="https://www.apple.com.cn/search" aria-label="搜索"><img src="img/nav-search.png" alt="搜索" width="18" height="18"></a>
+      <a class="nav__item nav__item--icon" href="https://www.apple.com.cn/shop/bag" aria-label="购物袋"><img src="img/nav-bag.png" alt="购物袋" width="18" height="18"></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 class="hero__wordmark">iPhone</h1>
+      <p class="hero__sub">来见见 iPhone 迄今最强阵容</p>
+      <div class="hero__cta">
+        <a class="btn btn--fill" href="https://www.apple.com.cn/iphone/">进一步了解</a>
+        <a class="btn btn--line" href="https://www.apple.com.cn/shop/buy-iphone">选购 iPhone</a>
+      </div>
+      <img class="hero__shot" src="img/hero.png" alt="iPhone 与 iPhone 折叠屏展开的正面" width="483" height="420">
+    </section>
+
+    <section class="tiles" aria-label="产品推荐">
+      <a class="tile" href="https://www.apple.com.cn/mac/"><img src="img/tile-1.png" alt="iMac 多彩背面" width="556" height="152"></a>
+      <a class="tile" href="https://www.apple.com.cn/apple-vision-pro/"><img src="img/tile-2.png" alt="Apple 标志与产品" width="320" height="152"></a>
+      <a class="tile" href="https://www.apple.com.cn/airpods-pro/"><img src="img/tile-3.png" alt="红色耳机与黑色设备" width="556" height="152"></a>
+    </section>
+  </main>
+</body>
+</html>

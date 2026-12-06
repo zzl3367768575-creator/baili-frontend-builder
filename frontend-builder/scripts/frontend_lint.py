@@ -1412,6 +1412,11 @@ def scan_file(
     # 不是好。安全、可访问、结构、间距规范这些照查不误。
     if is_clone_sample:
         merged = [f for f in merged if f[2] not in ("LINK", "COPY_BUZZ", "AI_SLOP")]
+        # 广告法是法律，不是品味，所以 SUPERLATIVE 不无条件放过：
+        # 只有当作者在文件里写明「文案照抄、上线前必须替换」时才豁免——
+        # 那句话就是承诺，没有它，「最强」这种词会跟着样本一起被搬进交付物。
+        if "文案照抄" in text:
+            merged = [f for f in merged if f[2] != "SUPERLATIVE"]
     return merged
 
 
