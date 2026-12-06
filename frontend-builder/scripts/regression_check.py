@@ -157,10 +157,12 @@ export { toFahrenheit, testingModes };
 <p>标题里不要写“赋能”“一站式”“无缝”，也别把标题写成“这四样”。</p>
 </body></html>
 """,
-    # 100vh 双写 + reduced-motion 兜底都是正确写法，一条都不许报
+    # 100vh 双写 + reduced-motion 兜底都是正确写法，一条都不许报。
+    # 双写那一行是 dvh 不是 svh：svh 是「地址栏展开时」的高度，收起后页面短一截，
+    # headless 里还会算成 800（侧边栏断在 800 那次就是它）。
     "vh-ok.css": """.hero {
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: 100dvh;
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01ms !important; }
@@ -1578,6 +1580,80 @@ def run():
             failed += 1
             print(f"  ✗ tech-page 台阶不齐（四级{'在' if steps_ok else '缺'}，"
                   f"残留 {stray}）——模板自己不达标，等于把不达标教给每个抄它的人")
+
+    # ---- 五套模板：模板自己不达标，规范写十遍也没用 ----
+    # 由来：type_scale 接进门之后，对五套模板全量扫了一遍，一套都没过。
+    # quote-sheet 14 级、landing-page 6 级（36/32/30 只差 1.07 倍）、
+    # admin-dashboard 26/22/18.72 差 1.18 倍、shop-one-pager 24/20 差 1.2 倍。
+    # 病根不是不会写，是「每加一块顺手写个数」——而五套模板就在教这件事。
+    print("\n— 五套模板：模板自己不达标，规范写十遍也没用 —")
+    ac = scripts / "assets_check.py"
+    if not ac.exists():
+        failed += 1
+        print("  ✗ 没有 assets_check.py——五套模板只能靠人记得挨个手跑")
+    else:
+        a_txt = ac.read_text(encoding="utf-8", errors="replace")
+
+        if "type_scale.py" in a_txt and "ladder_check.py" in a_txt:
+            print("  ✓ 一次跑两个量尺（字号 + 明度），不是只查其中一个")
+        else:
+            failed += 1
+            print("  ✗ 只查了一个——另一条还会悄悄退回去")
+
+        if "NO_LADDER" in a_txt and "SKIP" in a_txt:
+            print("  ✓ SKIP 和 PASS 分开记：单页一屏没有换段，不等于明度过关")
+        else:
+            failed += 1
+            print("  ✗ 把「不适用」算进通过——那和把「没测」算成「通过」是同一类错")
+
+        if "return 2" in a_txt and "没得测" in a_txt:
+            print("  ✓ 一套都没找到时 exit 2（不当作全过）")
+        else:
+            failed += 1
+            print("  ✗ 找不到模板时可能返回 0——空跑一次也会显示绿灯")
+
+    wf = skill_root.parent / ".github" / "workflows" / "check.yml"
+    if wf.exists() and "assets_check.py" in wf.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ CI 里挂上了——模板退回去，下一次 push 就会红")
+    else:
+        failed += 1
+        print("  ✗ CI 没跑 assets_check——模板退回去没人知道")
+
+    # 每套模板修好的证据钉在这里：谁把字号改回去，回归当场响。
+    qs = skill_root / "assets" / "quote-sheet" / "css" / "style.css"
+    if qs.exists():
+        q = qs.read_text(encoding="utf-8", errors="replace")
+        if "--pz: 76px" in q and "118px" not in q:
+            print("  ✓ quote-sheet 价格不分档：三个价位同为 76px，量级交给位数去表达")
+        else:
+            failed += 1
+            print("  ✗ quote-sheet 又按价格分了字号——同一张清单里的可比项，字号必须一致")
+
+    lp = skill_root / "assets" / "landing-page" / "css" / "style.css"
+    if lp.exists():
+        l_txt = lp.read_text(encoding="utf-8", errors="replace")
+        heads = l_txt.count("font-size: 36px")
+        stray = [n for n in (30, 32) if f"font-size: {n}px" in l_txt]
+        if heads >= 3 and not stray:
+            print("  ✓ landing-page 三个区块标题同为 36px（原 36/32/30 只差 1.07 倍）")
+        else:
+            failed += 1
+            print(f"  ✗ landing-page 区块标题又分叉了（36px×{heads}，残留 {stray}）")
+
+    ad = skill_root / "assets" / "admin-dashboard" / "css" / "style.css"
+    if ad.exists():
+        ad_txt = ad.read_text(encoding="utf-8", errors="replace")
+        if "font: inherit" in ad_txt:
+            print("  ✓ admin-dashboard 补了 font: inherit——否则按钮自带 13.333px")
+        else:
+            failed += 1
+            print("  ✗ 表单控件没继承字体——浏览器给 button 的 13.333px 会凭空多出一级")
+
+        if "min-height: 100svh" not in ad_txt:
+            print("  ✓ admin-dashboard 不用 100svh——它在 headless 下算成 800，侧边栏短一截")
+        else:
+            failed += 1
+            print("  ✗ 又写回 100svh 了——headless 下侧边栏会比视口短 100px")
 
     shutil.rmtree(tmp, ignore_errors=True)
 

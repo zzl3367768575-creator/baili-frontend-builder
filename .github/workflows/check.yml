@@ -15,11 +15,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 78 项回归
+      - name: 全量回归（二十四组）
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
-      - name: 四套模板自检（应 0 告警）
+      - name: 五套模板静态扫描（应 0 告警）
         working-directory: frontend-builder
         run: python scripts/frontend_lint.py assets --level INFO --allow-placeholders
 
@@ -27,8 +27,16 @@ jobs:
         working-directory: frontend-builder
         shell: pwsh
         run: |
-          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager")) {
+          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page")) {
             python scripts/contrast_check.py "assets/$t/css/style.css"
             if ($LASTEXITCODE -eq 1) { throw "$t 对比度不合格" }
             if ($LASTEXITCODE -eq 2) { throw "$t 没法核（缺变量），不算通过" }
           }
+
+      # 这一步要开浏览器：字号阶梯和明度阶梯都只能量渲染结果。
+      # 量 CSS 文本量不出来——clamp 的下限、断点值、被覆盖的旧规则都会混进去，
+      # quote-sheet 会读出 19/20/30 三个根本不存在的级。
+      # 慢，但它是唯一能证明「模板自己达标」的方式。
+      - name: 五套模板字号与明度自检
+        working-directory: frontend-builder
+        run: python scripts/assets_check.py

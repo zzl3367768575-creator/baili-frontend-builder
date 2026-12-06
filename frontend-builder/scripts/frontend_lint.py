@@ -304,6 +304,7 @@ HANDOFF_COMMENT_RE = re.compile(
 # 但 `100vh; 100svh` 双写是旧浏览器兜底的正确写法（admin 模板就这么写），不算违规。
 VH100_RE = re.compile(r"\b100vh\b", re.I)
 SVH100_RE = re.compile(r"\b100svh\b", re.I)
+DVH100_RE = re.compile(r"\b100dvh\b", re.I)
 # !important 是优先级失控的信号。例外只有 reduced-motion 兜底四件套与 [hidden] 覆盖——
 # 这两处不写 !important 就真压不住，属于正经用法。
 IMPORTANT_RE = re.compile(r"!\s*important", re.I)
@@ -958,16 +959,19 @@ def scan_file(
                     "（这块没找到 :hover / :focus / .is-* 变体，自己看它在什么状态下变）",
                 ))
 
-        # 100vh：移动端地址栏收起/展开会改变 vh，首屏被裁一截。
-        # 紧邻一行写了 100svh 就是渐进增强，放过。
-        if is_web_style and VH100_RE.search(prose) and not SVH100_RE.search(prose):
+        # 100vh：移动端地址栏收起/展开会改变 vh，撑满的布局会差一截。
+        # 首选 100dvh，紧邻一行写了 100dvh 就是渐进增强，放过。
+        # 100svh **不算解法**：svh 是「地址栏展开时」的高度，收起之后页面比
+        # 屏幕短一截；而且在 headless 里实测算成 800，侧边栏直接断在 800。
+        if is_web_style and VH100_RE.search(prose) and not DVH100_RE.search(prose):
             prev_line = lines[lineno - 2] if lineno >= 2 else ""
             next_line = lines[lineno] if lineno < len(lines) else ""
-            if not (SVH100_RE.search(prev_line) or SVH100_RE.search(next_line)):
+            if not (DVH100_RE.search(prev_line) or DVH100_RE.search(next_line)):
                 findings.append((
                     "WARN", lineno, "VIEWPORT_HEIGHT",
-                    "100vh 在移动端会被地址栏挤掉一截：首屏改 100svh，"
-                    "或写成 `100vh; 100svh` 两行做渐进增强",
+                    "100vh 在移动端会被地址栏挤掉一截：撑满整页用 100dvh，"
+                    "或写成 `100vh; 100dvh` 两行。别用 100svh——那是地址栏展开时的"
+                    "高度，收起时页面比屏幕短一截，headless 截图里会算成 800",
                 ))
 
         # !important：优先级失控的信号

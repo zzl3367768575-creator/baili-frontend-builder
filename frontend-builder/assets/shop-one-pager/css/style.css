@@ -39,7 +39,7 @@ body {
   padding: var(--pad) 24px 48px;
   background: var(--paper);
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: 100dvh;
 }
 
 /* 顶部红线出血到纸边：负 margin 要跟 .sheet 的 padding 同步改 */
@@ -72,7 +72,7 @@ body {
 
 .head__line {
   margin: 0 0 16px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink-sub);
 }
 
@@ -82,7 +82,7 @@ body {
   padding: 4px 12px;
   border: 1px solid var(--green);
   color: var(--green);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -114,7 +114,7 @@ body {
 .price caption {
   padding-bottom: 8px;
   text-align: left;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--ink-sub);
 }
 
@@ -122,7 +122,7 @@ body {
 .price td {
   padding: 12px 8px;
   text-align: left;
-  font-size: 15px;
+  font-size: 16px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -169,15 +169,15 @@ body {
 
 .ways__k {
   padding-top: 4px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--ink-sub);
 }
 
-.ways__v { font-size: 15px; }
+.ways__v { font-size: 16px; }
 
 .ways__tel {
   display: inline-block;
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: 0.03em;
   color: var(--red);
@@ -201,7 +201,7 @@ body {
 .ways__tip {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--ink-sub);
 }
 
