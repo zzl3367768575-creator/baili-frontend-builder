@@ -1680,7 +1680,10 @@ def main():
             print(f"⚠ 扫描完成（{root}）：{len(files)} 个文件（{kinds}），{args.level} 档 0 条。")
             print(f"   但另有 {'、'.join(hidden)} 被过滤掉了——你自己指定了 {args.level} 档，这份结果不算数。")
         else:
-            print(f"✅ 扫描完成（{root}）：{len(files)} 个文件（{kinds}），无 {args.level} 及以上级别问题。")
+            # 括号里那串计数是给 CI 用的：0 问题时以前只打中文「无 WARN 及以上」，
+            # CI 只能靠匹配中文，编码一乱就误红（第 67 次就是这么挂的）。
+            print(f"✅ 扫描完成（{root}）：{len(files)} 个文件（{kinds}），无 {args.level} 及以上级别问题"
+                  f"（ERROR 0 / WARN 0）。")
         # INFO 是待确认项、不阻塞通过，但也不能静默——FILE_PROTOCOL 在里面：
         # 双击交付的页面用了 type="module"，打开就是白页。这不该是「加参数才有的消息」。
         if filtered["INFO"] and args.level != "INFO":
