@@ -3169,6 +3169,60 @@ p a{color:#8a3b28}</style></head><body>
         print("  ✗ SKILL 没挂 photo-page / image-craft.md")
 
 
+
+    # ---- 第 ㉖ 组：系统风（2026 的另一支，会退化的那种） ----
+    # 这一组防的是「改着改着就软了」：圆角回来、阴影回来、渐变回来。
+    # 软 UI 恰好是 AI 的默认输出，不盯着，几轮之后就退回模板。
+    print("\n— 第 ㉖ 组：系统风不退化 —")
+    sp = skill_root / "assets" / "system-page"
+    spc = sp / "css" / "style.css"
+    if not spc.exists():
+        failed += 1
+        print("  ✗ 没有 system-page（第十套：0 圆角 + 可见网格 + 等宽标注）")
+    else:
+        c = spc.read_text(encoding="utf-8", errors="replace")
+        import re as _re
+        radii = [x for x in _re.findall(r"border-radius:\s*([^;]+);", c) if x.strip() not in ("0", "0px")]
+        if radii:
+            failed += 1
+            print(f"  ✗ 圆角回来了：{radii[:3]}——系统风的签名就是 0 圆角")
+        else:
+            print("  ✓ 圆角全 0")
+        if "repeating-linear-gradient" in c:
+            print("  ✓ 网格是画出来的，不是隐喻")
+        else:
+            failed += 1
+            print("  ✗ 没有可见网格——这一页的「结构」就靠它证明")
+        if "monospace" in c and "11px" in c:
+            print("  ✓ 等宽标注在位，且小到 11px")
+        else:
+            failed += 1
+            print("  ✗ 缺等宽标注（11px），系统风少一把嗓子")
+        if "box-shadow" in c or "backdrop-filter" in c:
+            failed += 1
+            print("  ✗ 出现了阴影或模糊——两个都不许")
+        else:
+            print("  ✓ 没有阴影、没有模糊")
+
+    ct = skill_root / "references" / "contemporary-2026.md"
+    if not ct.exists():
+        failed += 1
+        print("  ✗ 没有 contemporary-2026.md")
+    else:
+        ctt = ct.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("模板泛滥", "起点是「基线被拉平」，不是「今年流行什么」"),
+            ("两个物种", "商店风和系统风不能混——混了就是给咖啡馆做控制台"),
+            ("六条硬条件", "写成清单才拦得住退化"),
+            ("别用", "也得写清什么时候不能用，否则会被拿去套餐饮"),
+        ):
+            if need in ctt:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

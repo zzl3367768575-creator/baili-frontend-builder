@@ -15,11 +15,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 全量回归（四十五组）
+      - name: 全量回归（四十六组）
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
-      - name: 九套模板静态扫描（应 0 告警）
+      - name: 十套模板静态扫描（应 0 告警）
         working-directory: frontend-builder
         run: python scripts/frontend_lint.py assets --level INFO --allow-placeholders
 
@@ -34,14 +34,14 @@ jobs:
           Write-Output $out
           if ($out -notmatch "ERROR 0 / WARN 0") { exit 1 }
 
-      - name: 九套交付包（断链 / 绝对路径 / 大小写，应全 0）
+      - name: 十套交付包（断链 / 绝对路径 / 大小写，应全 0）
         working-directory: frontend-builder
         shell: pwsh
         run: |
           # Windows 上大小写不匹配永远查不出来（文件系统不区分），
           # 所以 CI 只能验前四类；第五类靠本地这道门。
           $bad = 0
-          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page","void-page","paper-page","number-page","photo-page")) {
+          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page","void-page","paper-page","number-page","photo-page","system-page")) {
             python scripts/bundle_check.py "assets/$t"
             if ($LASTEXITCODE -ne 0) { $bad++ ; Write-Host "$t 交付包有问题" }
           }
@@ -55,7 +55,7 @@ jobs:
         working-directory: frontend-builder
         run: python scripts/form_check.py assets/admin-dashboard
 
-      - name: 九套模板动效（应 0 ERROR）
+      - name: 十套模板动效（应 0 ERROR）
         working-directory: frontend-builder
         shell: pwsh
         run: |
@@ -63,7 +63,7 @@ jobs:
           # transition: all 会把布局属性一起挂上过渡、进场先藏内容却没挂 .js、
           # 没有 prefers-reduced-motion。三条截图都看不出来。
           $bad = 0
-          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page","void-page","paper-page","number-page","photo-page")) {
+          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page","void-page","paper-page","number-page","photo-page","system-page")) {
             Write-Host "== $t =="
             python scripts/motion_check.py "assets/$t"
             if ($LASTEXITCODE -eq 1) { $bad++; Write-Host "::error::$t 动效门没过" }
@@ -84,7 +84,7 @@ jobs:
         working-directory: frontend-builder
         shell: pwsh
         run: |
-          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page","void-page","paper-page","number-page","photo-page")) {
+          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page","void-page","paper-page","number-page","photo-page","system-page")) {
             python scripts/contrast_check.py "assets/$t/css/style.css"
             if ($LASTEXITCODE -eq 1) { throw "$t 对比度不合格" }
             if ($LASTEXITCODE -eq 2) { throw "$t 没法核（缺变量），不算通过" }
@@ -94,7 +94,7 @@ jobs:
       # 量 CSS 文本量不出来——clamp 的下限、断点值、被覆盖的旧规则都会混进去，
       # quote-sheet 会读出 19/20/30 三个根本不存在的级。
       # 慢，但它是唯一能证明「模板自己达标」的方式。
-      - name: 九套模板键盘可达性（只跑桌面）
+      - name: 十套模板键盘可达性（只跑桌面）
         # 谁把某套的 h1 删了、或者加了个 tabindex="3"，这一条会红。
         shell: pwsh
         run: |
@@ -103,7 +103,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { Write-Error "$t 键盘走不通"; exit 1 }
           }
 
-      - name: 九套模板打开速度（静态，秒级）
+      - name: 十套模板打开速度（静态，秒级）
         # 模板里多塞一张 2MB 的图、或者哪个 script 掉了 defer，这一条会红。
         shell: pwsh
         run: |
@@ -112,7 +112,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { Write-Error "$t 体积或阻塞有问题"; exit 1 }
           }
 
-      - name: 九套模板内容压力（标题 ×3、条目复制，只跑桌面）
+      - name: 十套模板内容压力（标题 ×3、条目复制，只跑桌面）
         # 模板的文案是短的，那是模板的方便。这一条证明它们扛得住三倍长的标题，
         # 顺带让 stress_check 自己也在 CI 里被跑一遍——它坏了会红。
         shell: pwsh
@@ -122,7 +122,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { Write-Error "$t 加长之后破了"; exit 1 }
           }
 
-      - name: 九套模板：字号 / 明度 / 对齐 / 节奏 / 峰值
+      - name: 十套模板：字号 / 明度 / 对齐 / 节奏 / 峰值
         working-directory: frontend-builder
         run: python scripts/assets_check.py
 

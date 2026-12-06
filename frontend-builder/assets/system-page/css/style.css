@@ -1,0 +1,239 @@
+/* system-page · 第 27 轮
+   系统语言页。三条硬约束，一条都不能破：
+   ① 圆角全 0，边框全是 1px 实线，没有渐变、没有模糊、没有阴影
+   ② 两把嗓子：无衬线说话，等宽标注。标注 11px，不能更大
+   ③ 颜色三个：底、字、电压。电压只用在一处
+   字号只有 72 / 40 / 14 / 11 四档，靠结构和网格撑，不靠字号堆。 */
+
+*, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+
+:root {
+  --ink: #0f0f0f;
+  --paper: #f5f5f0;
+  --voltage: #e8ff00;
+  --rule: rgba(245, 245, 240, 0.16);
+  --mute: rgba(245, 245, 240, 0.52);
+  --pad: clamp(20px, 3.2vw, 48px);
+  --mono: Consolas, "SF Mono", "Cascadia Mono", monospace;
+}
+
+html, body { margin: 0; }
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 可见的 12 栏网格：这一页的「结构」不是隐喻，是画出来的 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(245, 245, 240, 0.055) 0 1px,
+    transparent 1px calc(100% / 12)
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spec {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---- 顶栏 ---- */
+
+.spec__bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px var(--pad);
+  border-bottom: 1px solid var(--rule);
+  font-size: 11px;
+  font-family: var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.spec__logo {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.spec__sep {
+  width: 1px;
+  height: 12px;
+  background: var(--rule);
+}
+
+.spec__meta { color: var(--mute); }
+
+.spec__spacer { flex: 1; }
+
+.spec__cta {
+  padding: 8px 16px;
+  color: var(--ink);
+  background: var(--voltage);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.spec__cta:hover { background: var(--paper); }
+
+/* ---- 主视觉：一屏只放一个东西 ---- */
+
+.spec__hero {
+  align-self: end;
+  padding: 0 var(--pad) 40px;
+}
+
+.spec__idx {
+  margin: 0 0 28px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--voltage);
+}
+
+.spec__title {
+  margin: 0;
+  font-size: clamp(40px, 5.4vw, 72px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.spec__sub {
+  margin: 24px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--mute);
+}
+
+/* ---- 规格表：四格，1px 线，没有一格是卡 ---- */
+
+.spec__table {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.spec__cell {
+  padding: 20px var(--pad);
+  border-right: 1px solid var(--rule);
+}
+
+.spec__cell:last-child { border-right: 0; }
+
+.spec__cell dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--mute);
+}
+
+.spec__cell dd {
+  margin: 12px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ---- 底栏 ---- */
+
+.spec__foot {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px var(--pad) 24px;
+}
+
+.spec__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border: 1px solid var(--rule);
+  color: var(--paper);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.spec__btn:hover {
+  border-color: var(--voltage);
+  color: var(--voltage);
+}
+
+.spec__code {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(245, 245, 240, 0.34);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- 动效：一条线扫过，其余不动 ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .spec__title,
+  .spec__idx,
+  .spec__sub {
+    animation: rise 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .spec__idx { animation-delay: 80ms; }
+  .spec__sub { animation-delay: 200ms; }
+
+  .spec__table,
+  .spec__foot {
+    animation: wipe 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: 320ms;
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wipe {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---- 窄屏 ---- */
+
+@media (max-width: 767px) {
+  .spec__bar { gap: 12px; flex-wrap: wrap; }
+  .spec__meta:nth-of-type(2) { display: none; }
+
+  .spec__title { font-size: 40px; }
+
+  .spec__table { grid-template-columns: repeat(2, 1fr); }
+
+  .spec__cell:nth-child(2) { border-right: 0; }
+  .spec__cell:nth-child(1),
+  .spec__cell:nth-child(2) { border-bottom: 1px solid var(--rule); }
+
+  .spec__cell dd { font-size: 24px; }
+
+  .spec__foot { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .spec__code { white-space: normal; }
+}
