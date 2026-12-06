@@ -380,6 +380,22 @@ def main(argv):
         elif code == 2:
             soft.append("交付包没查成（目录里没有页面）")
 
+    # ① 的第三截：表单填得进去吗，填错了知道吗。
+    # 同样是纯静态、秒级。没有表单的页会自己说"没有控件"退出 2——纯展示页
+    # 没有表单是正常的，但做「留下联系方式」那类页没有表单等于没有入口。
+    print("\n── ①c 表单（填得进去吗，填错了知道吗）───────")
+    code, out = run_script("form_check.py", [str(prod), "--page", args.page])
+    if code is None:
+        soft.append(out)
+        print(f"⚠ {out}")
+    else:
+        for line in out.rstrip().splitlines():
+            print("  " + line)
+        if code == 1:
+            hard.append("表单不能用：控件没名字 / 提交不是按钮 / 关了校验没人接管")
+        elif code == 2 and "没有表单控件" in out:
+            print("  （这一页没有表单，跳过）")
+
     # ---- 2 量高 ----
     # 人估高度必错：tech-page 按 4200 截了很多轮，实测 4450。
     print(f"\n── ② 量高度（视口 {args.width}×900）──────────────")

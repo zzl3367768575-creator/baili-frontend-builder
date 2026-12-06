@@ -357,3 +357,19 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* 错误提示：只靠红边框，屏幕阅读器一句话都不说。
+   每个必填字段用 aria-describedby 指到这一行，填错时把它从 hidden 拿出来。
+   注意 [hidden] 必须真的藏住——一条 .field__err{display:block} 会盖掉它的默认值。 */
+[hidden] { display: none !important; }
+
+.field__err {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #b4442f;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #b4442f;
+}

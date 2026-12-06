@@ -124,11 +124,13 @@
       <form class="modal__body" id="projectForm">
         <label class="field">
           <span class="field__label">项目名称</span>
-          <input type="text" name="name" required placeholder="请输入项目名称" />
+          <input type="text" name="name" required aria-describedby="err-name" placeholder="请输入项目名称" />
+          <span class="field__err" id="err-name" hidden>请填写项目名称</span>
         </label>
         <label class="field">
           <span class="field__label">负责人</span>
-          <input type="text" name="owner" required placeholder="请输入负责人" />
+          <input type="text" name="owner" required aria-describedby="err-owner" placeholder="请输入负责人" />
+          <span class="field__err" id="err-owner" hidden>请填写负责人</span>
         </label>
         <label class="field">
           <span class="field__label">状态</span>

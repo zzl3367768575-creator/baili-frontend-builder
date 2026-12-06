@@ -119,8 +119,31 @@ document.querySelectorAll(".sidebar__item").forEach(function (item) {
   item.addEventListener("click", closeMenu);
 });
 
+// 提交前自己再校验一遍。
+// 原生 required 现在只是兜底——错误提示位是 hidden 的，填错了得有人把它拿出来，
+// 否则用户只看到输入框变红，不知道红在哪、该填什么。
+// 屏幕阅读器靠 aria-describedby 找到那一行，所以这里是"把描述拿出来"，
+// 不只是"把边框染红"。
 projectForm.addEventListener("submit", function (event) {
   event.preventDefault();
+  let firstBad = null;
+  projectForm.querySelectorAll("[required]").forEach(function (field) {
+    const errId = field.getAttribute("aria-describedby");
+    const err = errId ? document.getElementById(errId) : null;
+    const empty = !field.value.trim();
+    if (empty) {
+      field.setAttribute("aria-invalid", "true");
+      if (err) err.hidden = false;
+      if (!firstBad) firstBad = field;
+    } else {
+      field.removeAttribute("aria-invalid");
+      if (err) err.hidden = true;
+    }
+  });
+  if (firstBad) {
+    firstBad.focus();
+    return;
+  }
   const formData = new FormData(projectForm);
   projects.unshift({
     name: formData.get("name"),
@@ -130,6 +153,11 @@ projectForm.addEventListener("submit", function (event) {
   });
   currentPage = 1;
   renderTable();
+  projectForm.reset();
+  projectForm.querySelectorAll("[aria-invalid]").forEach(function (f) {
+    f.removeAttribute("aria-invalid");
+  });
+  projectForm.querySelectorAll(".field__err").forEach(function (e) { e.hidden = true; });
   closeModal();
 });
 

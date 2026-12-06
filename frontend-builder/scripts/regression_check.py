@@ -2721,6 +2721,87 @@ p a{color:#8a3b28}</style></head><body>
         print("  ✗ preflight 没接交付包检查")
 
 
+
+    # ---- 第 ⑰ 组：表单填得进去吗，填错了知道吗 ----
+    # clarify-questions 里一直写着「字段压到 3 个以内」「提交后要有明确成功态」，
+    # 但一直没有门、也没有模板示范——八套里只有一个 admin-dashboard 有真表单。
+    # 这一组把它从"话"变成"判据 + 示范"。
+    print("\n— 第 ⑰ 组：表单填得进去吗，填错了知道吗 —")
+    fc2 = skill_root / "scripts" / "form_check.py"
+    if not fc2.exists():
+        failed += 1
+        print("  ✗ 没有 form_check.py")
+    else:
+        ft = fc2.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("没有名字", "控件没有可及名字，屏幕阅读器只念「文本输入框」"),
+            ("不是 <button", "div/a 当提交按钮：回车不提交、Tab 到不了、required 不触发"),
+            ("novalidate", "关了原生校验又没人接管，谁都能提交空表单"),
+            ("autocomplete", "手机上手敲姓名电话地址是最劝退的一步，一个属性就能省"),
+            ("aria-describedby", "必填没有错误位，填错了屏幕阅读器一句话都不说"),
+            ("5 个字段", "clarify-questions 自己定的规矩：3 个以内最多 5 个"),
+        ):
+            if need in ft:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+        if "label 文字优先" in ft or "lt if lt else" in ft:
+            print("  ✓ 语义按 label 文字优先（name=\"name\" 配 label「项目名称」那是项目名）")
+        else:
+            failed += 1
+            print("  ✗ 只看 name 属性——AI 写的 name 常是 field1，判不出是什么字段")
+        # 关键词匹配不能把反义词当证据：novalidate 里就含 validate
+        if "反义词" in ft and "\'validate\'" not in ft.replace("`validate`", ""):
+            print("  ✓ 不拿 novalidate 当「有人接管」的证据（它含 validate 这个子串）")
+        else:
+            failed += 1
+            print("  ✗ 又把 validate 当校验痕迹了——novalidate 自己就能匹配上")
+
+        # 唯一有表单的模板要 0 问题
+        adm = skill_root / "assets" / "admin-dashboard"
+        if adm.exists():
+            ra = subprocess.run([sys.executable, str(fc2), str(adm)], capture_output=True,
+                                text=True, encoding="utf-8", errors="replace", timeout=60)
+            if ra.returncode == 0 and "0" not in (ra.stdout or "").split("⚠")[0][-3:]:
+                print("  ✓ admin-dashboard 的表单 0 问题（唯一示范，做对了）")
+            elif ra.returncode == 0:
+                print("  ✓ admin-dashboard 的表单没有 ERROR（有 WARN 逐条判断）")
+            else:
+                failed += 1
+                print(f"  ✗ admin-dashboard 表单不合格（exit {ra.returncode}）")
+
+        # 负例：三类 ERROR 全中
+        fb = tmp / "form"
+        fb.mkdir(parents=True, exist_ok=True)
+        (fb / "index.html").write_text("""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>表单负例</title></head>
+<body><form id="f1">
+<input type="text" name="field1" placeholder="没名字">
+<label>邮箱<input type="text" name="mail" required></label>
+<div class="btn">提交预约</div>
+</form>
+<form id="f2" novalidate>
+<label>名字<input type="text" name="n2" required></label>
+<button type="submit">发送</button>
+</form></body></html>""", encoding="utf-8")
+        rf = subprocess.run([sys.executable, str(fc2), str(fb)], capture_output=True,
+                            text=True, encoding="utf-8", errors="replace", timeout=60)
+        of = (rf.stdout or "") + (rf.stderr or "")
+        if rf.returncode == 1 and all(k in of for k in ("没有名字", "不是 <button", "novalidate")):
+            print("  ✓ 真跑：无名字 / div 当提交 / novalidate 没人接管，三件 ERROR 全中")
+        else:
+            failed += 1
+            miss = [k for k in ("没有名字", "不是 <button", "novalidate") if k not in of]
+            print(f"  ✗ 负例没抓全（exit {rf.returncode}），漏了：{'、'.join(miss) or '无'}")
+
+    if pf4.exists() and "①c 表单" in pf4.read_text(encoding="utf-8"):
+        print("  ✓ preflight 第 ①c 步接上了")
+    else:
+        failed += 1
+        print("  ✗ preflight 没接表单检查")
+
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
