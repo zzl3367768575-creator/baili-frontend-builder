@@ -2135,8 +2135,8 @@ def run():
             failed += 1
             print("  ✗ preflight 只在桌面量——模板达标了，临时做的那一页还是没人验")
 
-        if "⑪ 内容压力" in pt and "⑫ 交付留痕" in pt:
-            print("  ✓ 门编号顺延到 ⑫，中间插内容压力不会撞号（插一道就要顺延后面所有）")
+        if "⑪ 内容压力" in pt and "⑫ 打开速度" in pt and "⑬ 交付留痕" in pt:
+            print("  ✓ 门编号顺延到 ⑬，插门不会撞号（插一道就要顺延后面所有）")
         else:
             failed += 1
             print("  ✗ 门编号没顺延，跑起来会看到两个 ⑩")
@@ -2333,11 +2333,71 @@ def run():
     sk = skill_root / "SKILL.md"
     if sk.exists():
         s = sk.read_text(encoding="utf-8", errors="replace")
-        if "stress_check.py" in s and "十二件" in s:
+        if "stress_check.py" in s and "十三件" in s:
             print("  ✓ SKILL 的十二件和资源表都挂上了")
         else:
             failed += 1
             print("  ✗ SKILL 没挂内容压力，或者门数没从十一改到十二")
+
+    # ---- 打开速度：前面每道量好看，没有一道量打不打得开 ----
+    print("\n— 打开速度：看的那一步排在打开之后 —")
+    pc = skill_root / "scripts" / "perf_check.py"
+    if not pc.exists():
+        failed += 1
+        print("  ✗ 没有 perf_check.py——体积这一项仍然没人管")
+    else:
+        t = pc.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("IMG_KB", "单张图的上限写在常量里"),
+            ("FONT_KB", "字体体积的上限——中文没子集化是 5–10MB，这条最容易漏"),
+            ("PNG_KB", "PNG 存照片单独判：同样画质大 3–8 倍"),
+            ("defer", "阻塞脚本"),
+            ("MAX_CSS", "样式表数量"),
+            ("引了两次", "重复引入——多一个白等的请求"),
+        ):
+            if need in t:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+
+        if "查不了的三件" in t or "没测" in t:
+            print("  ✓ 明确写了查不了什么（LCP / gzip / 像素匹配），不把它们算成通过")
+        else:
+            failed += 1
+            print("  ✗ 没写清楚能力边界，容易被当成「全查了」")
+
+        if "struct.unpack" in t and "\\x89PNG" in t:
+            print("  ✓ 自己读图片头拿像素（只读前 32 字节，不整图加载）")
+        else:
+            failed += 1
+            print("  ✗ 没读图片像素——大图只能报体积，说不出「900×900 的图在 300 的框里显示」")
+
+    # 模板资产：script 必须带 defer，否则抄模板的人从错的地方起步
+    assets = skill_root / "assets"
+    if assets.exists():
+        no_defer = []
+        for f in sorted(assets.glob("*/index.html")):
+            h = f.read_text(encoding="utf-8", errors="replace")
+            for m in re.finditer(r"<script\b[^>]*\bsrc=[^>]*>", h):
+                tag = m.group(0).lower()
+                if "defer" not in tag and "async" not in tag and "module" not in tag:
+                    no_defer.append(f.parent.name)
+                    break
+        if no_defer:
+            failed += 1
+            print(f"  ✗ 这几套模板的 script 没 defer：{'、'.join(no_defer)}"
+                  "——模板是给人抄的，抄过去就是错的起点")
+        else:
+            print("  ✓ 八套模板的 script 都带 defer")
+
+    # preflight 得接上
+    pf = skill_root / "scripts" / "preflight.py"
+    if pf.exists() and "perf_check.py" in pf.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ preflight 接了第 ⑫ 道")
+    else:
+        failed += 1
+        print("  ✗ preflight 没接打开速度")
 
     shutil.rmtree(tmp, ignore_errors=True)
 

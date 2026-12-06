@@ -25,7 +25,8 @@
 9. 移动端复量（同一套字号与峰值，在 `--mobile-width` 下再量一次）
 10. 内容压力（`stress_check.py`：标题乘两倍、条目复制一份、塞二十四个字的长公司名，
     看会不会撑破 / 裁字 / 互压）。**这一道量的不是现在，是「客户换了自己的文案以后」**
-11. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+11. 打开速度（`perf_check.py`：整包多重、图多大、字体子集化没有、脚本阻不阻塞）
+12. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
 
 `--gray` 另出抹平稿与去色稿（第 ②④ 道验收），`--nojs` 另出无 JS 稿（第 ⑤ 道），
 都落 `docs/drafts/`。
@@ -647,8 +648,25 @@ def main(argv):
             elif code == 2:
                 soft.append("内容压力没测成（浏览器或页面没起来），不等于通过")
 
-    # ---- 12 交付留痕 ----
-    print("\n── ⑫ 交付留痕 ──────────────────────────────")
+    # ---- 12 打开速度 ----
+    # 前面十一道量「好不好看」。没有一道量「打不打得开」。
+    # 而看的那一步排在打开之后：老安卓机 4G 下刷三秒还没内容，人就退出了，
+    # 排版再贵也没人看见。
+    print("\n── ⑫ 打开速度（这一页送到手机上要多久）─────")
+    code, out = run_script("perf_check.py", [str(prod), "--page", args.page])
+    if code is None:
+        soft.append(out)
+        print(f"⚠ {out}")
+    else:
+        for line in out.rstrip().splitlines():
+            print("  " + line)
+        if code == 1:
+            hard.append("体积超线：图太大、字体没子集化，或脚本阻塞解析")
+        elif code == 2:
+            soft.append("打开速度没测成（找不到入口页）")
+
+    # ---- 13 交付留痕 ----
+    print("\n── ⑬ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)
