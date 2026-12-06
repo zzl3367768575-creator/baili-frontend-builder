@@ -22,7 +22,10 @@
 6. 对齐（`align_check.py`：同一排卡片的底边、成组条目的同名元素，左右边缘在不在一条线上）
 7. 间距节奏（`rhythm_check.py`：区块上下的留白，是不是来自同一套 3–5 档）
 8. 极端值（`extreme_check.py`：跨度、峰孤立、大字占比、呼吸落差——「哪里够狠」）
-9. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+9. 移动端复量（同一套字号与峰值，在 `--mobile-width` 下再量一次）
+10. 内容压力（`stress_check.py`：标题乘两倍、条目复制一份、塞二十四个字的长公司名，
+    看会不会撑破 / 裁字 / 互压）。**这一道量的不是现在，是「客户换了自己的文案以后」**
+11. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
 
 `--gray` 另出抹平稿与去色稿（第 ②④ 道验收），`--nojs` 另出无 JS 稿（第 ⑤ 道），
 都落 `docs/drafts/`。
@@ -310,6 +313,9 @@ def main(argv):
     ap.add_argument("--no-mobile", action="store_true",
                     help="跳过第 ⑩ 道的移动端复量。只在明确「这页只交桌面版」时用——"
                          "跳过等于宣布手机不给量，别默认带这个开关")
+    ap.add_argument("--no-stress", action="store_true",
+                    help="跳过第 ⑫ 道内容压力。只在「这次一个字都不改」时用——"
+                         "改过文案就跑，它抓的是「客户换成长文案以后崩」")
     ap.add_argument("--allow-placeholders", action="store_true",
                     help="只给 assets/ 自检用；真实产物别带")
     args = ap.parse_args(argv[1:])
@@ -614,8 +620,35 @@ def main(argv):
     else:
         print("\n── ⑩ 移动端复量 ── 已用 --no-mobile 跳过：这页只交桌面版")
 
-    # ---- 11 交付留痕 ----
-    print("\n── ⑪ 交付留痕 ──────────────────────────────")
+    # ---- 11 内容压力 ----
+    # 前十一道量的都是「这一版现在的样子」。真实交付的失败十次有八次不在
+    # 现在——是客户换了自己的文案以后：标题从四字变十二字、产品从三条拖到八条、
+    # 公司全称二十个字不带空格。短文案能过的页，长文案不一定过得去。
+    if args.no_stress:
+        print("\n── ⑪ 内容压力 ── 已用 --no-stress 跳过：这次不改文案")
+    else:
+        print("\n── ⑪ 内容压力（标题加长、条目加多）──────────")
+        stress_args = [str(prod), "--page", args.page, "--width", str(args.width)]
+        if args.no_mobile:
+            stress_args.append("--no-mobile")
+        else:
+            stress_args += ["--mobile-width", str(args.mobile_width)]
+        if args.allow_placeholders:
+            pass
+        code, out = run_script("stress_check.py", stress_args)
+        if code is None:
+            soft.append(out)
+            print(f"⚠ {out}")
+        else:
+            for line in out.rstrip().splitlines():
+                print("  " + line)
+            if code == 1:
+                hard.append("加长之后破了——真实文案比模板长，客户不会替你缩字")
+            elif code == 2:
+                soft.append("内容压力没测成（浏览器或页面没起来），不等于通过")
+
+    # ---- 12 交付留痕 ----
+    print("\n── ⑫ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)

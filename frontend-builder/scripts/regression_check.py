@@ -2135,8 +2135,8 @@ def run():
             failed += 1
             print("  ✗ preflight 只在桌面量——模板达标了，临时做的那一页还是没人验")
 
-        if "⑪ 交付留痕" in pt:
-            print("  ✓ 门编号顺延到 ⑪，打印出来不会看到两个 ⑩")
+        if "⑪ 内容压力" in pt and "⑫ 交付留痕" in pt:
+            print("  ✓ 门编号顺延到 ⑫，中间插内容压力不会撞号（插一道就要顺延后面所有）")
         else:
             failed += 1
             print("  ✗ 门编号没顺延，跑起来会看到两个 ⑩")
@@ -2282,6 +2282,62 @@ def run():
         else:
             failed += 1
             print(f"  ✗ {f.name} 没挂改版入口——文档躺在目录里没人会读到")
+
+    # ---- 内容压力：短文案能过的页，长文案不一定 ----
+    # 模板里的文案全是短句，那是模板的方便，不是页面的能力。
+    # 客户换成长文案崩掉，这件事截图看不出来——被裁掉的下半截就在那儿。
+    print("\n— 内容压力：量的是「客户换了他自己的文案以后」—")
+    sc = skill_root / "scripts" / "stress_check.py"
+    if not sc.exists():
+        failed += 1
+        print("  ✗ 没有 stress_check.py——四种判据（撑破 / 裁字 / 互压）一条都没人管")
+    else:
+        t = sc.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("scrollWidth", "判横向撑破：长串把容器撑开，文档宽超过视口"),
+            ("clientHeight", "判文字被裁：scrollHeight 大于 clientHeight 且 overflow 是 hidden"),
+            ("el.contains(", "排除父子关系——父子必然重叠，那不是「压住了」，是包含"),
+            ("页高", "写明页高变长不判：内容多了本来就该长，判它等于让所有页都失败"),
+            ("退出码", "三种状态写清：0 站得住 / 1 破了 / 2 没测成，2 不是通过"),
+        ):
+            if need in t:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了这条：{why}")
+
+        # 加长必须真的改 DOM，不是只量原样
+        if "repeat(TIMES)" in t and "cloneNode" in t:
+            print("  ✓ 加长是真的改 DOM（标题 repeat、条目 cloneNode），不是只量原样")
+        else:
+            failed += 1
+            print("  ✗ 没真的加长——那这个脚本量的是原页面，等于什么都没测")
+
+        # 已知的两个坑要写在代码里，否则下一个人会重新踩
+        if "rAF" in t or "requestAnimationFrame" in t:
+            print("  ✓ 记了 rAF 的坑（headless 下两层 rAF 有时整段不触发，卡在 pending）")
+        else:
+            failed += 1
+            print("  ✗ 没记 rAF 那个坑：改回 rAF 等渲染会让某些页面永远卡住")
+
+    # 接进 preflight，否则没人会单独想起来跑它
+    pf = skill_root / "scripts" / "preflight.py"
+    if pf.exists():
+        p = pf.read_text(encoding="utf-8", errors="replace")
+        if "stress_check.py" in p and "--no-stress" in p:
+            print("  ✓ preflight 接了第 ⑪ 道，并留了 --no-stress 逃生门（只在这一轮一个字都不改时才用）")
+        else:
+            failed += 1
+            print("  ✗ preflight 没接内容压力，这个脚本就只是躺在目录里的一个文件")
+
+    sk = skill_root / "SKILL.md"
+    if sk.exists():
+        s = sk.read_text(encoding="utf-8", errors="replace")
+        if "stress_check.py" in s and "十二件" in s:
+            print("  ✓ SKILL 的十二件和资源表都挂上了")
+        else:
+            failed += 1
+            print("  ✗ SKILL 没挂内容压力，或者门数没从十一改到十二")
 
     shutil.rmtree(tmp, ignore_errors=True)
 

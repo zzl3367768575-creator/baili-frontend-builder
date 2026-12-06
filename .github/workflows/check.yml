@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 全量回归（三十一组）
+      - name: 全量回归（三十四组）
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
@@ -37,6 +37,16 @@ jobs:
       # 量 CSS 文本量不出来——clamp 的下限、断点值、被覆盖的旧规则都会混进去，
       # quote-sheet 会读出 19/20/30 三个根本不存在的级。
       # 慢，但它是唯一能证明「模板自己达标」的方式。
+      - name: 八套模板内容压力（标题 ×3、条目复制，只跑桌面）
+        # 模板的文案是短的，那是模板的方便。这一条证明它们扛得住三倍长的标题，
+        # 顺带让 stress_check 自己也在 CI 里被跑一遍——它坏了会红。
+        shell: pwsh
+        run: |
+          foreach ($t in @("admin-dashboard","landing-page","number-page","paper-page","quote-sheet","shop-one-pager","tech-page","void-page")) {
+            python frontend-builder\scripts\stress_check.py "frontend-builder\assets\$t" --no-mobile --times 3
+            if ($LASTEXITCODE -ne 0) { Write-Error "$t 加长之后破了"; exit 1 }
+          }
+
       - name: 八套模板：字号 / 明度 / 对齐 / 节奏 / 峰值
         working-directory: frontend-builder
         run: python scripts/assets_check.py
