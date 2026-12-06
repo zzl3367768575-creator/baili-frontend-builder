@@ -17,8 +17,9 @@
 1. 静态扫描（`frontend_lint.py`，默认 WARN 档）
 2. 横向溢出（量 `scrollWidth` 与目标宽度比，并指出越界元素）
 3. 桌面 / 移动各一张整页截图（高度是量的，不是猜的）
-4. 明度阶梯（`ladder_check.py`：从上到下相邻区块的底色差，够不够分出一段）
-5. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+4. 字号阶梯（`type_scale.py`：用了几级字、相邻拉不拉得开、卡上第 ③ 项的 px 在不在）
+5. 明度阶梯（`ladder_check.py`：从上到下相邻区块的底色差，够不够分出一段）
+6. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
 
 `--gray` 另出抹平稿与去色稿（第 ②④ 道验收），`--nojs` 另出无 JS 稿（第 ⑤ 道），
 都落 `docs/drafts/`。
@@ -414,12 +415,37 @@ def main(argv):
             print(f"⚠ 高度随视口变化（{desk['h']} → {again['h']}）：页面里有 vh 依赖，"
                   f"换个屏幕构图就不同")
 
-        # ---- 5 明度阶梯 ----
+        # ---- 5 字号阶梯 ----
+        # `build-order.md` 第 ② 道写死「3–5 级、相邻差 ≥1.4 倍」，从没被验过。
+        # 人眼分不清 15px 和 16px 是两级还是一级忘改了，浏览器分得清。
+        # 顺手把卡上第 ③ 项的数值也兑现一遍——写了 128px，页面就得真有 128px。
+        print("\n── ⑤ 字号阶梯 ──────────────────────────────")
+        ts_args = [str(prod), "--page", str(page.relative_to(prod)),
+                   "--width", str(args.width)]
+        for cand in ("docs/vision-claim.md", "docs/requirements.md"):
+            if (prod / cand).is_file():
+                ts_args += ["--claim", str(prod / cand)]
+                break
+        if browser:
+            ts_args += ["--browser", browser]
+        code, out = run_script("type_scale.py", ts_args)
+        if code is None:
+            soft.append(out)
+            print(f"⚠ {out}")
+        else:
+            for line in out.rstrip().splitlines():
+                print("  " + line)
+            if code == 1:
+                soft.append("字号阶梯超标，或卡上第 ③ 项的数值没落地")
+            elif code == 2:
+                soft.append("字号阶梯没得测")
+
+        # ---- 6 明度阶梯 ----
         # `skeleton-plan.md` 1.0 的第 ④ 项要求把整页写成一条明度序列，
         # 判据写死了"相邻两段差 8–10 级"。这条一直没人验：人眼对着两张图
         # 比不出"这块到底亮几个点"。tech-page 第 22 个提交补的"四块一个色"
         # 就是这么漏过去的。交给浏览器量，不靠眼看。
-        print("\n── ⑤ 明度阶梯 ──────────────────────────────")
+        print("\n── ⑥ 明度阶梯 ──────────────────────────────")
         code, out = run_script("ladder_check.py",
                                [str(prod), "--page", str(page.relative_to(prod)),
                                 "--width", str(args.width)] +
@@ -473,8 +499,8 @@ def main(argv):
                 else:
                     print(f"⚠ 禁用 JS 稿没出来：{j}")
 
-    # ---- 6 交付留痕 ----
-    print("\n── ⑥ 交付留痕 ──────────────────────────────")
+    # ---- 7 交付留痕 ----
+    print("\n── ⑦ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)

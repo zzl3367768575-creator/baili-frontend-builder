@@ -61,7 +61,7 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   padding: 12px 24px;
   border-radius: 8px;
@@ -193,7 +193,7 @@ body.theme-mint {
 
 .hero__eyebrow {
   margin: 0 0 24px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -225,7 +225,7 @@ body.theme-mint {
   padding-left: 24px;
   border-left: 2px solid var(--accent);
   max-width: 42em;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--sub);
 }
 
@@ -477,7 +477,7 @@ body.theme-mint {
 }
 
 .metric__num {
-  font-size: 96px;
+  font-size: 72px;
   font-weight: 700;
   line-height: 0.94;
   letter-spacing: -0.045em;
@@ -486,7 +486,7 @@ body.theme-mint {
 }
 
 .metric__label {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
   letter-spacing: 0.01em;
@@ -513,13 +513,13 @@ body.theme-mint {
 
 .parts__title {
   margin: 0;
-  font-size: 40px;
+  font-size: 48px;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.025em;
 }
 
-.parts__note { margin: 0; max-width: 34em; font-size: 15px; color: var(--sub); }
+.parts__note { margin: 0; max-width: 34em; font-size: 16px; color: var(--sub); }
 
 /* 2×2 实边卡：边框 1px，hover 只亮边框不位移。
    位移式的 hover（translateY -4px）是"模板味"的第二个来源，第一个是阴影。 */
@@ -667,7 +667,7 @@ body.theme-mint {
    层级只剩字号和字重可用——编号原先 12px/600 与正文 15px/400 几乎同层。 */
 .card__no {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2em;
   color: var(--accent);
@@ -682,7 +682,7 @@ body.theme-mint {
   letter-spacing: -0.02em;
 }
 
-.card__body { margin: 0; font-size: 15px; line-height: 1.65; color: var(--sub); }
+.card__body { margin: 0; font-size: 16px; line-height: 1.65; color: var(--sub); }
 
 /* ===== 规格表 ===== */
 /* 规格表整段抬一档底色：从首屏到这里，前面全是同一块黑，
@@ -709,14 +709,14 @@ body.theme-mint {
 .specs__eyebrow {
   margin: 0 0 20px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.22em;
   color: var(--accent);
 }
 
 .specs__title {
   margin: 0;
-  font-size: 46px;
+  font-size: 48px;
   font-weight: 700;
   line-height: 1.14;
   letter-spacing: -0.03em;
@@ -724,7 +724,7 @@ body.theme-mint {
 
 .specs__lead {
   margin: 24px 0 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.75;
   color: var(--sub);
 }
@@ -857,12 +857,12 @@ body.theme-mint {
   opacity: 0.05;
 }
 
-.footer__copy { margin: 0; font-size: 13px; color: var(--sub); }
+.footer__copy { margin: 0; font-size: 12px; color: var(--sub); }
 
 .footer__links { display: flex; gap: 24px; }
 
 .footer__links a {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--sub);
   text-decoration: none;
 }

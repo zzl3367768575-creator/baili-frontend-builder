@@ -1509,6 +1509,76 @@ def run():
             failed += 1
             print("  ✗ tech-page 的整段换色还在复用 --panel-hi——差 6 级，铺满一屏就糊")
 
+    # ---- 字号阶梯 ----
+    # ② 道写死「3–5 级、相邻 ≥1.4 倍」，同样从没被验过。
+    # 人眼分不清 15px 和 16px 是两级还是一级忘改了——tech-page 就同时有
+    # 48 和 46 两个区块标题字号，差了 2px，谁都看不出来。
+    print("\n— 字号阶梯：几级字，相邻拉不拉得开 —")
+    tsk = scripts / "type_scale.py"
+    if not tsk.exists():
+        failed += 1
+        print("  ✗ 没有 type_scale.py——字号阶梯还是只能靠眼睛数")
+    else:
+        t_txt = tsk.read_text(encoding="utf-8", errors="replace")
+
+        if "fontSize" in t_txt and "getComputedStyle" in t_txt:
+            print("  ✓ 读 computedStyle.fontSize——量的是渲染结果，不是 CSS 文本")
+        else:
+            failed += 1
+            print("  ✗ 没读计算样式——clamp / rem / 继承全都算不出来")
+
+        if "aria-hidden" in t_txt and "data-mock" in t_txt:
+            print("  ✓ 示意区（aria-hidden / data-mock）里字不算阶梯——色卡上的 Aa 不是标题")
+        else:
+            failed += 1
+            print("  ✗ 没排除示意区——产品窗口里的假标题会被算成一级，越量越乱")
+
+        if "args.major" in t_txt and "18.0" in t_txt:
+            print("  ✓ 18px 分界：主要阶梯判级数，小字档只判挤没挤成团")
+        else:
+            failed += 1
+            print("  ✗ 没分主要阶梯和小字档——128/40/20/16/13 这套示例自己就过不了 1.4 倍")
+
+        if "--claim" in t_txt and "read_claim" in t_txt:
+            print("  ✓ 能读卡上第 ③ 项，把「写了 128px」和页面里真的 128px 对上")
+        else:
+            failed += 1
+            print("  ✗ 不读卡——承诺的数值没兑现时，没有人会去翻卡")
+
+    if "type_scale.py" in pf_txt:
+        print("  ✓ preflight 里接上了（第 ⑤ 道）")
+    else:
+        failed += 1
+        print("  ✗ preflight 没调 type_scale——写了不接等于没写")
+
+    if "scripts/type_scale.py" in skill_txt:
+        print("  ✓ SKILL.md 资源表挂了入口")
+    else:
+        failed += 1
+        print("  ✗ SKILL.md 资源表没有 type_scale")
+
+    if bo_now.exists() and "type_scale.py" in \
+            bo_now.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ build-order ② 道把它当第二条验收动作")
+    else:
+        failed += 1
+        print("  ✗ 第 ② 道没挂 type_scale——「字号 3–5 级」那条还只是句口号")
+
+    # 模板自己得先达标：四个台阶在，桌面的两个零碎值（96 / 46）已经清掉。
+    # 54 是示意区里的 Aa（脚本运行时按 aria-hidden 排除），40 在 768 断点里，
+    # 两个都合法，不在这条判据里。
+    tp2 = skill_root / "assets" / "tech-page" / "css" / "style.css"
+    if tp2.exists():
+        c2 = tp2.read_text(encoding="utf-8", errors="replace")
+        steps_ok = all(f"font-size: {n}px" in c2 for n in (128, 72, 48, 26))
+        stray = [n for n in (96, 46) if f"font-size: {n}px" in c2]
+        if steps_ok and not stray:
+            print("  ✓ tech-page 收成 128 / 72 / 48 / 26 四级，桌面零碎值 96/46 已清")
+        else:
+            failed += 1
+            print(f"  ✗ tech-page 台阶不齐（四级{'在' if steps_ok else '缺'}，"
+                  f"残留 {stray}）——模板自己不达标，等于把不达标教给每个抄它的人")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
