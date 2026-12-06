@@ -2438,6 +2438,49 @@ def run():
         else:
             print("  ✓ 八套模板各恰好一个 h1")
 
+    # 触摸目标：手机上的按钮够不够手指戳
+    ac = skill_root / "scripts" / "a11y_check.py"
+    if ac.exists():
+        at = ac.read_text(encoding="utf-8", errors="replace")
+        if "looksBtn" in at and "w: Math.round(r.width)" in at:
+            print("  ✓ probe 采了尺寸和「像不像按钮」（有底色 / 有边框）")
+        else:
+            failed += 1
+            print("  ✗ 没采尺寸，触摸目标判不了")
+        if "width < 768" in at:
+            print("  ✓ 只在手机宽度判——桌面上 44px 那条线没有意义")
+        else:
+            failed += 1
+            print("  ✗ 桌面也在判触摸目标，会把正常的小按钮全报一遍")
+        if "m < 24" in at and "m < 44" in at and "2.5.8" in at:
+            print("  ✓ 24 红线 / 44 建议两条线分开，文字链接按 WCAG 2.5.8 豁免")
+        else:
+            failed += 1
+            print("  ✗ 少了分级或豁免——一刀切 44px 会让整页文字链接全报错")
+
+        # 真跑负例：19×20 的按钮要被抓到，句子里的文字链接要被豁免
+        tb = tmp / "touch"
+        tb.mkdir(parents=True, exist_ok=True)
+        (tb / "index.html").write_text("""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>触摸目标</title>
+<style>body{margin:0;font-family:system-ui;padding:24px}
+h1{font-size:40px;margin:0 0 16px}
+.tiny{display:inline-block;background:#14120f;color:#f6f3ec;font-size:11px;
+padding:2px 4px;border:0;line-height:16px;text-decoration:none}
+p a{color:#8a3b28}</style></head><body>
+<h1>按钮有多小</h1><a class="tiny" href="#a">关</a>
+<p>正文里有一个<a href="#c">文字链接</a>，嵌在句子里。</p>
+</body></html>""", encoding="utf-8")
+        rt = subprocess.run([sys.executable, str(ac), str(tb), "--width", "1440",
+                             "--mobile-width", "500"], capture_output=True,
+                            text=True, encoding="utf-8", errors="replace", timeout=180)
+        ot = (rt.stdout or "") + (rt.stderr or "")
+        if rt.returncode == 1 and "小于 24" in ot and "豁免" in ot:
+            print("  ✓ 真跑：19×20 的按钮抓到，句子里的文字链接被豁免（没错杀）")
+        else:
+            failed += 1
+            print(f"  ✗ 真跑没对（exit {rt.returncode}）：{ot.strip().splitlines()[-1][:80] if ot.strip() else '无输出'}")
+
     # preflight 得接上
     pf = skill_root / "scripts" / "preflight.py"
     if pf.exists() and "a11y_check.py" in pf.read_text(encoding="utf-8", errors="replace"):

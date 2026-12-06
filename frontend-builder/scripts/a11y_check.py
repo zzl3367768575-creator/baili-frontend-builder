@@ -13,7 +13,7 @@
     这三条都没法靠读源码发现，第一条要布局，第二条要运行，第三条要上下文。
     而它们恰好是「看起来没问题、键盘用户走两步就迷路」的来源。
 
-它查五件：
+它查六件：
     1. Tab 顺序 vs 视觉顺序   焦点回跳超过视口高的 40% 就是错的
     2. tabindex 大于 0        反模式，一律报：它把元素插到自然顺序前面，
                               后面每个元素的焦点位置都得跟着重算
@@ -118,11 +118,22 @@ WRAP = """<!doctype html>
       }
       if (el.closest && el.closest('label')) labelled = true;
 
+      // 触摸目标要的料：尺寸，以及"这东西看起来像不像一个按钮"。
+      // 有底色或有可见边框 = 用户会当成按钮去点；纯文字链接嵌在段落里有上下文，
+      // WCAG 2.5.8 明确豁免，不该套 44px。
+      var bg = cs.backgroundColor || '';
+      var looksBtn = (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent')
+                  || (parseFloat(cs.borderTopWidth)||0) >= 1
+                  || (parseFloat(cs.borderLeftWidth)||0) >= 1;
       items.push({
         i: i, tag: el.tagName.toLowerCase(),
         cls: (typeof el.className === 'string' ? el.className : '').trim().split(/\\s+/)[0] || '',
         top: Math.round(r.top + (win.scrollY||0)),
         left: Math.round(r.left),
+        w: Math.round(r.width),
+        h: Math.round(r.height),
+        role: el.getAttribute('role') || '',
+        looksBtn: !!looksBtn,
         text: name.slice(0, 12),
         named: !!(name || hasLabel || labelled || el.tagName === 'INPUT' && el.type === 'submit')
       });
@@ -165,6 +176,11 @@ WRAP = """<!doctype html>
     done({
       vw: win.innerWidth, vh: vh,
       count: items.length,
+      // 触摸目标判定要尺寸和"像不像按钮"，只带必需的字段，免得把整份 items 塞进 JSON 变大
+      items: items.map(function(it){
+        return {tag: it.tag, w: it.w, h: it.h, role: it.role,
+                looksBtn: it.looksBtn, text: it.text};
+      }),
       jumps: jumps.slice(0, 5),
       positiveTab: positiveTab.slice(0, 5),
       h1: levels.filter(function(l){return l===1;}).length,
@@ -286,6 +302,40 @@ def main(argv):
         else:
             print("  ✓ 每个可聚焦元素都有名字")
 
+        # 触摸目标：只有手机宽度才判。
+        # 桌面靠鼠标，44px 那条线在那儿没有意义；手指比鼠标指针粗得多。
+        # 只判"看起来像按钮"的（有底色 / 有边框）：文字链接嵌在句子里有上下文，
+        # WCAG 2.5.8 的例外条款就是为它们写的，一刀切会让整页文字链接全报错。
+        # 原生控件（select / checkbox / radio）的尺寸由浏览器定，改不了，不判。
+        if width < 768 and d.get("items"):
+            tooSmall, tight, skipped = [], [], 0
+            for it in d["items"]:
+                tag, role = it.get("tag", ""), it.get("role", "")
+                if tag not in ("a", "button") and role != "button":
+                    continue
+                if not it.get("looksBtn"):
+                    skipped += 1
+                    continue
+                m = min(it.get("w", 0), it.get("h", 0))
+                if m < 24:
+                    tooSmall.append((it, m))
+                elif m < 44:
+                    tight.append((it, m))
+            if tooSmall:
+                print(f"  ✗ {len(tooSmall)} 个按钮小于 24×24——手指按不准，会点到旁边那个：")
+                for it, m in tooSmall[:6]:
+                    print(f"      <{it['tag']}> 「{it['text']}」 {it.get('w')}×{it.get('h')}px")
+                bad.append(f"{len(tooSmall)} 个按钮小于 24×24")
+            elif tight:
+                print(f"  · {len(tight)} 个按钮在 24–44px 之间（能点中，但手指得瞄准）：")
+                for it, m in tight[:4]:
+                    print(f"      <{it['tag']}> 「{it['text']}」 {it.get('w')}×{it.get('h')}px")
+            else:
+                print("  ✓ 按钮的触摸目标都不小于 44×44")
+            if skipped:
+                print(f"    （另有 {skipped} 个纯文字链接没参与判定——它们嵌在段落里有上下文，"
+                      "WCAG 2.5.8 豁免）")
+
         return bad
 
     allbad = []
@@ -307,6 +357,7 @@ def main(argv):
         print("  · h1 数量：多页站的每页各一个；单页只有一个主标题")
         print("  · 标题跳级：中间补一级，或者把 h3 改成 h2")
         print("  · 没名字：图标按钮加 aria-label，链接里的图标旁写一行 sr-only 文字")
+        print("  · 按钮太小：手机上内边距给到 12px 以上、高度 44px，别让手指去瞄准")
         return 1
 
     print("✓ 键盘走得通：焦点顺着视觉流、没插队、标题层级完整、每个可点的地方都有名字。")
