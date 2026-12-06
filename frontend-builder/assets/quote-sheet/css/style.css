@@ -131,7 +131,7 @@ a { color: inherit; }
 /* ---------- 三档 ---------- */
 
 .rates {
-  padding: 0 var(--gutter) 104px;
+  padding: 0 var(--gutter) 112px;
   border-top: 1px solid var(--rule);
 }
 
@@ -248,7 +248,7 @@ a { color: inherit; }
 .refuse {
   background-color: var(--ink);
   color: var(--paper);
-  padding: 104px var(--gutter);
+  padding: 112px var(--gutter);
 }
 
 .refuse__inner { max-width: 62em; }
@@ -298,7 +298,7 @@ a { color: inherit; }
 /* ---------- 流程 ---------- */
 
 .how {
-  padding: 104px var(--gutter);
+  padding: 112px var(--gutter);
   border-bottom: 1px solid var(--rule);
   background-color: var(--paper-2);
 }
@@ -353,7 +353,7 @@ a { color: inherit; }
 /* ---------- 加价表 ---------- */
 
 .surcharge {
-  padding: 104px var(--gutter);
+  padding: 112px var(--gutter);
   background-color: var(--paper);
 }
 
@@ -428,7 +428,7 @@ a { color: inherit; }
 .contact {
   background-color: var(--ink);
   color: var(--paper);
-  padding: 128px var(--gutter) 112px;
+  padding: 112px var(--gutter) 112px;
 }
 
 .contact__inner { max-width: 46em; }
@@ -543,7 +543,7 @@ html.js .reveal.is-in {
     grid-template-columns: 1fr;
     gap: 32px;
     padding-top: 56px;
-    padding-bottom: 48px;
+    padding-bottom: 40px;
   }
 
   .lede__note {
@@ -585,7 +585,7 @@ html.js .reveal.is-in {
   .surcharge,
   .contact { padding-top: 72px; padding-bottom: 72px; }
 
-  .contact { padding-top: 88px; padding-bottom: 80px; }
+  .contact { padding-top: 72px; padding-bottom: 72px; }
 
   /* 表格转卡片：display:block 后 caption 会塌成一字一行，必须给全宽 */
   .surcharge__table,

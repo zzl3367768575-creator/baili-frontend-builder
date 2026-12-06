@@ -123,7 +123,7 @@ body {
 /* 首屏撑到近一屏高、内容垂直居中。原来 400px 高、内容 200px，
    上下四百里全是空——"空"和"留白"的区别是：留白四周有东西压着，空就是没东西。 */
 .hero {
-  padding: 120px 0 96px;
+  padding: 96px 0 96px;
   /* 用固定高度不用 78vh：vh 让首屏高度跟着视口变，同一页在 900 和 2100 高的窗口里
      是完全两种构图，截图和实际观感对不上。660 是"标题两行 + 一行说明 + 上下呼吸"的下限。 */
   min-height: 660px;
@@ -175,7 +175,7 @@ body {
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-left: auto; flex: none; }
 
 /* ===== 说明区块 ===== */
-.section { padding: 88px 0; }
+.section { padding: 80px 0; }
 
 /* 说明区翻成墨底。整页 90% 是白的，白得再多也只是一张纸；
    白-墨-米-墨 这样交替，页面才有"翻页"的节奏，深色块也才有足够重量压住首屏的大字。
@@ -186,7 +186,7 @@ body {
     linear-gradient(to right, rgba(250, 248, 245, 0.07) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(250, 248, 245, 0.07) 1px, transparent 1px);
   background-size: 88px 88px;
-  padding: 104px 0;
+  padding: 96px 0;
   color: var(--bg);
 }
 
@@ -320,7 +320,7 @@ body {
 
 /* ===== 规格表：第二形态，替代四个大数字 ===== */
 .spec {
-  padding: 88px 0;
+  padding: 80px 0;
   background: var(--surface);
 }
 
@@ -456,13 +456,13 @@ body {
 
   .nav__links a { padding: 16px 24px; }
 
-  .hero { padding: 64px 0 56px; }
+  .hero { padding: 56px 0 40px; }
 
   .hero__inner { grid-template-columns: 1fr; gap: 28px; }
 
   .hero__title { font-size: 34px; }
 
-  .section, .spec { padding: 60px 0; }
+  .section, .spec { padding: 56px 0; }
 
   .section__title, .spec__title { font-size: 26px; }
 
@@ -501,7 +501,7 @@ body {
   .spec__table td:first-child { font-weight: 600; }
   .spec__table td:last-child { padding-bottom: 0; color: var(--ink-sub); }
 
-  .cta { padding: 56px 0 44px; }
+  .cta { padding: 56px 0 40px; }
   .cta__title { font-size: 26px; }
   .cta__inner { align-items: flex-start; }
 }

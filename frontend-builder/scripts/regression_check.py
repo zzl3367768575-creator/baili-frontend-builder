@@ -1720,6 +1720,66 @@ def run():
             failed += 1
             print("  ✗ quote-sheet 又缩进了——同一张清单里的可比项，位置也必须一致")
 
+    # ---- 间距节奏：留白是不是一套 ----
+    # 字号有阶梯、明度有序列、对齐有基线，留白一直什么都没有。
+    # linter 只查「是不是 4 的倍数」——104 / 120 / 140 全是 4 的倍数，
+    # 摆在一起就是三个各写各的数。三套模板第一遍全没过，最散的 6 档。
+    print("\n— 间距节奏：一处留白，一套尺度 —")
+    rh = scripts / "rhythm_check.py"
+    if not rh.exists():
+        failed += 1
+        print("  ✗ 没有 rhythm_check.py——留白还是每段各写一个数")
+    else:
+        rh_txt = rh.read_text(encoding="utf-8", errors="replace")
+
+        if "paddingTop" in rh_txt and "paddingBottom" in rh_txt:
+            print("  ✓ 读 computed padding，不读视觉留白")
+        else:
+            failed += 1
+            print("  ✗ 量的是视觉留白——内容没填满的空白会被算成节奏，tech-page 的 hero 下方 586px 就是这么来的")
+
+        if "1.2" in rh_txt and "min-ratio" in rh_txt:
+            print("  ✓ 倍率门槛 1.2，不是 1.4——留白不像字号敏感")
+        else:
+            failed += 1
+            print("  ✗ 用了 1.4——72/88 差 1.22 明明看得出，会被误判")
+
+        if "len(blocks) < 3" in rh_txt:
+            print("  ✓ 区块少于 3 个时 exit 2——一屏后台没有「节奏」可言")
+        else:
+            failed += 1
+            print("  ✗ 区块太少也当通过——「不适用」和「成一套」又混在一起了")
+
+    if "rhythm_check.py" in pf_txt:
+        print("  ✓ preflight 里接上了（第 ⑧ 道，留痕顺延到 ⑨）")
+    else:
+        failed += 1
+        print("  ✗ preflight 没调 rhythm_check")
+
+    if ac.exists() and "rhythm_check.py" in ac.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ 五套模板自检也跑节奏")
+    else:
+        failed += 1
+        print("  ✗ assets_check 没跑节奏")
+
+    if "scripts/rhythm_check.py" in skill_txt:
+        print("  ✓ SKILL.md 资源表挂了入口")
+    else:
+        failed += 1
+        print("  ✗ SKILL.md 资源表没有 rhythm_check")
+
+    # 三套模板的真事：留白从 6 / 6 / 5 档收到 3 档。
+    tp3 = skill_root / "assets" / "tech-page" / "css" / "style.css"
+    if tp3.exists():
+        c3 = tp3.read_text(encoding="utf-8", errors="replace")
+        steps = all(f"padding: {n}px 0" in c3 for n in (128, 96))
+        stray = [n for n in (140, 104) if f"padding: {n}px 0" in c3]
+        if steps and not stray:
+            print("  ✓ tech-page 的区块留白收成 128 / 96 / 64 三档（原 140/120/104/96/64/56）")
+        else:
+            failed += 1
+            print(f"  ✗ tech-page 留白又散了（128/96 {'在' if steps else '缺'}，残留 {stray}）")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

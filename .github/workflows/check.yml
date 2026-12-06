@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 全量回归（二十四组）
+      - name: 全量回归（二十六组）
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
@@ -37,6 +37,6 @@ jobs:
       # 量 CSS 文本量不出来——clamp 的下限、断点值、被覆盖的旧规则都会混进去，
       # quote-sheet 会读出 19/20/30 三个根本不存在的级。
       # 慢，但它是唯一能证明「模板自己达标」的方式。
-      - name: 五套模板字号、明度与对齐自检
+      - name: 五套模板：字号 / 明度 / 对齐 / 节奏
         working-directory: frontend-builder
         run: python scripts/assets_check.py

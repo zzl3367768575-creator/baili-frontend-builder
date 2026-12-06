@@ -133,7 +133,7 @@ a { color: inherit; }
   position: relative;
   /* 底部只留 64px：产品窗口本身带一段渐隐，渐隐之后如果还压 120px 空白，
      视觉上就是"窗口飘在半空、底下挖了个洞"，区块之间的节奏也断在那里。 */
-  padding: 140px 0 64px;
+  padding: 128px 0 64px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -388,7 +388,7 @@ body.theme-mint {
 
 /* ===== 文件树：全页唯一的"物" =====
    字多的地方要有东西坐住，否则读到底只剩一片黑。这页最诚实的物是目录结构。 */
-.tree { padding: 104px 0; border-bottom: 1px solid var(--line); }
+.tree { padding: 96px 0; border-bottom: 1px solid var(--line); }
 
 .tree__inner {
   display: grid;
@@ -456,7 +456,7 @@ body.theme-mint {
 /* ===== 指标 ===== */
 /* 三个数字等分三列、中间不挡东西，读起来像仪表盘。
    加竖线分隔 + 数字拉到 88px，它才像"三件事实"而不是"三个空槽"。 */
-.metrics { padding: 56px 0; border-bottom: 1px solid var(--line); }
+.metrics { padding: 64px 0; border-bottom: 1px solid var(--line); }
 
 .metrics__inner {
   display: grid;
@@ -500,7 +500,7 @@ body.theme-mint {
 }
 
 /* ===== 组成 ===== */
-.parts { padding: 120px 0 0; }
+.parts { padding: 128px 0 0; }
 
 /* 标题和说明都靠左堆叠，别让说明飘到右边缘去。
    两端对齐的章头在宽屏上会把说明推到离标题 400px 的地方，读起来像两块无关的东西。 */
@@ -689,7 +689,7 @@ body.theme-mint {
    连续四个区块同色会让"上重下轻"变成"上重下平"。
    抬一档 + 上下各一条线，页面被切成"黑 → 灰带 → 黑"，节奏才成立。 */
 .specs {
-  padding: 120px 0;
+  padding: 128px 0;
   background: var(--band);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -873,7 +873,7 @@ body.theme-mint {
 @media (max-width: 768px) {
   .container, .nav__inner { padding: 0 20px; }
 
-  .hero { padding: 88px 0 72px; }
+  .hero { padding: 72px 0 72px; }
 
   /* 46px 时第二行「能上线的页面」六个字 276px，右对齐会顶破右边界 5px；
      42px 留出余量，同时两行仍然错得开。 */

@@ -20,7 +20,8 @@
 4. 字号阶梯（`type_scale.py`：用了几级字、相邻拉不拉得开、卡上第 ③ 项的 px 在不在）
 5. 明度阶梯（`ladder_check.py`：从上到下相邻区块的底色差，够不够分出一段）
 6. 对齐（`align_check.py`：同一排卡片的底边、成组条目的同名元素，左右边缘在不在一条线上）
-7. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+7. 间距节奏（`rhythm_check.py`：区块上下的留白，是不是来自同一套 3–5 档）
+8. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
 
 `--gray` 另出抹平稿与去色稿（第 ②④ 道验收），`--nojs` 另出无 JS 稿（第 ⑤ 道），
 都落 `docs/drafts/`。
@@ -521,8 +522,28 @@ def main(argv):
                 else:
                     print(f"⚠ 禁用 JS 稿没出来：{j}")
 
-    # ---- 8 交付留痕 ----
-    print("\n── ⑧ 交付留痕 ──────────────────────────────")
+        # ---- 8 间距节奏 ----
+        # 字号有阶梯、明度有序列、对齐有基线，留白什么都没有。linter 只查
+        # 「是不是 4 的倍数」——104 / 120 / 140 全是 4 的倍数，摆在一起就是
+        # 三个各写各的数。读者读长页的感觉一半来自字、一半来自呼吸。
+        print("\n── ⑧ 间距节奏 ──────────────────────────────")
+        code, out = run_script("rhythm_check.py",
+                               [str(prod), "--page", str(page.relative_to(prod)),
+                                "--width", str(args.width)] +
+                               (["--browser", browser] if browser else []))
+        if code is None:
+            soft.append(out)
+            print(f"⚠ {out}")
+        else:
+            for line in out.rstrip().splitlines():
+                print("  " + line)
+            if code == 1:
+                soft.append("留白不成一套——每段气口都不一样长")
+            elif code == 2:
+                soft.append("间距节奏没得测（区块少于 3 个，或者没有浏览器）")
+
+    # ---- 9 交付留痕 ----
+    print("\n── ⑨ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)
