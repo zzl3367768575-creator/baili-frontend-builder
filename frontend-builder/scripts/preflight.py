@@ -745,8 +745,26 @@ def main(argv):
         elif code == 2:
             soft.append("图片尺寸没测成（浏览器没起来）")
 
-    # ---- 15 交付留痕 ----
-    print("\n── ⑮ 交付留痕 ──────────────────────────────")
+    # ---- 15 动效 ----
+    # 前面十四道门量的都是「静止的那一帧」。可页面是动的，而动效有三类硬伤
+    # 截图永远看不出来：transition: all 把布局属性一起挂上过渡（掉帧）、
+    # 进场先把内容藏起来却没挂 .js（脚本一失败整页空白）、
+    # 没有 prefers-reduced-motion（前庭功能障碍的人会眩晕，WCAG 2.3.3）。
+    print("\n── ⑮ 动效（时长档 / 掉帧属性 / 减弱兜底）────")
+    code, out = run_script("motion_check.py", [str(prod)])
+    if code is None:
+        soft.append(out)
+        print(f"⚠ {out}")
+    else:
+        for line in out.rstrip().splitlines():
+            print("  " + line)
+        if code == 1:
+            hard.append("动效有硬伤：transition: all / 进场没挂 .js（无脚本时内容消失）/ 没有减弱兜底")
+        elif code == 2:
+            print("  （这一页没有样式文件，跳过——不是通过，是不需要检查）")
+
+    # ---- 16 交付留痕 ----
+    print("\n── ⑯ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)

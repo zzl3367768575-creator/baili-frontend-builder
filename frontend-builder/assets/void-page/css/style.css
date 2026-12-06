@@ -130,7 +130,7 @@ a { color: inherit; }
 
 .hero__more {
   position: absolute;
-  transition: opacity 0.2s ease;
+  transition: opacity 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
   right: var(--gutter);
   bottom: 40px;
   font-size: 12px;

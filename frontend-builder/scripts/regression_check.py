@@ -2135,12 +2135,16 @@ def run():
             failed += 1
             print("  ✗ preflight 只在桌面量——模板达标了，临时做的那一页还是没人验")
 
-        if ("⑪ 内容压力" in pt and "⑫ 打开速度" in pt and "⑬ 键盘可达性" in pt
-                and "⑭ 图片尺寸" in pt and "⑮ 交付留痕" in pt):
-            print("  ✓ 门编号顺延到 ⑮，插门不会撞号（插一道就要顺延后面所有）")
+        # 这条以前写死了「⑮ 交付留痕」，每插一道门就要回来改一次——
+        # 已经是第三次了。改成自己数：把 preflight 里出现的圈号按 CIRCLE 顺序
+        # 取出（`①b` 这种带字母的不算），要求连续、不跳号、不重复。
+        CIRCLE = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
+        seen = [ch for ch in CIRCLE if f"{ch} " in pt]
+        if seen == list(CIRCLE[:len(seen)]) and len(seen) >= 16:
+            print(f"  ✓ 门编号连续到 {seen[-1]}（共 {len(seen)} 道），插门不会撞号")
         else:
             failed += 1
-            print("  ✗ 门编号没顺延，跑起来会看到两个 ⑩")
+            print(f"  ✗ 门编号有跳号或重复：{'、'.join(seen) or '（一个都没取到）'}")
 
     vg2 = skill_root / "references" / "verification-gates.md"
     if vg2.exists():
@@ -2870,6 +2874,117 @@ p a{color:#8a3b28}</style></head><body>
         else:
             failed += 1
             print("  ✗ 1.0 视觉主张卡没加母题，方案阶段就漏了")
+
+
+
+    # ---- 第 ㉒ 组：动效库 + 动效门（动的东西得有因果） ----
+    # 前面所有门量的都是「静止的那一帧」。可页面是动的：动效会吃掉内容、
+    # 会掉帧、会让前庭功能障碍的人眩晕。技能此前只有四条禁令（过渡 <200ms、
+    # 不用 ease-in、高频 0ms、循环动画去掉），全是「别做错」，没有「怎么做好」。
+    print("\n— 第 ㉒ 组：动效，有因果才算数 —")
+    mo = skill_root / "references" / "motion-library.md"
+    if not mo.exists():
+        failed += 1
+        print("  ✗ 没有 motion-library.md")
+    else:
+        mt = mo.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("数字走数", "账页：91 从 0 走上去，然后定格"),
+            ("印章落下", "确认时刻：scale+rotate 回弹落下，落定不动"),
+            ("纸张掀边", "纸质母题：掀 6px、阴影从 1px 到 18px，且只给能点的纸"),
+            ("线条生长", "图纸：stroke-dashoffset 从满到 0，长度用 getTotalLength"),
+            ("逐字显影", "金句：单字 400ms、间隔 28–40ms，正文不许用"),
+            ("光标跟随", "轻互动：位移 ≤12px，只改 transform，触屏不启用"),
+            ("错峰进场", "清单：每项 400ms、间隔 40–60ms、最多 6 项"),
+            ("视差", "长页一处：幅度 ≤8%，容器要 overflow hidden"),
+        ):
+            if need in mt:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了动效卡：{why}")
+
+        for need, why in (
+            ("只动 `transform` 和 `opacity`", "只动合成层，动尺寸位置必掉帧"),
+            ("不许吃掉内容", "先隐藏后显示必须挂 .js，且无脚本时内容完整"),
+            ("高频操作 0ms", "输入框、复选、Tab 切换一秒十次，加过渡就是黏"),
+            ("五档", "全站只用五档（120/200/400/640/1200），第六个值就是在埋不一致"),
+            ("ease-in", "禁 ease-in：起步慢，松手后才动，观感是卡了"),
+            ("挪到另一个页面", "最狠的判据：挪过去还合理，说明它跟内容无关"),
+        ):
+            if need in mt:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了这条硬规矩：{why}")
+
+    # 门：正例必须过，负例必须被抓到
+    mc = skill_root / "scripts" / "motion_check.py"
+    if not mc.exists():
+        failed += 1
+        print("  ✗ 没有 motion_check.py")
+    else:
+        res = subprocess.run([sys.executable, str(mc), str(skill_root / "assets" / "number-page")],
+                             capture_output=True, text=True, encoding="utf-8")
+        code, out = res.returncode, res.stdout + res.stderr
+        if code == 0:
+            print("  ✓ 示范页（number-page）过动效门：走数 + 错峰进场，时长 400ms 一档")
+        else:
+            failed += 1
+            print(f"  ✗ 示范页没过动效门（exit {code}）：{out.strip().splitlines()[-1] if out.strip() else ''}")
+
+        bad_dir = tmp / "motion-bad"
+        (bad_dir / "css").mkdir(parents=True, exist_ok=True)
+        (bad_dir / "index.html").write_text(
+            "<!DOCTYPE html><html lang=\"zh-CN\"><head><link rel=stylesheet href=\"css/style.css\"></head>"
+            "<body><p class=\"box\">盒</p><p class=\"hero\">首屏</p></body></html>", encoding="utf-8")
+        (bad_dir / "css" / "style.css").write_text(
+            ".box{transition:all 200ms ease-in}\n"
+            ".hero{opacity:0;transition:opacity 200ms}\n", encoding="utf-8")
+        res = subprocess.run([sys.executable, str(mc), str(bad_dir)],
+                             capture_output=True, text=True, encoding="utf-8")
+        code, out = res.returncode, res.stdout + res.stderr
+        caught = []
+        if code == 1:
+            caught.append("exit 1")
+        for kw in ("transition: all", "内容会被藏起来", "没有减弱兜底", "ease-in"):
+            if kw in out:
+                caught.append(kw)
+        if len(caught) >= 4:
+            print(f"  ✓ 负例四条全中：{'、'.join(caught)}")
+        else:
+            failed += 1
+            print(f"  ✗ 负例没抓全（只中 {'、'.join(caught) or '零条'}）：门是空的")
+
+    # 示范必须是真做了，不是文档里写了
+    np_js = skill_root / "assets" / "number-page" / "js" / "app.js"
+    np_css = skill_root / "assets" / "number-page" / "css" / "style.css"
+    if np_js.exists() and np_css.exists():
+        js = np_js.read_text(encoding="utf-8", errors="replace")
+        cs = np_css.read_text(encoding="utf-8", errors="replace")
+        if "requestAnimationFrame" in js and "prefers-reduced-motion" in js and "IntersectionObserver" in js:
+            print("  ✓ number-page 真做了：rAF 走数 + IO 错峰 + 减弱动效直接给完成态")
+        else:
+            failed += 1
+            print("  ✗ number-page 的走数或兜底没写")
+        if "prefers-reduced-motion: no-preference" in cs and ".js .row" in cs:
+            print("  ✓ 进场隐藏包在 no-preference 里且挂了 .js——无脚本时整页完整")
+        else:
+            failed += 1
+            print("  ✗ number-page 的进场没挂 .js 或没包 no-preference，会吃掉内容")
+
+    # 挂载
+    if "motion-library.md" in sk9 and "太静" in (skill_root / "SKILL.md").read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ SKILL 挂了「太静 / 动画像模板」这条路由")
+    else:
+        failed += 1
+        print("  ✗ SKILL 没挂动效入口")
+    pt2 = (skill_root / "scripts" / "preflight.py").read_text(encoding="utf-8", errors="replace")
+    if "motion_check.py" in pt2:
+        print("  ✓ preflight 把动效接成了第 ⑮ 道门")
+    else:
+        failed += 1
+        print("  ✗ preflight 没接动效门")
 
 
     shutil.rmtree(tmp, ignore_errors=True)

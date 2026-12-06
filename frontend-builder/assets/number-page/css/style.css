@@ -230,6 +230,32 @@ a { color: inherit; }
   .foot { padding: 24px var(--gutter); }
 }
 
+/* ===== 动效：只做两件有因果的事 =====
+
+   这一页是一本账，所以动作只有一个：结账。
+   1) 那个 91 从 0 走上去，走完定格 —— 账是一笔笔结的，不是印上去的
+   2) 三行账本一条一条落下来 —— 账要一条条读
+
+   没有一处是「整页淡入」。那种动效挪到任何页面都成立，所以它跟这一页无关，
+   也就不该出现在这里。全部包在 no-preference 里：用户开了减弱动效，
+   这一页就是一个静止的、完整的账本，一个字都不少。 */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .row {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 400ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .js .row:nth-child(1) { transition-delay: 0ms; }
+  .js .row:nth-child(2) { transition-delay: 48ms; }
+  .js .row:nth-child(3) { transition-delay: 96ms; }
+
+  .js .row.is-in { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition-duration: 0.01ms !important; }

@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 全量回归（四十一组）
+      - name: 全量回归（四十二组）
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
@@ -50,6 +50,21 @@ jobs:
       - name: 有表单的模板（admin-dashboard，应 0 ERROR）
         working-directory: frontend-builder
         run: python scripts/form_check.py assets/admin-dashboard
+
+      - name: 八套模板动效（应 0 ERROR）
+        working-directory: frontend-builder
+        shell: pwsh
+        run: |
+          # 静态扫描看的是「写下的东西对不对」，动效门看的是「动起来会不会出事」：
+          # transition: all 会把布局属性一起挂上过渡、进场先藏内容却没挂 .js、
+          # 没有 prefers-reduced-motion。三条截图都看不出来。
+          $bad = 0
+          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page","void-page","paper-page","number-page")) {
+            Write-Host "== $t =="
+            python scripts/motion_check.py "assets/$t"
+            if ($LASTEXITCODE -eq 1) { $bad++; Write-Host "::error::$t 动效门没过" }
+          }
+          if ($bad -gt 0) { exit 1 }
 
       - name: 对比度退出码（0=达标 2=没核）
         working-directory: frontend-builder
