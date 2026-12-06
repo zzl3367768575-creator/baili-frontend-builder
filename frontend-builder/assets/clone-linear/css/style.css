@@ -1,0 +1,516 @@
+/* clone-linear · 临摹 linear.app 首页首屏
+   尺寸按 1440x900 实测反推，改任何一个值都会和原图对不上。
+   参考图：%TEMP%\clone\linear.png */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bg: #08090a;
+  --fg: #f7f8f8;
+  --dim: #8a8f98;
+  --line: rgba(255, 255, 255, 0.08);
+  --panel: #0f1011;
+  --panel-2: #141516;
+  --yellow: #f2c94c;
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "SF Mono", Consolas, monospace;
+}
+
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- 导航 ---------- */
+
+.nav {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  padding: 0 80px;
+  gap: 40px;
+}
+
+.nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav__mark { width: 22px; height: 22px; fill: var(--fg); }
+
+.nav__name {
+  font-size: 18px;
+  font-weight: 590;
+  letter-spacing: -0.02em;
+}
+
+.nav__links {
+  display: flex;
+  gap: 22px;
+  margin-left: auto;
+  margin-right: 18px;
+}
+
+.nav__links a,
+.nav__login {
+  font-size: 13.5px;
+  color: var(--dim);
+  letter-spacing: -0.01em;
+  transition: color 120ms linear;
+}
+
+.nav__links a:hover,
+.nav__login:hover { color: var(--fg); }
+
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav__signup {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 18px;
+  background: var(--fg);
+  color: #08090a;
+  font-size: 14px;
+  font-weight: 510;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- 首屏 ---------- */
+
+.hero {
+  padding: 182px 80px 0;
+}
+
+.hero__title {
+  margin: 0;
+  font-size: 68px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.043em;
+  max-width: 1080px;
+  /* 原站用 Inter Display，比 Inter 窄约 10%。压缩补上，字高不动 */
+  transform: scaleX(0.9);
+  transform-origin: left top;
+}
+
+.hero__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 40px;
+  margin-top: 26px;
+}
+
+.hero__sub {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--dim);
+  letter-spacing: -0.01em;
+}
+
+.hero__news {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.hero__news b {
+  font-weight: 510;
+  color: var(--dim);
+}
+
+.hero__news a { display: inline-flex; gap: 6px; }
+.hero__news a span { color: var(--dim); }
+
+/* ---------- 产品窗口 ---------- */
+
+.app {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  margin: 72px -20px 0;
+  height: 480px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow: hidden;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+
+/* 左栏 */
+
+.app__side {
+  padding: 14px 12px;
+  border-right: 1px solid var(--line);
+  background: #0b0c0d;
+}
+
+.app__workspace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  margin-bottom: 14px;
+}
+
+.app__wsmark {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid #6b7076;
+}
+
+.app__wsmark--sm { width: 13px; height: 13px; }
+
+.app__wsname { font-size: 13px; font-weight: 510; }
+
+.app__caret { font-size: 9px; color: var(--dim); }
+
+.app__ico {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.app__ico--box { margin-left: 10px; }
+
+.app__menu {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.app__menu li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: #c9cdd3;
+  font-size: 13px;
+}
+
+.app__menu li span.i,
+.app__ico svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: #7c828a;
+}
+
+.app__menu li svg,
+.app__ico svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+
+.app__ico { display: inline-flex; }
+
+.app__menu li.is-active { background: rgba(255, 255, 255, 0.06); }
+
+.app__menu--dim li { color: #9aa0a7; }
+
+.app__group {
+  margin: 14px 0 6px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  color: #6b7076;
+}
+
+.app__menu li span.app__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--yellow);
+  display: inline-block;
+}
+
+/* 主区 */
+
+.app__main {
+  position: relative;
+  padding: 0;
+  min-width: 0;
+}
+
+.app__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.app__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+}
+
+.app__id i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--yellow);
+  display: inline-block;
+}
+
+.app__title-inline { color: #d7dbe0; }
+
+.app__star { color: var(--yellow); font-size: 11px; }
+.app__more { color: var(--dim); }
+
+.app__count {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.app__nav { color: var(--dim); font-size: 11px; }
+
+.app__tools {
+  position: absolute;
+  top: 56px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.app__tools span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-width: 26px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.app__body {
+  padding: 82px 32px 28px;
+  max-width: 620px;
+}
+
+.app__h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 590;
+  letter-spacing: -0.02em;
+}
+
+.app__desc {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #b3b8bf;
+}
+
+.app__desc code {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #d7dbe0;
+}
+
+.app__h3 {
+  margin: 28px 0 12px;
+  font-size: 15px;
+  font-weight: 590;
+}
+
+.app__feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app__feed li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 12.5px;
+  color: #9aa0a7;
+}
+
+.app__av {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #9aa0a7;
+  flex: none;
+}
+
+.app__av--user {
+  background: #2b6cb0;
+  color: #fff;
+  font-weight: 600;
+}
+
+.app__comment {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.app__meta {
+  margin: 0;
+  font-size: 12px;
+  color: #9aa0a7;
+}
+
+.app__meta b { color: #d7dbe0; font-weight: 510; }
+
+.app__text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #b3b8bf;
+}
+
+/* 浮窗 */
+
+.app__float {
+  position: absolute;
+  right: 20px;
+  top: 199px;
+  width: 400px;
+  padding: 14px 16px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: #16181a;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.app__float-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.app__modal {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 10.5px;
+  color: #9aa0a7;
+}
+
+.app__float-tools { margin-left: auto; color: var(--dim); font-size: 10px; letter-spacing: 4px; }
+
+.app__float-msg {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9px;
+  background: #1c1f22;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #dfe3e8;
+}
+
+.app__float-foot {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: #7c828a;
+}
+
+.app__float-work {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #9aa0a7;
+}
+
+/* 右侧 Reviews 小注 */
+
+.app__reviews {
+  position: absolute;
+  right: 250px;
+  top: 120px;
+  text-align: center;
+}
+
+.app__reviews-label {
+  margin: 0;
+  font-size: 11.5px;
+  color: #6b7076;
+}
+
+.app__reviews-val {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #9aa0a7;
+}
+
+
+/* ---------- 窄屏兜底（原站另有断点，这里只保证不崩） ---------- */
+
+@media (max-width: 900px) {
+  .nav { padding: 0 20px; gap: 16px; }
+  .nav__links { display: none; }
+  .hero { padding: 96px 20px 0; }
+  .hero__title { font-size: 40px; line-height: 1.06; letter-spacing: -0.035em; }
+  .hero__row { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .app {
+    /* 关键：1fr 的最小值是 min-content，会被不换行的长串撑破轨道 */
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    margin: 40px 0 0;
+  }
+  .app__side { display: none; }
+  .app__body { padding: 24px 20px; max-width: 100%; }
+  .app__head {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    row-gap: 6px;
+  }
+  .app__count { margin-left: 0; }
+  .app__title-inline { flex: 1 1 100%; }
+  .app__desc { max-width: 100%; }
+  .app__float,
+  .app__reviews { position: static; width: auto; margin: 0 20px 20px; }
+  .app__float { top: auto; right: auto; }
+  .app__reviews { display: none; }
+  .app__tools { display: none; }
+}

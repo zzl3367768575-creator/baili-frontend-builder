@@ -3225,6 +3225,50 @@ p a{color:#8a3b28}</style></head><body>
                 failed += 1
                 print(f"  ✗ 少了：{why}")
 
+    # ---- 第 ㉗ 组：高分页拆解（能抄的只有数字） ----
+    # 这一组防的是「学着学着写成散文」：文档里每一型都必须挂着实测数字，
+    # 否则下一个人读到的只是「要有呼吸感」这种没法执行的废话。
+    print("\n— 第 ㉗ 组：高分页拆解 —")
+    mp = skill_root / "references" / "master-pages.md"
+    if not mp.exists():
+        failed += 1
+        print("  ✗ 没有 master-pages.md")
+    else:
+        mpt = mp.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("左对齐工具型", "A 型骨架：Linear 那一类"),
+            ("左文右图品牌型", "B 型骨架：Stripe 那一类"),
+            ("居中产品型", "C 型骨架：Apple 那一类"),
+            ("八条公约数", "三个站的共同点要成条，不能散在正文里"),
+            ("什么不是高分页", "只写正面会变成吟诗，反面清单才拦得住模板"),
+            ("截图对齐", "唯一可验证的一步：四个数都在 10px 内"),
+        ):
+            if need in mpt:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+
+        import re as _re2
+        nums = _re2.findall(r"\d{2,3}px", mpt)
+        if len(nums) >= 12:
+            print(f"  ✓ 实测数字够密（{len(nums)} 处 px 值），不是形容词集合")
+        else:
+            failed += 1
+            print(f"  ✗ 只有 {len(nums)} 处 px 值——这一份文档的价值就在数字上")
+
+    cl = skill_root / "assets" / "clone-linear"
+    if not (cl / "index.html").exists():
+        failed += 1
+        print("  ✗ 没有 clone-linear 复刻样本")
+    else:
+        print("  ✓ 复刻样本在位（A 型骨架的可运行证据）")
+        for f, why in (("reference.png", "原站截图"), ("shot-desktop.png", "复刻截图"), ("compare.png", "并排对比")):
+            if (cl / f).exists():
+                print(f"  ✓ {why}：{f}")
+            else:
+                print(f"  · 缺 {why}：{f}（不影响，截图是本地证据，不入库也能跑）")
+
 
     shutil.rmtree(tmp, ignore_errors=True)
 

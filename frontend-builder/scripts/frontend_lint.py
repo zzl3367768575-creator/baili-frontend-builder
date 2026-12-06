@@ -990,7 +990,12 @@ def scan_file(
         # tweaks and deliberately exempt; every other size should land on 4.
         # Collect every offending value on the line: a shorthand like
         # `padding: var(--pad) 22px 46px` hides two bad numbers in one declaration.
-        if is_style:
+        #
+        # 临摹样本（assets/clone-*）例外：它的任务是和参考站逐像素对齐，
+        # 参考站的间距本来就是 14 / 6 / 13 这些非 4 倍数。把这些值吸附到 4 的倍数，
+        # 位置会累计偏出去几十像素，等于把唯一的验收指标改坏。所以豁免，且只豁免这一条。
+        is_clone_sample = "clone-" in path.as_posix()
+        if is_style and not is_clone_sample:
             bad_vals = []
             # 用 prose 而不是 line：注释掉的旧声明不算数。
             # 一份 `/* .hero { padding: 6px } */` 的遗留注释会报出已经不存在的间距。
