@@ -21,7 +21,8 @@
 5. 明度阶梯（`ladder_check.py`：从上到下相邻区块的底色差，够不够分出一段）
 6. 对齐（`align_check.py`：同一排卡片的底边、成组条目的同名元素，左右边缘在不在一条线上）
 7. 间距节奏（`rhythm_check.py`：区块上下的留白，是不是来自同一套 3–5 档）
-8. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+8. 极端值（`extreme_check.py`：跨度、峰孤立、大字占比、呼吸落差——「哪里够狠」）
+9. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
 
 `--gray` 另出抹平稿与去色稿（第 ②④ 道验收），`--nojs` 另出无 JS 稿（第 ⑤ 道），
 都落 `docs/drafts/`。
@@ -542,8 +543,27 @@ def main(argv):
             elif code == 2:
                 soft.append("间距节奏没得测（区块少于 3 个，或者没有浏览器）")
 
-    # ---- 9 交付留痕 ----
-    print("\n── ⑨ 交付留痕 ──────────────────────────────")
+    # ---- 9 极端值 ----
+    # 前面八道全在判「有没有病」。它们保证一页不难看，保证不了一页好看。
+    # 这一道问的是：「哪里够狠」。没有一处过分的页，通常是「正确、平淡、像模板」。
+    print("\n── ⑨ 极端值 ──────────────────────────────")
+    code, out = run_script("extreme_check.py",
+                           [str(prod), "--page", str(page.relative_to(prod)),
+                            "--width", str(args.width)] +
+                           (["--browser", browser] if browser else []))
+    if code is None:
+        soft.append(out)
+        print(f"⚠ {out}")
+    else:
+        for line in out.rstrip().splitlines():
+            print("  " + line)
+        if code == 1:
+            soft.append("整页是平的——九道门都过了也只说明「不难看」")
+        elif code == 2:
+            soft.append("极端值没得测（短页 / 没有浏览器）")
+
+    # ---- 10 交付留痕 ----
+    print("\n── ⑩ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)

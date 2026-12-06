@@ -1780,6 +1780,64 @@ def run():
             failed += 1
             print(f"  ✗ tech-page 留白又散了（128/96 {'在' if steps else '缺'}，残留 {stray}）")
 
+    # ---- 极端值：唯一一道不判「病」的门 ----
+    # 前面所有量尺都在说「别超过」「别少于」「别差不够」。它们保证一页不难看，
+    # 保证不了一页好看。用户说的 low，很多时候不是丑，是平。
+    print("\n— 极端值：这页有没有一处够狠 —")
+    ex = scripts / "extreme_check.py"
+    if not ex.exists():
+        failed += 1
+        print("  ✗ 没有 extreme_check.py——所有门都只在判「病」，没人判「劲」")
+    else:
+        ex_txt = ex.read_text(encoding="utf-8", errors="replace")
+
+        four = ["span", "peak", "share", "breath"]
+        if all(k in ex_txt for k in ("span", "peak", "share", "breath")):
+            print("  ✓ 四条都在：跨度 / 峰孤立 / 大字节约 / 呼吸落差")
+        else:
+            failed += 1
+            print("  ✗ 四条判据不全——只判跨度会漏掉「两个都在喊」")
+
+        if "1.8" in ex_txt and "一屏之内" in ex_txt:
+            print("  ✓ 一屏之内的页面 exit 2——后台和单张传单没有「读」的过程")
+        else:
+            failed += 1
+            print("  ✗ 没做短页豁免——后台 26px 数字会被判成「跨度不够」")
+
+        if "0.005" in ex_txt:
+            print("  ✓ 比较留了 0.005 容差——128/96 正好 1.6 不能因为浮点判错")
+        else:
+            failed += 1
+            print("  ✗ 浮点直接比：128/96 = 1.5999 会被判成不达标")
+
+    if "extreme_check.py" in pf_txt:
+        print("  ✓ preflight 里接上了（第 ⑨ 道，留痕顺延到 ⑩）")
+    else:
+        failed += 1
+        print("  ✗ preflight 没调 extreme_check")
+
+    if ac.exists() and "extreme_check.py" in ac.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ 五套模板自检也跑峰值")
+    else:
+        failed += 1
+        print("  ✗ assets_check 没跑峰值")
+
+    if "scripts/extreme_check.py" in skill_txt:
+        print("  ✓ SKILL.md 资源表挂了入口")
+    else:
+        failed += 1
+        print("  ✗ SKILL.md 资源表没有 extreme_check")
+
+    # quote-sheet 的真事：抬头 108 对价格 76 只有 1.42 倍，两个都在喊。
+    qs = skill_root / "assets" / "quote-sheet" / "css" / "style.css"
+    if qs.exists():
+        q = qs.read_text(encoding="utf-8", errors="replace")
+        if "9vw, 128px" in q:
+            print("  ✓ quote-sheet 抬头拉到 128px（1.68 倍），价格没动")
+        else:
+            failed += 1
+            print("  ✗ quote-sheet 抬头又退回 108px 了")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

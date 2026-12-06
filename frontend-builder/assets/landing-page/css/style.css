@@ -388,7 +388,7 @@ body {
     linear-gradient(to bottom, rgba(250, 248, 245, 0.065) 1px, transparent 1px);
   background-size: 88px 88px;
   color: var(--bg);
-  padding: 80px 0 64px;
+  padding: 80px 0 48px;
 }
 
 .cta__inner {

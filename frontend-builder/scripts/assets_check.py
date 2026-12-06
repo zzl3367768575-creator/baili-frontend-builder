@@ -45,7 +45,7 @@ def _key_lines(out: str, limit: int = 3, rc: int = 0) -> list:
         s = line.strip()
         if rc != 2 and (s.startswith("✗") or s.startswith("❌")):
             keep.append(s)
-        elif any(k in s for k in ("主要阶梯", "实测序列", "比了", "留白档位")):
+        elif any(k in s for k in ("主要阶梯", "实测序列", "比了", "留白档位", "峰孤立", "跨度", "大字")):
             keep.append(s)
     return keep[:limit]
 
@@ -77,6 +77,7 @@ def main() -> int:
         rc_t, out_t = _run("type_scale.py", d, extra)
         rc_a, out_a = _run("align_check.py", d, extra)
         rc_r, out_r = _run("rhythm_check.py", d, extra)
+        rc_e, out_e = _run("extreme_check.py", d, extra)
         if d.name in NO_LADDER:
             rc_l, out_l, note = 0, "", f"SKIP（{NO_LADDER[d.name]}）"
             skips += 1
@@ -98,21 +99,24 @@ def main() -> int:
         t_state = "字号 " + mark(rc_t)
         a_state = "对齐 " + mark(rc_a)
         r_state = "节奏 " + mark(rc_r)
+        e_state = "峰值 " + mark(rc_e)
         if rc_a == 2:
             skips += 1
         if rc_r == 2:
             skips += 1
+        if rc_e == 2:
+            skips += 1
 
         print(f"\n▍ {d.name}")
-        print(f"   {t_state}　{note}　{a_state}　{r_state}")
+        print(f"   {t_state}　{note}　{a_state}　{r_state}　{e_state}")
         lines = _key_lines(out_t)
         if d.name not in NO_LADDER:
             lines += _key_lines(out_l)
-        lines += _key_lines(out_a, rc_a) + _key_lines(out_r, rc_r)
+        lines += _key_lines(out_a, rc_a) + _key_lines(out_r, rc_r) + _key_lines(out_e, rc_e)
         for line in lines:
             print(f"     {line}")
 
-        bad = rc_t != 0 or rc_a not in (0, 2) or rc_r not in (0, 2) or \
+        bad = rc_t != 0 or rc_a not in (0, 2) or rc_r not in (0, 2) or rc_e not in (0, 2) or \
               (d.name not in NO_LADDER and rc_l not in (0, 2))
         if bad:
             fails += 1
@@ -127,7 +131,7 @@ def main() -> int:
         print("   先改模板，再谈规范——规范写十遍，不如模板做对一遍。")
         return 1
 
-    print("\n✅ 五套模板都站得住：字号成阶、明度分段、排得成线、呼吸成拍。")
+    print("\n✅ 五套模板都站得住：字号成阶、明度分段、排得成线、呼吸成拍、有一处够狠。")
     if skips:
         print("   （跳过的那几项没验到，不算通过。）")
     return 0

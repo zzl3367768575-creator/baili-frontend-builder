@@ -96,7 +96,7 @@ a { color: inherit; }
 /* ---------- 首屏 ---------- */
 
 .lede {
-  padding: 88px var(--gutter) 72px;
+  padding: 88px var(--gutter) 64px;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   gap: 56px;
@@ -104,7 +104,7 @@ a { color: inherit; }
 }
 
 .lede__title {
-  font-size: clamp(46px, 8vw, 108px);
+  font-size: clamp(46px, 9vw, 128px);
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -560,7 +560,7 @@ html.js .reveal.is-in {
     padding: 24px 0;
   }
 
-  .rates { padding-bottom: 72px; }
+  .rates { padding-bottom: 64px; }
 
   .rate { --pz: 56px; }
 
@@ -583,9 +583,9 @@ html.js .reveal.is-in {
   .refuse,
   .how,
   .surcharge,
-  .contact { padding-top: 72px; padding-bottom: 72px; }
+  .contact { padding-top: 64px; padding-bottom: 64px; }
 
-  .contact { padding-top: 72px; padding-bottom: 72px; }
+  .contact { padding-top: 64px; padding-bottom: 64px; }
 
   /* 表格转卡片：display:block 后 caption 会塌成一字一行，必须给全宽 */
   .surcharge__table,
