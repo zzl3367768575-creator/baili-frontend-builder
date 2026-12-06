@@ -121,6 +121,12 @@ GRAY_CSS = ("html,body{background:#fff!important}"
             "transition:none!important;animation:none!important;"
             "opacity:1!important;transform:none!important}")
 
+# 抹平稿只留字，页面上一切靠 CSS 画的形状（色块、边框、示意图）都会消失。
+# 深色页往往把"证据"全画在形状上——只出这一张，会看到成片空白，误判成大留白风格。
+# 所以再配一张去色稿：只抽掉色相，明度和形状原样留着。
+# 两张的分工：去色稿验"层级是不是只靠色相撑着"，抹平稿验"只剩字号字重还站不站得住"。
+DECOLOR_CSS = "html{filter:grayscale(1)!important}"
+
 # iframe 撑到整页高，注入的样式在 load 之后追加——页面的 JS 已经跑过一次，
 # 所以再补一层 opacity:1 / transition:none，保证进场动画不会让字停在透明态。
 GRAY_WRAP = """<!doctype html><meta charset="utf-8">
@@ -221,19 +227,21 @@ def shoot(browser, page: Path, w: int, h: int, out: Path, extra=None) -> bool:
     return out.exists()
 
 
-def shoot_gray(browser, page: Path, w: int, h: int, out: Path, workdir: Path) -> bool:
-    """灰度稿：iframe 套一层，load 后注入把所有颜色抹平的样式。
+def shoot_gray(browser, page: Path, w: int, h: int, out: Path, workdir: Path,
+               css: str = GRAY_CSS, tag: str = "gray") -> bool:
+    """灰度稿：iframe 套一层，load 后注入样式（默认抹平所有颜色）。
 
     不改产物——手动改 CSS 再改回来，改坏一次就是一晚上。
+    `css` 换成 `DECOLOR_CSS` 就是只去色的那张。
     """
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
         out.unlink()
-    wrap = workdir / f"gray-{w}.html"
+    wrap = workdir / f"{tag}-{w}.html"
     wrap.write_text(
         GRAY_WRAP.replace("__W__", str(w)).replace("__H__", str(h))
                  .replace("__SRC__", to_uri(page))
-                 .replace("__CSS__", json.dumps(GRAY_CSS)),
+                 .replace("__CSS__", json.dumps(css)),
         encoding="utf-8",
     )
     with tempfile.TemporaryDirectory() as prof:
@@ -287,8 +295,8 @@ def main(argv):
                     help="默认 500：Windows 无头窗口最小约 492，用 390 会被撑大再裁切")
     ap.add_argument("--no-shot", action="store_true", help="跳过截图（已有图，只重跑检查）")
     ap.add_argument("--gray", action="store_true",
-                    help="另出一张灰度稿：抹掉所有颜色和背景，只看层级立不立得住"
-                         "（build-order 第 ② 道验收，手动做法是把 color 全改成 #888 再改回来）")
+                    help="另出两张：抹平稿（只留字，看层级立不立得住，第 ② 道）"
+                         "和去色稿（只抽色相、形状全留，看亮点是不是只靠色相撑着，第 ④ 道）")
     ap.add_argument("--nojs", action="store_true",
                     help="另出一张禁用 JS 的稿：内容完整可见才算过（第 ⑤ 道验收）")
     ap.add_argument("--allow-placeholders", action="store_true",
@@ -412,15 +420,23 @@ def main(argv):
             print("\n── 附：工序验收草稿（不是交付截图，别塞进 docs/screens）──")
             if args.gray:
                 g = drafts / "gray-desktop.png"
+                d = drafts / "decolor-desktop.png"
                 with tempfile.TemporaryDirectory() as wd:
                     ok = shoot_gray(browser, page, args.width, desk["h"], g, Path(wd))
+                    ok2 = shoot_gray(browser, page, args.width, desk["h"], d, Path(wd),
+                                     css=DECOLOR_CSS, tag="decolor")
                 if ok and png_height(g):
-                    print(f"✓ 灰度稿 {g.name}（{png_height(g)[0]}×{png_height(g)[1]}）")
-                    print("  看两件事：① 把颜色拿掉后，标题和正文还分得开吗；"
-                          "② 区块之间的空隙有没有连成大片空白")
+                    print(f"✓ 抹平稿 {g.name}（{png_height(g)[0]}×{png_height(g)[1]}）")
+                    print("  只剩字：颜色、背景、边框、阴影全抹掉了。看标题和正文还分不分得开。")
                     print("  分不开说明层级在靠颜色撑——回第 ② 道加字号差、字重差，别加颜色。")
                 else:
-                    print(f"⚠ 灰度稿没出来：{g}")
+                    print(f"⚠ 抹平稿没出来：{g}")
+                if ok2 and png_height(d):
+                    print(f"✓ 去色稿 {d.name}（{png_height(d)[0]}×{png_height(d)[1]}）")
+                    print("  形状都在，只抽掉色相。看层级和空隙——抹平稿上成片的空白，"
+                          "在这里多半是本来就有形状的，别拿它判断留白。")
+                else:
+                    print(f"⚠ 去色稿没出来：{d}")
             if args.nojs:
                 j = drafts / "nojs-desktop.png"
                 with tempfile.TemporaryDirectory() as wd:

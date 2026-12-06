@@ -662,24 +662,26 @@ body.theme-mint {
   border-radius: 6px;
 }
 
+/* 编号只当标签：更小、更疏、离标题更远。灰度稿把所有文字压成同一个灰之后，
+   层级只剩字号和字重可用——编号原先 12px/600 与正文 15px/400 几乎同层。 */
 .card__no {
   display: block;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
   color: var(--accent);
-  margin-bottom: 16px;
+  margin-bottom: 20px;
   font-variant-numeric: tabular-nums;
 }
 
 .card__title {
   margin: 0 0 12px;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
-.card__body { margin: 0; font-size: 15px; color: var(--sub); }
+.card__body { margin: 0; font-size: 15px; line-height: 1.65; color: var(--sub); }
 
 /* ===== 规格表 ===== */
 /* 规格表整段抬一档底色：从首屏到这里，前面全是同一块黑，

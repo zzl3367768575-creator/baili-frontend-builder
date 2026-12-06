@@ -1418,6 +1418,14 @@ def run():
             failed += 1
             print("  ✗ 草稿没落到 docs/drafts——混进 docs/screens 会让 delivery_check 拿灰度稿当正式截图")
 
+        # 抹平稿把形状层一起抹了。深色页的"证据"全在形状上，只看抹平稿会误判成大留白。
+        # 去色稿（grayscale）保留形状只抽色相，才看得清"亮点是靠色相还是靠明度"。
+        if "DECOLOR_CSS" in pf_txt and "decolor" in pf_txt:
+            print("  ✓ 另有去色稿：保留形状只抽色相，专治「高饱和撑亮点、明度上是块灰」")
+        else:
+            failed += 1
+            print("  ✗ 只有抹平稿——形状被抹掉后，深色页会看成成片空白，留白没法定")
+
     bo_now = skill_root / "references" / "build-order.md"
     if not bo_now.exists():
         pass  # 上面「施工顺序」组已经报过
@@ -1427,6 +1435,13 @@ def run():
     else:
         failed += 1
         print("  ✗ build-order 里还在教人手改 CSS / 改名——文档写的和脚本做的是两套")
+
+    if bo_now.exists() and "decolor-desktop.png" in \
+            bo_now.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ build-order ④ 道挂了去色稿（验的不是形状，是重量）")
+    else:
+        failed += 1
+        print("  ✗ 第 ④ 道没挂去色稿——「面积与材质」就只剩 25% 缩略这一个角度")
 
     shutil.rmtree(tmp, ignore_errors=True)
 
