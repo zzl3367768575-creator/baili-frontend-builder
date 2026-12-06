@@ -223,17 +223,19 @@ def main() -> int:
 
     h = data.get("h") or 0
     vh = data.get("viewport") or 900
-    if h and h < vh * 1.8:
-        print(f"页高 {h}px 不到 {vh*1.8:.0f}px（1.8 屏）——一屏之内是「看」，不是「读」，")
-        print("极端值是长页的武器，这种页面不适用（后台、单张传单）")
-        return 2
-
     texts = data.get("texts") or []
+    chars = sum(t["n"] for t in texts)
+    # 「够不够长」不能只看像素：密排页 1182px 里塞了 900 字，密度是普通页的
+    # 两倍多，按屏数算会把它当"单张传单"放过——而它恰恰是长篇。
+    if h and h < vh * 1.8 and chars < 600:
+        print(f"页高 {h}px 不到 {vh*1.8:.0f}px（1.8 屏），正文只有 {chars} 字——")
+        print("一屏之内是「看」，不是「读」，极端值是长页的武器，这种页面不适用（后台、单张传单）")
+        return 2
     if not texts:
         print("一个带文字的元素都没读到")
         return 2
 
-    total_chars = sum(t["n"] for t in texts)
+    total_chars = chars
     groups = cluster([(t["fs"], t["n"]) for t in texts])
 
     # 正文 = 字数最多的那一档。一页的「正常尺寸」由字数投票，不由作者声明的多。

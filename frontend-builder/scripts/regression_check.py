@@ -1968,6 +1968,87 @@ def run():
             failed += 1
             print("  ✗ 没有 · 标记，不相干的组合会被算成不合格")
 
+    # ---- 第七套模板：密排型，狠法库第 7 种 ----
+    # 前六套的「狠」都是从留白或面积抢来的。这一套反着来：一个字都不留，
+    # 全靠「一个巨大报头 + 一片密排」的跨度撑住。它顺便暴露了三个新坑：
+    # columns 加错元素、小字页被「页高不够」判死、一行 55 字。
+    print("\n— 第七套模板：报纸式密排，跨度型的那种狠 —")
+    pp = skill_root / "assets" / "paper-page"
+    if not pp.exists():
+        failed += 1
+        print("  ✗ 没有 paper-page——狠法库里「越密越有力」那条也还是纸上的话")
+    else:
+        ph = pp / "index.html"
+        pc = pp / "css" / "style.css"
+        for p in (ph, pc, pp / "js" / "app.js"):
+            if not p.exists():
+                failed += 1
+                print(f"  ✗ 缺 {p.name}")
+
+        if pc.exists():
+            v = pc.read_text(encoding="utf-8", errors="replace")
+            # columns 只能挂在包裹容器上；挂在每一段上会把每段各自切成两栏。
+            if "columns: 2;" in v and ".story__flow {" in v:
+                print("  ✓ 分栏挂在包裹容器 .story__flow 上——挂到每段上会把段落切碎")
+            else:
+                failed += 1
+                print("  ✗ 分栏没挂在包裹容器上，每段会各自分成两栏")
+
+            if ".story__body {" in v and "columns:" in v.split(".story__body {")[1].split("}")[0]:
+                failed += 1
+                print("  ✗ .story__body 自己带 columns——一行字会被劈成两半")
+            else:
+                print("  ✓ 段落本身不带 columns，只由容器统一分栏")
+
+            if "break-inside: avoid;" in v:
+                print("  ✓ 段落配 break-inside: avoid，跨栏时不在句子中间断开")
+            else:
+                failed += 1
+                print("  ✗ 没有 break-inside: avoid，分栏会在任意行折断段落")
+
+            if "clamp(64px, 7.2vw, 104px)" in v:
+                print("  ✓ 报头 clamp 上限 104px——密排页的唯一大数，不能再压")
+            else:
+                failed += 1
+                print("  ✗ 报头没用 clamp(64px, 7.2vw, 104px)，大数一换整页跨度就散")
+
+            if "font-size: 12px;" in v and "line-height: 1.5;" in v:
+                print("  ✓ 正文 12px / 行高 1.5——中文密排的可读下限，再小就只剩模糊")
+            else:
+                failed += 1
+                print("  ✗ 正文不是 12px / 1.5，密排页会变成不可读")
+
+            if "--band-soft" in v and "--band-ink" in v:
+                print("  ✓ 深色引语带上的字单独起名，和 void-page 同一套做法")
+            else:
+                failed += 1
+                print("  ✗ 引语带还在复用纸色变量，对比度矩阵会判红")
+
+        if ph.exists():
+            h = ph.read_text(encoding="utf-8", errors="replace")
+            if "第 7 种狠法" in h and "peak-library" in h:
+                print("  ✓ 头部注释标明是第 7 种狠法，并指向狠法库")
+            else:
+                failed += 1
+                print("  ✗ 头部没写这是第几种狠法，半年后没人知道这页为什么这么挤")
+
+            n_brief = h.count('class="brief"')
+            if n_brief >= 12:
+                print(f"  ✓ 短讯 {n_brief} 条，四列整三行——最后一格不会空着")
+            else:
+                failed += 1
+                print(f"  ✗ 短讯只有 {n_brief} 条，四列排不满整行，右下角会空一块")
+
+    # 极端值的短页豁免：密排页 1182px 里塞了 1200 多字，按像素判「不够长」是错杀
+    ec = scripts / "extreme_check.py"
+    if ec.exists():
+        e_txt = ec.read_text(encoding="utf-8", errors="replace")
+        if "600" in e_txt and "chars" in e_txt:
+            print("  ✓ 极端值给密排页留了口子（页高不够但字数够多就不判不适用）")
+        else:
+            failed += 1
+            print("  ✗ 极端值还在只按页高判「够不够长」，密排页会被一票否决")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

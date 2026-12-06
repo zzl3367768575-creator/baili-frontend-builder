@@ -1,0 +1,281 @@
+/* ============================================================
+   本周 · 报纸式密排模板
+   第 7 种狠法：一个巨大的报头 + 一片 12px 的密排。
+   改之前读 index.html 顶部的注释，三个数字（12 / 1.5 / 28–38）
+   是可读性的下限，不是风格选择。
+   ============================================================ */
+
+:root {
+  --paper: #faf8f3;
+  --ink: #1c1a17;
+  --ink-soft: #6b665c;
+  --rule: #d8d3c6;
+  --rule-dark: #1c1a17;
+  --band: #131110;
+  --band-ink: #f2efe9;
+  --band-soft: #a19c92;
+  --gutter: 48px;
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 12px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- 报头：全页唯一的大字，撑起八倍落差 ---------- */
+
+.masthead {
+  padding: 48px var(--gutter) 32px;
+  border-bottom: 3px double var(--rule-dark);
+}
+
+.masthead__meta {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.masthead__meta span {
+  margin: 0 8px;
+  opacity: 0.5;
+}
+
+.masthead__name {
+  font-size: clamp(64px, 7.2vw, 104px);
+  line-height: 1.02;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  margin: 16px 0 12px;
+}
+
+.masthead__sub {
+  max-width: 34em;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* ---------- 头条：三栏，主稿两栏宽 ---------- */
+
+.lead {
+  padding: 48px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+
+.lead__head,
+.briefs__head {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+}
+
+.lead__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 32px;
+}
+
+/* 主稿占 2/3 宽，内部再分两栏 —— 不分的话一行 55 个汉字，回行必丢。
+   报纸的"密"靠栏数，不靠把一行拉长。 */
+.story--main .story__flow {
+  columns: 2;
+  column-gap: 24px;
+}
+
+.story--main .story__flow .story__body {
+  break-inside: avoid;
+}
+
+.story {
+  border-top: 2px solid var(--rule-dark);
+  padding-top: 12px;
+}
+
+.story--main {
+  border-top-width: 6px;
+}
+
+.story--side {
+  display: grid;
+  gap: 24px;
+}
+
+.story__head {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.story--main .story__head {
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+}
+
+.story--main .story__body strong {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.story__body {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.story__note {
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  border-top: 1px dotted var(--rule);
+  padding-top: 8px;
+}
+
+/* ---------- 短讯：四栏豆腐块 ---------- */
+
+.briefs {
+  padding: 48px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+
+.briefs__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.brief {
+  border-top: 1px solid var(--rule-dark);
+  padding-top: 12px;
+}
+
+.brief__head {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.brief__body {
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: justify;
+}
+
+/* ---------- 引语：整块翻黑，全页第二个重点 ---------- */
+
+.quote {
+  background: var(--band);
+  color: var(--band-ink);
+  padding: 96px var(--gutter);
+}
+
+.quote__line {
+  max-width: 22em;
+  font-size: 24px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.quote__from {
+  margin-top: 24px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--band-soft);
+}
+
+/* ---------- 页脚：出版物信息，压得很紧 ---------- */
+
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px var(--gutter);
+  border-top: 3px double var(--rule-dark);
+}
+
+.colophon__line {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/* ---------- 移动端：从多栏退回单栏，密排不能压到手机上 ---------- */
+
+@media (max-width: 900px) {
+  :root { --gutter: 24px; }
+
+  .masthead {
+    padding: 24px var(--gutter) 24px;
+  }
+
+  .masthead__name {
+    font-size: clamp(56px, 15vw, 72px);
+  }
+
+  .lead,
+  .briefs {
+    padding: 48px var(--gutter);
+  }
+
+  .lead__grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .story--main .story__head {
+    font-size: 20px;
+  }
+
+  .briefs__grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .quote {
+    padding: 64px var(--gutter);
+  }
+
+  .quote__line {
+    font-size: 20px;
+  }
+
+  .colophon {
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px var(--gutter) 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; }
+}
