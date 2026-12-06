@@ -1311,6 +1311,77 @@ def run():
         failed += 1
         print("  ✗ preflight 没列——跑完以为只剩三件，这件事就被跳过了")
 
+    # ---- 施工顺序 ----
+    # 检查体系再密，也拦不住"一次生成整页然后六维一起糊"——那是第 3 步的事。
+    # 这组测三件：六道都在、每道都有验收动作、每道都写了会怎么错。
+    print("\n— 施工顺序：六道工序不能糊在一起 —")
+    bo = skill_root / "references" / "build-order.md"
+    if not bo.exists():
+        failed += 1
+        print("  ✗ 没有 build-order.md——第 3 步又退回成几条原则，没有可执行顺序")
+    else:
+        bo_txt = bo.read_text(encoding="utf-8", errors="replace")
+        steps = ["① 骨架", "② 排版", "③ 颜色", "④ 面积与材质", "⑤ 动效", "⑥ 响应式"]
+        lost = [s for s in steps if s not in bo_txt]
+        if lost:
+            failed += 1
+            print(f"  ✗ 缺了 {'、'.join(lost)}——工序不全会让人自己补顺序，补出来的顺序一定是「哪个容易先做哪个」")
+        else:
+            print("  ✓ 六道工序齐全：骨架 → 排版 → 颜色 → 面积材质 → 动效 → 响应式")
+
+        # 只列工序不给验收动作，等于又回到"看着办"。验收动作必须是能执行的一句话。
+        n_act = bo_txt.count("**验收动作**")
+        if n_act >= 6:
+            print(f"  ✓ {n_act} 道带验收动作（把颜色设成灰看层级 / 把 JS 改名看内容这类）")
+        else:
+            failed += 1
+            print(f"  ✗ 只有 {n_act} 道写了验收动作——没有可执行验收，工序就只是目录")
+
+        # 只写"该做什么"不写"会怎么错"，人还是会错，而且错得一样。
+        if bo_txt.count("典型事故") >= 1 and "反例" in bo_txt:
+            print("  ✓ 每道带典型事故，另有一个真实反例（连着四轮同时动三个维度）")
+        else:
+            failed += 1
+            print("  ✗ 没有典型事故或反例——只讲正确做法，等于没讲")
+
+        # "顺序不能乱"必须给理由。不给理由，人一看觉得随便做也行，就会随便做。
+        if "顺序不能乱" in bo_txt:
+            print("  ✓ 写了为什么顺序不能乱（颜色最容易掩盖排版问题）")
+        else:
+            failed += 1
+            print("  ✗ 没解释顺序的必要性——规则没理由就会被绕过")
+
+        if "build-order.md" in skill_txt:
+            print("  ✓ SKILL.md 第 3 步与路由表都挂了入口")
+        else:
+            failed += 1
+            print("  ✗ SKILL.md 里没有 build-order.md——工序表写了没人读")
+
+    # ---- 条文计数不能漂移 ----
+    # 真实发生过：5.4 从 25 条加到 26 条，只改了正文里一处，SKILL.md 路由表、
+    # anti-ai-slop 的读法说明、code-checklist 的勾选行三处还写着 25。
+    # 后果不是报错，是照着"25 条"念的人永远读不到第 26 条。
+    print("\n— 条文计数不能漂移 —")
+    pairs = set()
+    for f in sorted(skill_root.rglob("*.md")):
+        body = f.read_text(encoding="utf-8", errors="replace")
+        for m in re.finditer(r"第 8[–-](\d+) 条", body):
+            pairs.add(m.group(1))
+    if len(pairs) > 1:
+        failed += 1
+        print(f"  ✗ 「第 8–N 条」出现了不止一种说法 {sorted(pairs)}——加条文时漏改了某处")
+    elif not pairs:
+        failed += 1
+        print("  ✗ 一处「第 8–N 条」都没找到——正则失效或范围写法变了")
+    else:
+        n = pairs.pop()
+        aas_lines = set(re.findall(r"^(\d+)\.\s+\*\*", aas_txt, re.M))
+        if n in aas_lines:
+            print(f"  ✓ 全文档统一说「第 8–{n} 条」，且第 {n} 条真的在 anti-ai-slop 里")
+        else:
+            failed += 1
+            print(f"  ✗ 文档都说第 8–{n} 条，但 anti-ai-slop 里没有第 {n} 条")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
