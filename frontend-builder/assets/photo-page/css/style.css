@@ -1,0 +1,192 @@
+/* photo-page · 第 25 轮
+   一张照片 + 四行字。其余全是留白。
+   字号只有三档：96 / 15 / 11 —— 不要出现第四档。 */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --paper: #f3e7d3;
+  --ink: #2e2318;
+  --seal: #8a3b28;
+  --rule: rgba(46, 35, 24, 0.22);
+  --pad: clamp(24px, 5vw, 88px);
+}
+
+html, body { margin: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  grid-template-rows: 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---- 照片 ---- */
+
+.hero__media {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  overflow: hidden;
+  background: #241a12;
+}
+
+.hero__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 44%;
+}
+
+/* ---- 文字 ---- */
+
+.hero__copy {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  padding: 0 var(--pad) clamp(48px, 12vh, 140px) var(--pad);
+}
+
+.hero__mark {
+  margin: 0 0 28px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--seal);
+}
+
+.hero__title {
+  margin: 0;
+  font-family: "Songti SC", "Noto Serif SC", SimSun, serif;
+  font-weight: 400;
+  font-size: clamp(46px, 6.2vw, 96px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.hero__title span { display: block; }
+
+.hero__lede {
+  margin: 32px 0 0;
+  max-width: 22em;
+  font-size: 15px;
+  line-height: 1.8;
+  color: rgba(46, 35, 24, 0.78);
+}
+
+.hero__link {
+  display: inline-block;
+  margin-top: 28px;
+  font-size: 15px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--seal);
+  padding-bottom: 4px;
+}
+
+.hero__link:hover { border-bottom-color: var(--ink); }
+
+/* ---- 底栏 ---- */
+
+.hero__facts {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 16px var(--pad) 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.hero__facts dt {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: rgba(46, 35, 24, 0.55);
+}
+
+.hero__facts dd {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+/* ---- 动效：两个动作，不超过三档时长 ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__img {
+    animation: settle 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .hero__title span {
+    animation: rise 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .hero__title span:nth-child(2) { animation-delay: 120ms; }
+
+  .hero__mark,
+  .hero__lede,
+  .hero__link,
+  .hero__facts {
+    animation: fade 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: 200ms;
+  }
+}
+
+@keyframes settle {
+  from { transform: scale(1.07); }
+  to   { transform: scale(1); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---- 窄屏：照片在上，字在下 ---- */
+
+@media (max-width: 767px) {
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .hero__media {
+    grid-column: 1;
+    grid-row: 1;
+    height: 58vh;
+  }
+
+  .hero__img { object-position: 54% 40%; }
+
+  .hero__copy {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    padding: 40px var(--pad) 32px;
+  }
+
+  .hero__title { font-size: 46px; }
+
+  .hero__facts {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}

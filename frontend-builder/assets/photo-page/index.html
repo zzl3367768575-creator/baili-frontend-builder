@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每天两炉，卖完为止 · 柴火面包房</title>
+<!--
+  第 25 轮 · 第九种狠法：一张照片扛满首屏
+  这一套专门验证 references/image-craft.md：
+  主视觉不是排版做出来的，是一张照片 + 一列字，其余全是留白。
+  硬约束：
+  ① 照片占右半幅全高，左侧 46% 只有四行字
+  ② 主视觉必须是照片级图像，不是插画、不是渐变
+  ③ 压字不靠蒙版——靠照片自己在那一侧就是暗的
+  ④ 字号只有三档：96 / 15 / 11
+-->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main class="hero">
+
+  <figure class="hero__media">
+    <img class="hero__img" src="img/hero.webp" alt="沾满面粉的手按着一块圆形面团，侧光从左边照进来"
+         width="1373" height="1717" fetchpriority="high" decoding="async">
+  </figure>
+
+  <div class="hero__copy">
+    <p class="hero__mark">柴火面包房 · <span data-batch-slot>第一炉</span> · 第 1842 炉</p>
+    <h1 class="hero__title"><span>每天两炉，</span><span>卖完为止。</span></h1>
+    <p class="hero__lede">四点三十起火，六点十分出炉。面团只醒一次，过夜的不卖。卖完就挂板子，不再开炉。</p>
+    <a class="hero__link" href="#hours">看看今天的炉次</a>
+  </div>
+
+  <dl class="hero__facts" id="hours">
+    <div><dt>起火</dt><dd>04:30</dd></div>
+    <div><dt>出炉</dt><dd>06:10</dd></div>
+    <div><dt>只收</dt><dd>现金</dd></div>
+  </dl>
+
+</main>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>

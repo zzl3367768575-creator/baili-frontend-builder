@@ -875,6 +875,10 @@ def scan_file(
                 selector_ctx = sel_match.group(1)
         # Prose-level rules run on comment-free text (see strip_line_comment).
         prose = strip_line_comment(line, comment_syntax(path.suffix, region), comment_state)
+        if path.suffix in MARKUP_EXTS:
+            # 属性值里的中文（alt、title）不是正文。不剥掉，一行里同时有 class 引号和
+            # 中文 alt 就会被 COPY_QUOTE 当成「正文用了直引号」——图片 alt 一长就误报。
+            prose = re.sub(r'="[^"]*"', '=""', prose)
 
         # `<head>` 区段内的字不是正文节奏（meta description 常与正文重复，属正常 SEO）
         if path.suffix in MARKUP_EXTS and HEAD_OPEN_RE.search(line):

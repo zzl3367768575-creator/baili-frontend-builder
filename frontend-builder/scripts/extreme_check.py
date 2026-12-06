@@ -260,10 +260,6 @@ def main() -> int:
     chars = sum(t["n"] for t in texts)
     # 「够不够长」不能只看像素：密排页 1182px 里塞了 900 字，密度是普通页的
     # 两倍多，按屏数算会把它当"单张传单"放过——而它恰恰是长篇。
-    if h and h < vh * 1.8 and chars < 600:
-        print(f"页高 {h}px 不到 {vh*1.8:.0f}px（1.8 屏），正文只有 {chars} 字——")
-        print("一屏之内是「看」，不是「读」，极端值是长页的武器，这种页面不适用（后台、单张传单）")
-        return 2
     if not texts:
         print("一个带文字的元素都没读到")
         return 2
@@ -275,6 +271,22 @@ def main() -> int:
     body = max(groups, key=lambda g: g[1])
     body_fs = body[0]
     head = groups[0]
+
+    # 「短」不能单独当作放过的理由。一屏之内如果已经有 5 倍以上的字号跨度，
+    # 那正是「把一个态度塞进一屏」的做法（96 对 15 就是），
+    # 拿「传单不适合谈极端值」打掉它，等于否掉它唯一的武器。
+    coarse_span = head[0] / body_fs if body_fs else 0
+    # 门槛和 grade_check 的 span_floor 保持一致：桌面 5.5 / 平板 4.0 / 手机 3.0。
+    # 写死 5.0 会把手机上已经够狠的页（46 对 15）冤成「传单」。
+    try:
+        _w = args.width
+    except NameError:
+        _w = 1440
+    _floor = 5.5 if _w >= 1200 else (4.0 if _w >= 768 else 3.0)
+    if h and h < vh * 1.8 and chars < 600 and coarse_span < _floor:
+        print(f"页高 {h}px 不到 {vh*1.8:.0f}px（1.8 屏），正文只有 {chars} 字——")
+        print("一屏之内是「看」，不是「读」，极端值是长页的武器，这种页面不适用（后台、单张传单）")
+        return 2
 
     print(f"字号档位（{len(groups)} 档，正文 {body_fs:g}px，全页 {total_chars} 字）")
     for fs, n, c in groups[:8]:

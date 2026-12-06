@@ -3100,6 +3100,75 @@ p a{color:#8a3b28}</style></head><body>
         print("  ✗ SKILL 没挂入口")
 
 
+
+    # ---- 第 ㉕ 组：图片工艺（照片扛画面，怎么验、怎么摆） ----
+    # 这一组存在的理由：整份技能都在教排版，而真实的好页面 80% 的分在图上。
+    print("\n— 第 ㉕ 组：图片工艺 —")
+    ic = skill_root / "references" / "image-craft.md"
+    if not ic.exists():
+        failed += 1
+        print("  ✗ 没有 image-craft.md")
+    else:
+        ict = ic.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("照片级", "先说清「照片级图像」和「图形」是两回事——插画当主视觉必垮"),
+            ("手", "验收第一条是手：手对了基本就对了"),
+            ("object-position", "裁在哪由它决定，不由运气决定"),
+            ("fetchpriority", "首屏图不能 lazy，lazy 等于白一下"),
+            ("宁暗勿亮", "亮到发白的图显得廉价"),
+        ):
+            if need in ict:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+
+    pp = skill_root / "assets" / "photo-page"
+    ppi = pp / "index.html"
+    if not ppi.exists():
+        failed += 1
+        print("  ✗ 没有 photo-page（第九套：一张照片扛满首屏）")
+    else:
+        h = ppi.read_text(encoding="utf-8", errors="replace")
+        import re as _re
+        img = _re.search(r"<img[^>]*>", h)
+        if not img:
+            failed += 1
+            print("  ✗ photo-page 里没有 <img>——用背景图拿不到尺寸和 fetchpriority")
+        else:
+            tag = img.group(0)
+            checks = [
+                ("width=" in tag and "height=" in tag, "img 写了宽高属性（不写就抖）"),
+                ("fetchpriority" in tag, "首屏图带 fetchpriority=high"),
+                ("loading=" not in tag, "首屏图没有 lazy"),
+                ('alt="' in tag and 'alt=""' not in tag, "alt 写的是图里有什么，不是空的"),
+            ]
+            for ok, why in checks:
+                if ok:
+                    print(f"  ✓ {why}")
+                else:
+                    failed += 1
+                    print(f"  ✗ {why}")
+        webp = pp / "img" / "hero.webp"
+        if webp.exists():
+            kb = webp.stat().st_size / 1024
+            if kb < 400:
+                print(f"  ✓ 主视觉 {kb:.0f}KB，在 400KB 以内")
+            else:
+                failed += 1
+                print(f"  ✗ 主视觉 {kb:.0f}KB，太重")
+        else:
+            failed += 1
+            print("  ✗ 主视觉文件不在 img/hero.webp")
+
+    skp = (skill_root / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+    if "photo-page" in skp and "image-craft.md" in skp:
+        print("  ✓ SKILL 资产表与资源表都挂了第九套和图片工艺")
+    else:
+        failed += 1
+        print("  ✗ SKILL 没挂 photo-page / image-craft.md")
+
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

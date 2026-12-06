@@ -78,14 +78,18 @@ def verdict_of(m):
         return None
     span, peak = m.get("span"), m.get("peak")
     share, breath = m.get("share"), m.get("breath")
-    if None in (span, peak, share, breath):
+    if None in (span, peak, share):
         return None
     floor = span_floor(m.get("width") or 1440)
-    if span >= floor and peak >= LUXURY["peak"] and share <= LUXURY["share"] \
-            and breath >= LUXURY["breath"]:
+    # 呼吸落差 = 最大留白 / 最小留白。一屏之内区块少于三个时，extreme 根本
+    # 测不出峰值，会报 0——「测不到」不是「零落差」。把两者混为一谈，
+    # 所有单屏页都会被冤成「合格」，而单屏页恰恰是最敢在一处过分的。
+    breath_na = breath in (None, 0)
+    lux_breath = breath_na or breath >= LUXURY["breath"]
+    high_breath = breath_na or breath >= HIGH["breath"]
+    if span >= floor and peak >= LUXURY["peak"] and share <= LUXURY["share"] and lux_breath:
         return "luxury"
-    if span >= floor * 0.72 and peak >= HIGH["peak"] and share <= HIGH["share"] \
-            and breath >= HIGH["breath"]:
+    if span >= floor * 0.72 and peak >= HIGH["peak"] and share <= HIGH["share"] and high_breath:
         return "high"
     return "flat"
 
