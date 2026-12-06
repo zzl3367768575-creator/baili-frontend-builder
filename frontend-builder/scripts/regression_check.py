@@ -2135,8 +2135,8 @@ def run():
             failed += 1
             print("  ✗ preflight 只在桌面量——模板达标了，临时做的那一页还是没人验")
 
-        if "⑪ 内容压力" in pt and "⑫ 打开速度" in pt and "⑬ 交付留痕" in pt:
-            print("  ✓ 门编号顺延到 ⑬，插门不会撞号（插一道就要顺延后面所有）")
+        if "⑪ 内容压力" in pt and "⑫ 打开速度" in pt and "⑬ 键盘可达性" in pt and "⑭ 交付留痕" in pt:
+            print("  ✓ 门编号顺延到 ⑭，插门不会撞号（插一道就要顺延后面所有）")
         else:
             failed += 1
             print("  ✗ 门编号没顺延，跑起来会看到两个 ⑩")
@@ -2333,7 +2333,8 @@ def run():
     sk = skill_root / "SKILL.md"
     if sk.exists():
         s = sk.read_text(encoding="utf-8", errors="replace")
-        if "stress_check.py" in s and "十三件" in s:
+        # 门数不写死：每加一道门都要回来改数字，改到第三次就该让它自己数
+        if "stress_check.py" in s and re.search(r"做完十[一二三四五六七八九十]+件", s):
             print("  ✓ SKILL 的十二件和资源表都挂上了")
         else:
             failed += 1
@@ -2398,6 +2399,51 @@ def run():
     else:
         failed += 1
         print("  ✗ preflight 没接打开速度")
+
+    # ---- 键盘可达性：只在元素之间出现的病 ----
+    print("\n— 键盘可达性：每个元素单看都合规，合起来让人迷路 —")
+    ac = skill_root / "scripts" / "a11y_check.py"
+    if not ac.exists():
+        failed += 1
+        print("  ✗ 没有 a11y_check.py——Tab 顺序、h1、标题跳级都没人管")
+    else:
+        t = ac.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("getBoundingClientRect", "Tab 顺序要量布局，不是读源码"),
+            ("tabindex", "tabindex > 0 是反模式，一律报"),
+            ("skips", "标题跳级：h1 直接到 h3，屏幕阅读器的层级就断了"),
+            ("unnamed", "可聚焦元素没有名字，屏幕阅读器只会念「按钮」"),
+            ("limit", "回跳阈值提出来了（第一版写死 0.4 视口高，180px 的回跳漏了）"),
+        ):
+            if need in t:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+
+    # 模板资产：每页必须恰好一个 h1
+    assets = skill_root / "assets"
+    if assets.exists():
+        bad_h1 = []
+        for f in sorted(assets.glob("*/index.html")):
+            h = f.read_text(encoding="utf-8", errors="replace")
+            n = len(re.findall(r"<h1\b", h, re.I))
+            if n != 1:
+                bad_h1.append(f"{f.parent.name}({n})")
+        if bad_h1:
+            failed += 1
+            print(f"  ✗ 这几套的 h1 不是恰好一个：{'、'.join(bad_h1)}"
+                  "——屏幕阅读器靠 h1 给文档命名，用 div 当标题视觉上没错、语义上没有")
+        else:
+            print("  ✓ 八套模板各恰好一个 h1")
+
+    # preflight 得接上
+    pf = skill_root / "scripts" / "preflight.py"
+    if pf.exists() and "a11y_check.py" in pf.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ preflight 接了第 ⑬ 道")
+    else:
+        failed += 1
+        print("  ✗ preflight 没接键盘可达性")
 
     shutil.rmtree(tmp, ignore_errors=True)
 

@@ -49,6 +49,8 @@ body {
 }
 
 .sidebar__brand {
+  margin: 0;
+  font-size: 15px;
   display: flex;
   align-items: center;
   gap: 12px;

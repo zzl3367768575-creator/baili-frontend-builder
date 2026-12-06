@@ -26,7 +26,9 @@
 10. 内容压力（`stress_check.py`：标题乘两倍、条目复制一份、塞二十四个字的长公司名，
     看会不会撑破 / 裁字 / 互压）。**这一道量的不是现在，是「客户换了自己的文案以后」**
 11. 打开速度（`perf_check.py`：整包多重、图多大、字体子集化没有、脚本阻不阻塞）
-12. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+12. 键盘可达性（`a11y_check.py`：Tab 顺序 vs 视觉顺序、tabindex>0、h1 数量、标题跳级、
+    可聚焦元素的名字）。**这一条量的东西只在元素之间出现——单看每个元素全合规**
+13. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
 
 `--gray` 另出抹平稿与去色稿（第 ②④ 道验收），`--nojs` 另出无 JS 稿（第 ⑤ 道），
 都落 `docs/drafts/`。
@@ -665,8 +667,30 @@ def main(argv):
         elif code == 2:
             soft.append("打开速度没测成（找不到入口页）")
 
-    # ---- 13 交付留痕 ----
-    print("\n── ⑬ 交付留痕 ──────────────────────────────")
+    # ---- 13 键盘可达性 ----
+    # 有一类病只在「元素之间」才出现，元素本身全合规：视觉上 A 在 B 上面，
+    # DOM 里 A 在 B 后面——Tab 从 A 跳到 B 时往上跑。截图里一切正常，
+    # 键盘用户走两步就迷路。lint 查不到，因为它要布局。
+    print("\n── ⑬ 键盘可达性（Tab 一路按下去）──────────")
+    a11y_args = [str(prod), "--page", args.page, "--width", str(args.width)]
+    if args.no_mobile:
+        a11y_args.append("--no-mobile")
+    else:
+        a11y_args += ["--mobile-width", str(args.mobile_width)]
+    code, out = run_script("a11y_check.py", a11y_args)
+    if code is None:
+        soft.append(out)
+        print(f"⚠ {out}")
+    else:
+        for line in out.rstrip().splitlines():
+            print("  " + line)
+        if code == 1:
+            hard.append("键盘走不通：焦点回跳 / tabindex 插队 / h1 缺失或重复 / 标题跳级 / 按钮没名字")
+        elif code == 2:
+            soft.append("键盘可达性没测成（浏览器或页面没起来）")
+
+    # ---- 14 交付留痕 ----
+    print("\n── ⑭ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)
