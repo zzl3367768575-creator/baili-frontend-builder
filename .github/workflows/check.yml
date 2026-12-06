@@ -19,7 +19,7 @@ jobs:
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
-      - name: 七套模板静态扫描（应 0 告警）
+      - name: 八套模板静态扫描（应 0 告警）
         working-directory: frontend-builder
         run: python scripts/frontend_lint.py assets --level INFO --allow-placeholders
 
@@ -27,7 +27,7 @@ jobs:
         working-directory: frontend-builder
         shell: pwsh
         run: |
-          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page","void-page","paper-page")) {
+          foreach ($t in @("admin-dashboard","landing-page","quote-sheet","shop-one-pager","tech-page","void-page","paper-page","number-page")) {
             python scripts/contrast_check.py "assets/$t/css/style.css"
             if ($LASTEXITCODE -eq 1) { throw "$t 对比度不合格" }
             if ($LASTEXITCODE -eq 2) { throw "$t 没法核（缺变量），不算通过" }
@@ -37,7 +37,7 @@ jobs:
       # 量 CSS 文本量不出来——clamp 的下限、断点值、被覆盖的旧规则都会混进去，
       # quote-sheet 会读出 19/20/30 三个根本不存在的级。
       # 慢，但它是唯一能证明「模板自己达标」的方式。
-      - name: 七套模板：字号 / 明度 / 对齐 / 节奏 / 峰值
+      - name: 八套模板：字号 / 明度 / 对齐 / 节奏 / 峰值
         working-directory: frontend-builder
         run: python scripts/assets_check.py
 
@@ -51,7 +51,7 @@ jobs:
         working-directory: frontend-builder
         shell: pwsh
         run: |
-          foreach ($t in @("admin-dashboard","landing-page","paper-page","quote-sheet","shop-one-pager","tech-page","void-page")) {
+          foreach ($t in @("admin-dashboard","landing-page","paper-page","quote-sheet","shop-one-pager","tech-page","void-page","number-page")) {
             python scripts/type_scale.py "assets/$t" --width 500
             if ($LASTEXITCODE -eq 1) { throw "$t 移动端字号阶梯不成立" }
             python scripts/extreme_check.py "assets/$t" --width 500

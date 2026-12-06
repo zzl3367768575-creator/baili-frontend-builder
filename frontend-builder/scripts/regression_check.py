@@ -2150,6 +2150,63 @@ def run():
             failed += 1
             print("  ✗ 验收顺序里没有这一步，只有脚本里有，等于没进流程")
 
+    # ---- 第八套模板：巨型数字，狠法库第 2 种 ----
+    # 前两套（void 挖空 / paper 密排）的狠都靠「排」：一个靠空、一个靠挤。
+    # 这一套靠「尺度」：一段文字都不放大，只把一个数放到视口宽的一半。
+    # 它顺带撞到一个真坑：Windows 上三口主流衬线体默认都是 oldstyle 数字。
+    print("\n— 第八套模板：巨型数字，靠尺度而不是靠排版的那种狠 —")
+    np = skill_root / "assets" / "number-page"
+    if not np.exists():
+        failed += 1
+        print("  ✗ 没有 number-page——狠法库第 2 条也还是纸上的话")
+    else:
+        nh = np / "index.html"
+        nc = np / "css" / "style.css"
+        for p in (nh, nc, np / "js" / "app.js"):
+            if not p.exists():
+                failed += 1
+                print(f"  ✗ 缺 {p.name}")
+
+        if nc.exists():
+            n = nc.read_text(encoding="utf-8", errors="replace")
+            if "clamp(300px, 48vw, 700px)" in n:
+                print("  ✓ 数字 48vw / 700px 上限——1440 下 691px，占宽 48%，在第 2 条要求的 45–60% 里")
+            else:
+                failed += 1
+                print("  ✗ 数字没取到视口宽的 45–60%，再小就退化成「大字标题」")
+
+            if "tabular-nums" in n:
+                print("  ✓ 数字带 tabular-nums，位宽一致，左边缘不会一个数一个位置")
+            else:
+                failed += 1
+                print("  ✗ 没有 tabular-nums，两位数的宽度不一，居中和左对齐都会飘")
+
+            # oldstyle 数字：Windows 上 Georgia / Cambria / Palatino 默认都是，
+            # lining-nums 对它们无效，只能换字体。这里断言数字字体不是这三款单挂。
+            num_font = ""
+            for line in n.splitlines():
+                if "font-family:" in line and "Calibri" in line:
+                    num_font = line
+            if num_font:
+                print("  ✓ 数字用几何无衬线的等高数字，没掉进 oldstyle 的坑")
+            else:
+                failed += 1
+                print("  ✗ 数字字体没用等高的那类——衬线体默认 oldstyle，「9」会带下伸部")
+
+            if ".closing__line { font-size: 32px; }" in n:
+                print("  ✓ 移动端收尾句 32，和账本数字同档——26 会卡在 32 和 20 之间读不出层级")
+            else:
+                failed += 1
+                print("  ✗ 移动端收尾句字号没归到一档，手机上会读出三个挤在一起的级")
+
+        if nh.exists():
+            h = nh.read_text(encoding="utf-8", errors="replace")
+            if "第 2 种狠法" in h and "peak-library" in h:
+                print("  ✓ 头部注释标明是第 2 种狠法，并指向狠法库")
+            else:
+                failed += 1
+                print("  ✗ 头部没写这是第几种狠法，半年后没人知道这页为什么只有一个数")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

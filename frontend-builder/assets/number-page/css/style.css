@@ -1,0 +1,226 @@
+/* 巨型数字模板：一个数占满一屏，其余全退到 12–16px。
+   狠法库第 2 条。数字取 56vw，1440 下是 806px，正文 14px，跨度 57 倍。 */
+
+:root {
+  --paper: #f6f3ec;
+  --ink: #14120f;
+  --ink-2: #4a453d;
+  --ink-3: #7d766a;
+  --seal: #8a3b28;
+  --rule: #d8d2c4;
+  --band: #14120f;
+  --band-ink: #f2eee4;
+  --band-soft: #a49c8c;
+  --gutter: clamp(20px, 4.4vw, 64px);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+  font-size: 14px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+/* ── 顶栏：只有机构名和年份，不抢数字 ── */
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+
+.top__mark {
+  font-size: 14px;
+  letter-spacing: 0.16em;
+}
+
+.top__year {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+
+/* ── 首屏：那一个数 ── */
+.hero {
+  min-height: 90vh;
+  min-height: 90dvh;
+  padding: 48px var(--gutter) 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hero__eyebrow {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--seal);
+}
+
+.hero__num {
+  margin: 0;
+  font-family: Calibri, "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(300px, 48vw, 700px);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  /* Georgia 默认是 oldstyle 数字：「9」带下降部、「1」只有大写高，
+     两个字并排一高一低，看着像排版坏了。而且 Georgia 压根没有 lining 数字\n     可用（lining-nums 在这款字体上等于空操作），只能换字体。Windows 上 Palatino / Cambria / Georgia 三口衬线体默认都是 oldstyle 数字，\n     lining-nums 在它们身上等于空操作。只有 Times 是天然等高的。 */
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+
+.hero__unit {
+  margin: 0;
+  font-size: 16px;
+  margin: 16px 0 0;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+}
+
+.hero__note {
+  margin: 24px 0 0;
+  max-width: 26em;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+/* ── 账本：三行，数字、名目、理由各占一列 ── */
+.ledger {
+  padding: 96px var(--gutter);
+  border-top: 1px solid var(--rule);
+}
+
+.ledger__head {
+  margin: 0 0 48px;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.ledger__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 160px 1fr 2fr;
+  gap: 32px;
+  align-items: baseline;
+  padding: 32px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.row:last-child { border-bottom: 1px solid var(--rule); }
+
+.row__num {
+  font-family: Calibri, "Segoe UI", system-ui, sans-serif;
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.row__what {
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.row__why {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+/* ── 收尾：唯一一块深色，全页的重音 ── */
+.closing {
+  padding: 96px var(--gutter);
+  background: var(--band);
+  color: var(--band-ink);
+}
+
+.closing__line {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+
+.closing__from {
+  margin: 32px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--band-soft);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 32px var(--gutter);
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.foot__mail {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ── 窄屏：数字照样撑满，账本拆成上下 ── */
+@media (max-width: 900px) {
+  .hero {
+    padding: 32px var(--gutter) 48px;
+    gap: 4px;
+  }
+
+  .hero__num { font-size: clamp(200px, 54vw, 300px); }
+
+  .hero__note { margin-top: 16px; }
+
+  .ledger { padding: 72px var(--gutter); }
+
+  .ledger__head { margin-bottom: 32px; font-size: 20px; }
+
+  .row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 24px 0;
+  }
+
+  .row__num { font-size: 32px; }
+
+  .closing { padding: 72px var(--gutter); }
+
+  /* 收尾句提到 32，和账本数字同档——26 会卡在 32 和 20 之间，
+     三档差 1.23 / 1.30，谁都读不出层级 */
+  .closing__line { font-size: 32px; }
+
+  .foot { padding: 24px var(--gutter); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0.01ms !important; }
+}
