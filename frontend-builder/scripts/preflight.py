@@ -17,7 +17,11 @@
 1. 静态扫描（`frontend_lint.py`，默认 WARN 档）
 2. 横向溢出（量 `scrollWidth` 与目标宽度比，并指出越界元素）
 3. 桌面 / 移动各一张整页截图（高度是量的，不是猜的）
-4. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+4. 明度阶梯（`ladder_check.py`：从上到下相邻区块的底色差，够不够分出一段）
+5. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+
+`--gray` 另出抹平稿与去色稿（第 ②④ 道验收），`--nojs` 另出无 JS 稿（第 ⑤ 道），
+都落 `docs/drafts/`。
 
 它查不了什么
 ------------
@@ -410,8 +414,29 @@ def main(argv):
             print(f"⚠ 高度随视口变化（{desk['h']} → {again['h']}）：页面里有 vh 依赖，"
                   f"换个屏幕构图就不同")
 
+        # ---- 5 明度阶梯 ----
+        # `skeleton-plan.md` 1.0 的第 ④ 项要求把整页写成一条明度序列，
+        # 判据写死了"相邻两段差 8–10 级"。这条一直没人验：人眼对着两张图
+        # 比不出"这块到底亮几个点"。tech-page 第 22 个提交补的"四块一个色"
+        # 就是这么漏过去的。交给浏览器量，不靠眼看。
+        print("\n── ⑤ 明度阶梯 ──────────────────────────────")
+        code, out = run_script("ladder_check.py",
+                               [str(prod), "--page", str(page.relative_to(prod)),
+                                "--width", str(args.width)] +
+                               (["--browser", browser] if browser else []))
+        if code is None:
+            soft.append(out)
+            print(f"⚠ {out}")
+        else:
+            for line in out.rstrip().splitlines():
+                print("  " + line)
+            if code == 1:
+                soft.append("相邻区块底色差不够——分不出段")
+            elif code == 2:
+                soft.append("明度阶梯没得测（区块不是 section，或者没有浏览器）")
+
         # ---- 附：工序验收草稿 ----
-        # 这两张不是交付物，是 `build-order.md` 第 ② 和第 ⑤ 道的验收入口。
+        # 这几张不是交付物，是 `build-order.md` 第 ②④ 道和第 ⑤ 道的验收入口。
         # 所以放 docs/drafts，不进 docs/screens——那里是交付凭据，
         # 混进一张灰度稿，delivery_check 会把它当成"桌面截图齐了"。
         if args.gray or args.nojs:
@@ -448,8 +473,8 @@ def main(argv):
                 else:
                     print(f"⚠ 禁用 JS 稿没出来：{j}")
 
-    # ---- 5 交付留痕 ----
-    print("\n── ⑤ 交付留痕 ──────────────────────────────")
+    # ---- 6 交付留痕 ----
+    print("\n── ⑥ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)
@@ -475,7 +500,8 @@ def main(argv):
             print(f"  · {s}")
 
     print("\n机器判不了、还得你做的四件：")
-    print("  1. 整页缩到一半宽再看一次（明度节奏、贴图接缝、区块雷同，原尺寸会骗过眼睛）")
+    print("  1. 整页缩到一半宽再看一次（贴图接缝、区块雷同、材质抢戏——明度差机器已经量了，")
+    print("     这一眼要看的是量不出来的：两块明明差够、但摆在一起就是像同一块）")
     print("  2. 视觉主张对账：卡上四项逐行对截图，每行跟证据（verification-gates 5.6）")
     print("  3. 一致性核验：从上到下每个区块的主语是不是同一个（5.7）——")
     print("     主语分裂不会被任何机器检查抓到，但读者那一瞬间的走神就是「像模板」的来源")

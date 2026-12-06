@@ -2,7 +2,8 @@
 :root {
   --base: #08080a;         /* 近黑，不用纯黑：纯黑在 OLED 上边界会消失 */
   --panel: #0e0e11;      /* 面板，比底色亮一档，保持中性——偏蓝会让整页变同质，冷暖对比就没了 */
-  --panel-hi: #17171c;   /* 悬停态，再亮一档 */
+  --panel-hi: #17171c;   /* 悬停态 / 小面积抬起，和底差 6 级——小面积够用 */
+  --band: #1e1e23;       /* 整段换色用，和底差 9 级——大面积得给足 */
   --text: #f4f4f6;        /* 主文本 */
   --sub: #9a9aa4;    /* 次要文本，实测在 --base 上 7.1:1 */
   --line: rgba(255, 255, 255, 0.1);
@@ -689,7 +690,7 @@ body.theme-mint {
    抬一档 + 上下各一条线，页面被切成"黑 → 灰带 → 黑"，节奏才成立。 */
 .specs {
   padding: 120px 0;
-  background: var(--panel-hi);
+  background: var(--band);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }

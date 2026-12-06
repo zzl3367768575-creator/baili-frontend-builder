@@ -1443,6 +1443,72 @@ def run():
         failed += 1
         print("  ✗ 第 ④ 道没挂去色稿——「面积与材质」就只剩 25% 缩略这一个角度")
 
+    # ---- 明度阶梯 ----
+    # 卡上第 ④ 项写死了「相邻两段差 8–10 级」。这条一直只能靠眼睛，
+    # 而人眼比不出「这块比那块亮几个点」——tech-page 的「四块一个色」
+    # 就是这么漏到第 22 个提交才补的。这组测的是那条判据真的被机器执行了。
+    print("\n— 明度阶梯：相邻区块的底色要分得开 —")
+    lc = scripts / "ladder_check.py"
+    if not lc.exists():
+        failed += 1
+        print("  ✗ 没有 ladder_check.py——明度序列仍然只能靠眼睛猜")
+    else:
+        lc_txt = lc.read_text(encoding="utf-8", errors="replace")
+
+        if "from contrast_check import" in lc_txt and "lightness" in lc_txt:
+            print("  ✓ 复用 contrast_check 的 lightness，不另写一套明度换算")
+        else:
+            failed += 1
+            print("  ✗ 自己另写了一套明度算法——同一个概念两套算法，迟早对不上")
+
+        if "limit = 8 if dark else 5" in lc_txt and "avg_L < 40" in lc_txt:
+            print("  ✓ 阈值跟页面基调走：深色页 8、浅色页 5，分界线 L=40")
+        else:
+            failed += 1
+            print("  ✗ 没看到 8 / 5 两档阈值——卡上写的是 8–10，代码得对得上")
+
+        if "return 2" in lc_txt and "没得测" in lc_txt:
+            print("  ✓ 取不到区块时 exit 2（没得测不算通过）")
+        else:
+            failed += 1
+            print("  ✗ 取不到区块时可能返回 0——最坏的一种是把「没测」算成「通过」")
+
+        # 只用语义标签切段，会逼使用者把页面结构做对；全 div 的页面停在 exit 2。
+        if "main > section" in lc_txt and "footer" in lc_txt:
+            print("  ✓ 只认语义标签切段（section / header / footer），逼 ① 骨架做对")
+        else:
+            failed += 1
+            print("  ✗ 切段的依据不含语义标签——任何 div 都能被当一段，序列就没意义了")
+
+    if "ladder_check.py" in pf_txt:
+        print("  ✓ preflight 里接上了（第 ⑤ 道）")
+    else:
+        failed += 1
+        print("  ✗ preflight 没调 ladder_check——写了不接，等于没写")
+
+    if "scripts/ladder_check.py" in skill_txt:
+        print("  ✓ SKILL.md 资源表挂了入口")
+    else:
+        failed += 1
+        print("  ✗ SKILL.md 资源表没有 ladder_check——资源和脚本对不上")
+
+    if bo_now.exists() and "ladder_check.py" in \
+            bo_now.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ build-order ④ 道把它当第三条验收动作")
+    else:
+        failed += 1
+        print("  ✗ 第 ④ 道没挂 ladder_check——「明度序列」那条验收就还是空的")
+
+    # 模板自己得先达标。模板差一截，等于把「差一截」教给每个抄它的人。
+    tp_css = skill_root / "assets" / "tech-page" / "css" / "style.css"
+    if tp_css.exists():
+        css_txt = tp_css.read_text(encoding="utf-8", errors="replace")
+        if "--band:" in css_txt:
+            print("  ✓ tech-page 把整段换色单独开了 --band（不复用 hover 那一档）")
+        else:
+            failed += 1
+            print("  ✗ tech-page 的整段换色还在复用 --panel-hi——差 6 级，铺满一屏就糊")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
