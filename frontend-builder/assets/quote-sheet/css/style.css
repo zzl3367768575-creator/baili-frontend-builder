@@ -562,7 +562,25 @@ html.js .reveal.is-in {
 
   .rates { padding-bottom: 64px; }
 
-  .rate { --pz: 56px; }
+  /* 移动端字号重排：桌面靠 clamp 分六级，窄屏时全部都落到下限，
+     56 / 46 / 30 / 24 / 20 / 19 挤成一团（20 和 19 只差 1.05 倍）。
+     这里直接写死四级，比值 1.46 以上：68（价格）/ 40（抬头）/ 26（区块）/ 18（条目）。 */
+  .lede__title { font-size: 40px; }
+
+  .rate { --pz: 68px; }
+
+  .rate__cur { font-size: 18px; }
+
+  .rate__name { font-size: 26px; }
+
+  .refuse h2,
+  .how h2,
+  .surcharge h2,
+  .contact h2 { font-size: 26px; }
+
+  .refuse__list h3,
+  .how__steps h3,
+  .contact__mail { font-size: 18px; }
 
   /* 阶梯缩进已经整个删掉（见 .rate--in2 那里），这里不用再归零 */
 

@@ -26,15 +26,29 @@
 
 判据
 ----
-1. **跨度**：最大字号 / 正文字号 ≥ 6（16 → 96 是 6，16 → 128 是 8）
+1. **跨度**：最大字号 / 正文字号 ≥ 5.5（桌面 1440）
 2. **峰孤立**：最大字号 / 第二档 ≥ 1.6。两个都在喊，等于没喊。
 3. **大字节约**：最大档的字数 ≤ 全页可见字数的 12%
-4. **留白峰值**：最大留白 / 中位留白 ≥ 1.4
+4. **留白峰值**：最大留白 / 最小留白 ≥ 1.6
+
+为什么手机上跨度要降，另外三条不降
+----------------------------------
+跨度受**屏幕物理宽度**限制：手机一屏只放得下 8 个汉字宽的大字，500px 宽时最大就是
+62px 上下，正文最小可读 14px（12px 是密排特例）——手机天然的天花板就是 4.5 倍。
+要求 5.5 等于要求正文掉到 11px，比可读下限还低，那是逼人做错事。
+
+所以跨度按宽度分档：≥1200 用 5.5，768–1199 用 4.0，<768 用 3.0。
+
+**峰孤立、大字节约、留白峰值三条不降**：它们一个是纯比值、一个是占比、一个是像素级
+的绝对留白，都跟屏宽无关。手机上做不到「最大档甩开第二档 1.6 倍」，只有一种原因——
+中间那几级字号挤在一块了（clamp 下限全落到 30–40 区间）。那是真问题，该修模板，
+不该改判据。
 
 用法
 ----
 python extreme_check.py <产物目录>
 python extreme_check.py <产物目录> --width 1440
+python extreme_check.py <产物目录> --width 500     # 手机，跨度门槛自动降到 3.0
 
 退出码：0 有峰值 / 1 平 / 2 没得测
 """
@@ -192,18 +206,35 @@ def cluster(values, tol=2):
     return [(g[0], g[1], g[2]) for g in groups]
 
 
+def span_floor(width: int) -> float:
+    """跨度的下限随屏宽走。
+
+    手机上「最大字 / 正文」的天花板由物理宽度定死：一屏放得下 8 个汉字宽的大字，
+    500px 时最大约 62px，正文最小可读 14px，天花板就是 4.5 倍。要求 5.5 是逼人把
+    正文压到 11px。桌面没有这个约束（1440 宽放得下 160px 的大字），所以保持 5.5。
+    """
+    if width >= 1200:
+        return 5.5
+    if width >= 768:
+        return 4.0
+    return 3.0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="极端值：这页有没有一处故意做得过分")
     ap.add_argument("target")
     ap.add_argument("--page", default="index.html")
     ap.add_argument("--width", type=int, default=1440)
     ap.add_argument("--height", type=int, default=900)
-    ap.add_argument("--min-span", type=float, default=5.5)
+    ap.add_argument("--min-span", type=float, default=None,
+                    help="跨度门槛，不给就按屏宽自动定（≥1200 用 5.5 / 768–1199 用 4.0 / <768 用 3.0）")
     ap.add_argument("--min-peak", type=float, default=1.6)
     ap.add_argument("--max-share", type=float, default=0.12)
     ap.add_argument("--min-breath", type=float, default=1.6)
     ap.add_argument("--browser")
     args = ap.parse_args()
+    if args.min_span is None:
+        args.min_span = span_floor(args.width)
 
     root = Path(args.target).resolve()
     page = root / args.page

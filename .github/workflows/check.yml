@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 全量回归（三十组）
+      - name: 全量回归（三十一组）
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
@@ -40,3 +40,20 @@ jobs:
       - name: 七套模板：字号 / 明度 / 对齐 / 节奏 / 峰值
         working-directory: frontend-builder
         run: python scripts/assets_check.py
+
+      # 同一套模板在 500px 宽下再量一遍。
+      # 桌面越精细的阶梯，手机上越容易碎：每一级都是 clamp(下限, vw, 上限)，
+      # 窄屏时全部落到下限，原本 1.4 倍的级差会被压成 1.05 倍
+      # （tech 读出 56/42/40/34/28/26 六档，quote 读出 20 和 19 差 1.05）。
+      # 跨度门槛在 extreme_check 里按屏宽自动降（<768 用 3.0），
+      # 因为手机一屏只放得下 8 个汉字宽的大字，5.5 倍物理上做不到。
+      - name: 移动端（500 宽）：字号阶梯与峰值
+        working-directory: frontend-builder
+        shell: pwsh
+        run: |
+          foreach ($t in @("admin-dashboard","landing-page","paper-page","quote-sheet","shop-one-pager","tech-page","void-page")) {
+            python scripts/type_scale.py "assets/$t" --width 500
+            if ($LASTEXITCODE -eq 1) { throw "$t 移动端字号阶梯不成立" }
+            python scripts/extreme_check.py "assets/$t" --width 500
+            if ($LASTEXITCODE -eq 1) { throw "$t 移动端是平的" }
+          }

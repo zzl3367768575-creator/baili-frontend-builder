@@ -292,7 +292,7 @@ a { color: inherit; }
   }
 
   .work__head {
-    font-size: 32px;
+    font-size: 34px;
     margin-bottom: 32px;
   }
 
@@ -303,13 +303,20 @@ a { color: inherit; }
   }
 
   .band {
-    padding: 48px var(--gutter);
+    padding: 44px var(--gutter);
   }
 
   .band__line,
   .contact__head {
-    font-size: 28px;
+    font-size: 20px;
   }
+
+  /* 客户名跟正文拉开就成第五级了（20 和 18 只差 1.11 倍），
+     并回 16px 的小字档，靠字重区分 */
+  .row__who { font-size: 16px; }
+
+  /* 邮箱是收尾的唯一动作，18 会和 20 的 row 标题差 1.11 倍，提到 20 同档 */
+  .contact__mail { font-size: 20px; }
 
   .contact {
     padding: 72px var(--gutter) 64px;

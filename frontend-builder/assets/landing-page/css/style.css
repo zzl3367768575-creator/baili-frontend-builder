@@ -456,15 +456,21 @@ body {
 
   .nav__links a { padding: 16px 24px; }
 
-  .hero { padding: 56px 0 40px; }
+  .hero { padding: 56px 0 32px; }
 
   .hero__inner { grid-template-columns: 1fr; gap: 28px; }
 
-  .hero__title { font-size: 34px; }
+  .hero__title { font-size: 56px; }
 
   .section, .spec { padding: 56px 0; }
 
-  .section__title, .spec__title { font-size: 26px; }
+  .section__title, .spec__title { font-size: 34px; }
+
+  /* 18px 正好卡在「主要档 ≥18」的边界上，和 24 只差 1.33 倍、和 20 只差 1.11 倍——
+     移动端把它拆开：logo 并回 16 的小字档，feature 标题升到 24 和 cta 同档。 */
+  .nav__logo { font-size: 16px; }
+
+  .feature h3 { font-size: 24px; }
 
   .section__head { margin-bottom: 28px; }
 
@@ -502,7 +508,7 @@ body {
   .spec__table td:last-child { padding-bottom: 0; color: var(--ink-sub); }
 
   .cta { padding: 56px 0 40px; }
-  .cta__title { font-size: 26px; }
+  .cta__title { font-size: 24px; }
   .cta__inner { align-items: flex-start; }
 }
 

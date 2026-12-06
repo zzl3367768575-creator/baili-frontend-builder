@@ -2049,6 +2049,75 @@ def run():
             failed += 1
             print("  ✗ 极端值还在只按页高判「够不够长」，密排页会被一票否决")
 
+    # ---- 移动端：同一套尺在 500 宽下也要成立 ----
+    # 这一条拖到第七套模板才补上。所有「达标」都是 1440 量出来的，手机上从没量过，
+    # 等于只验了半张脸。七套里五套在 500 宽下不成立，全栽在同一个地方：
+    # 每级字号都是 clamp(下限, vw, 上限)，窄屏时全部落到下限，而各下限之间
+    # 没人按 1.4 倍重算过——桌面四级 128/72/48/26 到手机上变成六个挤在一起的字号。
+    print("\n— 移动端：桌面越精细的阶梯，窄屏越容易碎 —")
+    ec2 = scripts / "extreme_check.py"
+    if ec2.exists():
+        e2 = ec2.read_text(encoding="utf-8", errors="replace")
+        if "def span_floor" in e2 and "return 3.0" in e2:
+            print("  ✓ 跨度门槛按屏宽分档（≥1200 用 5.5 / <768 用 3.0）")
+        else:
+            failed += 1
+            print("  ✗ 跨度门槛还是写死 5.5，手机屏物理上做不到，等于逼人压正文")
+
+        if "default=None" in e2 and "span_floor(args.width)" in e2:
+            print("  ✓ --min-span 默认不写死，跟着屏宽走——手填的数只会跟着「这次想让它过」定")
+        else:
+            failed += 1
+            print("  ✗ --min-span 默认写死了一个数，那一栏迟早被用来迁就模板")
+
+        # 另外三条不能跟着放宽，否则就是把判据改松
+        if '"--min-peak", type=float, default=1.6' in e2 and '"--min-breath", type=float, default=1.6' in e2:
+            print("  ✓ 峰孤立 / 留白峰值仍写死 1.6，不随屏宽放宽——它们跟屏宽无关")
+        else:
+            failed += 1
+            print("  ✗ 峰孤立或留白峰值跟着屏宽放宽了，那是在迁就模板不是修模板")
+
+    wf2 = skill_root.parent / ".github" / "workflows" / "check.yml"
+    if wf2.exists():
+        w2 = wf2.read_text(encoding="utf-8", errors="replace")
+        if "--width 500" in w2:
+            print("  ✓ CI 里有移动端一步——不然谁把字号改回 30px 也没人发现")
+        else:
+            failed += 1
+            print("  ✗ CI 里没有移动端，这一条只写在文档上，等于没有")
+    else:
+        print("  · 没有 CI 文件，跳过")
+
+    # 四套被修过的模板，断点里必须有一组重新算过比值的四级
+    mobile_expect = {
+        "tech-page": ("font-size: 72px;", "span + span { text-align: left; }"),
+        "quote-sheet": ("--pz: 68px;", None),
+        "landing-page": ("font-size: 56px;", None),
+        "void-page": ("font-size: 34px;", None),
+    }
+    for name, marks in mobile_expect.items():
+        cp = skill_root / "assets" / name / "css" / "style.css"
+        if not cp.exists():
+            failed += 1
+            print(f"  ✗ 没有 {name}")
+            continue
+        cv = cp.read_text(encoding="utf-8", errors="replace")
+        miss = [m for m in marks if m and m not in cv]
+        if not miss:
+            print(f"  ✓ {name} 的移动端重算过——不是把 clamp 下限整体调小")
+        else:
+            failed += 1
+            print(f"  ✗ {name} 的移动端没修（缺 {miss[0][:40]}）")
+
+    vg = skill_root / "references" / "verification-gates.md"
+    if vg.exists():
+        vgt = vg.read_text(encoding="utf-8", errors="replace")
+        if "--width 500" in vgt and "屏幕物理宽度" in vgt:
+            print("  ✓ 验收文档写清了「手机跨度门槛为什么降、另外三条为什么不降」")
+        else:
+            failed += 1
+            print("  ✗ 验收文档没写这条的理由，下一个人只会照着数字改判据")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

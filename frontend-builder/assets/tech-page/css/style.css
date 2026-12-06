@@ -877,7 +877,10 @@ body.theme-mint {
 
   /* 46px 时第二行「能上线的页面」六个字 276px，右对齐会顶破右边界 5px；
      42px 留出余量，同时两行仍然错得开。 */
+  /* 桌面的第二行靠右是「错落」，窄屏没有余量做错落——右对齐会读成排版事故 */
   .hero__title { font-size: 42px; letter-spacing: -0.03em; }
+
+  .hero__title span + span { text-align: left; }
 
   .hero__desc { font-size: 16px; margin: 28px 0 32px; }
 
@@ -899,7 +902,7 @@ body.theme-mint {
 
   .sample__view { padding: 24px 20px 28px; }
 
-  .sample__h { font-size: 24px; }
+  .sample__h { font-size: 18px; }
 
   .sample__lead { font-size: 13px; margin: 12px 0 16px; }
 
@@ -911,7 +914,7 @@ body.theme-mint {
 
   .tree { padding: 72px 0; }
   .tree__inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .tree__title { font-size: 34px; }
+  .tree__title { font-size: 26px; }
   .tree__pre { font-size: 12.5px; padding: 24px 20px 28px; }
 
   .metrics { padding: 40px 0; }
@@ -926,11 +929,11 @@ body.theme-mint {
     margin-top: 24px;
   }
 
-  .metric__num { font-size: 56px; }
+  .metric__num { font-size: 72px; }
 
   .parts { padding: 72px 0; }
 
-  .parts__title { font-size: 28px; }
+  .parts__title { font-size: 26px; }
 
   .cards { grid-template-columns: 1fr; }
 
@@ -957,7 +960,7 @@ body.theme-mint {
 
   .cta__panel { padding: 56px 32px; border-radius: 16px; }
 
-  .cta__title { font-size: 40px; letter-spacing: -0.03em; padding-left: 20px; }
+  .cta__title { font-size: 26px; letter-spacing: -0.03em; padding-left: 20px; }
 
   .cta__desc { padding-left: 24px; }
 
