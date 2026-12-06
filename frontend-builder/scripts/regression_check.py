@@ -1382,6 +1382,52 @@ def run():
             failed += 1
             print(f"  ✗ 文档都说第 8–{n} 条，但 anti-ai-slop 里没有第 {n} 条")
 
+    # ---- 工序验收开关 ----
+    # 六道工序的验收动作原来是"手改 CSS 再改回来""把 js 改名再改回来"——
+    # 改坏一次修一晚上，所以人会跳过它。跳过之后，那道工序等于不存在。
+    # 这组测的是：② 和 ⑤ 真的成了命令，而且草稿不会污染交付截图。
+    print("\n— 工序验收开关：② 和 ⑤ 的验收不能靠手改 —")
+    pf = scripts / "preflight.py"
+    pf_txt = pf.read_text(encoding="utf-8", errors="replace") if pf.exists() else ""
+    if not pf_txt:
+        failed += 1
+        print("  ✗ 没有 preflight.py")
+    else:
+        missing = [s for s in ("--gray", "--nojs") if s not in pf_txt]
+        if missing:
+            failed += 1
+            print(f"  ✗ 缺 {'、'.join(missing)} 开关——第 ②⑤ 道又退回成手改")
+        else:
+            print("  ✓ --gray / --nojs 两个开关都在")
+
+        # blink 标志在 Edge headless 下让进程不落盘，且不报错——比报错更难查。
+        live = [ln.strip() for ln in pf_txt.splitlines()
+                if "blink-settings" in ln and not ln.strip().startswith("#")]
+        if live:
+            failed += 1
+            print(f"  ✗ 还有活的 blink-settings 调用：{live[0][:56]}")
+        elif "sandbox=" in pf_txt and "allow-same-origin" in pf_txt:
+            print("  ✓ 无 JS 走 iframe sandbox 去掉 allow-scripts，blink 标志只当反面教材")
+        else:
+            failed += 1
+            print("  ✗ 既没有 blink 调用也没有 sandbox 方案——禁用 JS 这条根本不存在")
+
+        if re.search(r'"docs"\s*/\s*"drafts"', pf_txt):
+            print("  ✓ 草稿落 docs/drafts，不混进 docs/screens")
+        else:
+            failed += 1
+            print("  ✗ 草稿没落到 docs/drafts——混进 docs/screens 会让 delivery_check 拿灰度稿当正式截图")
+
+    bo_now = skill_root / "references" / "build-order.md"
+    if not bo_now.exists():
+        pass  # 上面「施工顺序」组已经报过
+    elif "--gray" in bo_now.read_text(encoding="utf-8", errors="replace") and \
+            "--nojs" in bo_now.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ build-order 第 ②⑤ 道的验收动作改成了命令")
+    else:
+        failed += 1
+        print("  ✗ build-order 里还在教人手改 CSS / 改名——文档写的和脚本做的是两套")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

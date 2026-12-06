@@ -29,6 +29,11 @@
 python preflight.py <产物目录>
 python preflight.py <产物目录> --page about.html
 python preflight.py <产物目录> --no-shot      # 已有截图，只重跑检查
+python preflight.py <产物目录> --gray         # 另出灰度稿：build-order 第 ② 道验收
+python preflight.py <产物目录> --nojs         # 另出无 JS 稿：第 ⑤ 道验收
+
+`--gray` / `--nojs` 出的图落在 `docs/drafts/`，不是交付凭据——`docs/screens/` 那一份
+才是 `delivery_check.py` 会查的，混进一张灰度稿，它会把"桌面截图"判成齐了。
 
 退出码
 ------
@@ -38,6 +43,7 @@ python preflight.py <产物目录> --no-shot      # 已有截图，只重跑检�
 """
 
 import argparse
+import json
 import re
 import struct
 import subprocess
@@ -101,6 +107,47 @@ document.getElementById('f').addEventListener('load', function () {{
 
 RESULT_RE = re.compile(r"@@PF@@ W=(\d+) H=(\d+) OVER=(\d+) ?([^<]*)")
 
+# 灰度稿：把颜色、背景、边框、阴影全部抹掉，只留字的深浅。
+# 这一张能验 `build-order.md` 第 ② 道（排版）——"把所有颜色设成一个灰，层级还在不在"。
+# 手动做法是把 CSS 的 color 全改一遍再改回来，改坏了很麻烦；注入一层 !important 就不用碰产物。
+#
+# 为什么值得单独看：深色页的黑底会把区块之间的空隙吃掉，彩色又把层级差异交给色相去承担。
+# 换成白底灰字，空隙变成成片的白、层级只剩字号和字重，撑不住的地方当场显形。
+GRAY_CSS = ("html,body{background:#fff!important}"
+            "*{color:#8a8a8a!important;background-color:transparent!important;"
+            "background-image:none!important;border-color:transparent!important;"
+            "box-shadow:none!important;text-shadow:none!important;"
+            "fill:#8a8a8a!important;stroke:#8a8a8a!important;"
+            "transition:none!important;animation:none!important;"
+            "opacity:1!important;transform:none!important}")
+
+# iframe 撑到整页高，注入的样式在 load 之后追加——页面的 JS 已经跑过一次，
+# 所以再补一层 opacity:1 / transition:none，保证进场动画不会让字停在透明态。
+GRAY_WRAP = """<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;padding:0}iframe{width:__W__px;height:__H__px;border:0;display:block}</style>
+<iframe id="f" src="__SRC__"></iframe>
+<script>
+document.getElementById('f').addEventListener('load', function () {
+  var d = this.contentDocument;
+  if (!d) return;
+  var s = d.createElement('style');
+  s.textContent = __CSS__;
+  d.head.appendChild(s);
+});
+</script>
+"""
+
+
+# 无 JS 稿：`build-order.md` 第 ⑤ 道验收——"把 js 文件改名，内容还在吗"。
+#
+# 不用 `--blink-settings=scriptEnabled=false`：这个标志在 Edge 的 headless=new 下
+# 直接让进程不落盘（试过，静默失败，比报错更难查）。
+# `sandbox` 去掉 `allow-scripts` 是文档级的可靠做法：子文档的脚本一律不执行。
+NOJS_WRAP = """<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;padding:0}iframe{width:__W__px;height:__H__px;border:0;display:block}</style>
+<iframe id="f" src="__SRC__" sandbox="allow-same-origin"></iframe>
+"""
+
 
 def png_height(path: Path):
     """只读 PNG 头 24 字节拿宽高。截图动辄几 MB，没理由为两个整数读整张。"""
@@ -160,7 +207,7 @@ def measure(browser, page: Path, vw: int, vh: int, workdir: Path):
     }
 
 
-def shoot(browser, page: Path, w: int, h: int, out: Path) -> bool:
+def shoot(browser, page: Path, w: int, h: int, out: Path, extra=None) -> bool:
     """截一张 w×h 的整页图。写完就返回，但 Edge 落盘是异步的——调用方要回读校验。"""
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
@@ -170,7 +217,51 @@ def shoot(browser, page: Path, w: int, h: int, out: Path) -> bool:
                               f"--window-size={w},{h}",
                               "--virtual-time-budget=8000",
                               "--run-all-compositor-stages-before-draw",
-                              f"--screenshot={out}", to_uri(page)], prof)
+                              f"--screenshot={out}"] + (extra or []) + [to_uri(page)], prof)
+    return out.exists()
+
+
+def shoot_gray(browser, page: Path, w: int, h: int, out: Path, workdir: Path) -> bool:
+    """灰度稿：iframe 套一层，load 后注入把所有颜色抹平的样式。
+
+    不改产物——手动改 CSS 再改回来，改坏一次就是一晚上。
+    """
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists():
+        out.unlink()
+    wrap = workdir / f"gray-{w}.html"
+    wrap.write_text(
+        GRAY_WRAP.replace("__W__", str(w)).replace("__H__", str(h))
+                 .replace("__SRC__", to_uri(page))
+                 .replace("__CSS__", json.dumps(GRAY_CSS)),
+        encoding="utf-8",
+    )
+    with tempfile.TemporaryDirectory() as prof:
+        run_browser(browser, ["--allow-file-access-from-files",
+                              "--force-device-scale-factor=1",
+                              f"--window-size={w},{h}",
+                              "--virtual-time-budget=8000",
+                              "--run-all-compositor-stages-before-draw",
+                              f"--screenshot={out}", to_uri(wrap)], prof)
+    return out.exists()
+
+
+def shoot_nojs(browser, page: Path, w: int, h: int, out: Path, workdir: Path) -> bool:
+    """无 JS 稿：iframe 去掉 allow-scripts，脚本一律不执行。"""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists():
+        out.unlink()
+    wrap = workdir / f"nojs-{w}.html"
+    wrap.write_text(
+        NOJS_WRAP.replace("__W__", str(w)).replace("__H__", str(h)).replace("__SRC__", to_uri(page)),
+        encoding="utf-8",
+    )
+    with tempfile.TemporaryDirectory() as prof:
+        run_browser(browser, ["--force-device-scale-factor=1",
+                              f"--window-size={w},{h}",
+                              "--virtual-time-budget=6000",
+                              "--run-all-compositor-stages-before-draw",
+                              f"--screenshot={out}", to_uri(wrap)], prof)
     return out.exists()
 
 
@@ -195,6 +286,11 @@ def main(argv):
     ap.add_argument("--mobile-width", type=int, default=500,
                     help="默认 500：Windows 无头窗口最小约 492，用 390 会被撑大再裁切")
     ap.add_argument("--no-shot", action="store_true", help="跳过截图（已有图，只重跑检查）")
+    ap.add_argument("--gray", action="store_true",
+                    help="另出一张灰度稿：抹掉所有颜色和背景，只看层级立不立得住"
+                         "（build-order 第 ② 道验收，手动做法是把 color 全改成 #888 再改回来）")
+    ap.add_argument("--nojs", action="store_true",
+                    help="另出一张禁用 JS 的稿：内容完整可见才算过（第 ⑤ 道验收）")
     ap.add_argument("--allow-placeholders", action="store_true",
                     help="只给 assets/ 自检用；真实产物别带")
     args = ap.parse_args(argv[1:])
@@ -305,6 +401,36 @@ def main(argv):
             soft.append(f"窗口从 900 拉到 {desk['h']} 高，页面从 {desk['h']} 变成 {again['h']}——有区块按视口高度定尺寸")
             print(f"⚠ 高度随视口变化（{desk['h']} → {again['h']}）：页面里有 vh 依赖，"
                   f"换个屏幕构图就不同")
+
+        # ---- 附：工序验收草稿 ----
+        # 这两张不是交付物，是 `build-order.md` 第 ② 和第 ⑤ 道的验收入口。
+        # 所以放 docs/drafts，不进 docs/screens——那里是交付凭据，
+        # 混进一张灰度稿，delivery_check 会把它当成"桌面截图齐了"。
+        if args.gray or args.nojs:
+            drafts = prod / "docs" / "drafts"
+            drafts.mkdir(parents=True, exist_ok=True)
+            print("\n── 附：工序验收草稿（不是交付截图，别塞进 docs/screens）──")
+            if args.gray:
+                g = drafts / "gray-desktop.png"
+                with tempfile.TemporaryDirectory() as wd:
+                    ok = shoot_gray(browser, page, args.width, desk["h"], g, Path(wd))
+                if ok and png_height(g):
+                    print(f"✓ 灰度稿 {g.name}（{png_height(g)[0]}×{png_height(g)[1]}）")
+                    print("  看两件事：① 把颜色拿掉后，标题和正文还分得开吗；"
+                          "② 区块之间的空隙有没有连成大片空白")
+                    print("  分不开说明层级在靠颜色撑——回第 ② 道加字号差、字重差，别加颜色。")
+                else:
+                    print(f"⚠ 灰度稿没出来：{g}")
+            if args.nojs:
+                j = drafts / "nojs-desktop.png"
+                with tempfile.TemporaryDirectory() as wd:
+                    ok = shoot_nojs(browser, page, args.width, desk["h"], j, Path(wd))
+                if ok and png_height(j):
+                    print(f"✓ 禁用 JS 稿 {j.name}（{png_height(j)[0]}×{png_height(j)[1]}）")
+                    print("  内容都在吗？缺一块说明那块默认是 opacity:0，靠 JS 才显形——"
+                          "`.js .reveal` 作用域没写对。")
+                else:
+                    print(f"⚠ 禁用 JS 稿没出来：{j}")
 
     # ---- 5 交付留痕 ----
     print("\n── ⑤ 交付留痕 ──────────────────────────────")
