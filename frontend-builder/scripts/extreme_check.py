@@ -232,6 +232,8 @@ def main() -> int:
     ap.add_argument("--max-share", type=float, default=0.12)
     ap.add_argument("--min-breath", type=float, default=1.6)
     ap.add_argument("--browser")
+    ap.add_argument("--json", action="store_true",
+                    help="只吐读数（JSON），给 before_after.py 做改版前后对比用")
     args = ap.parse_args()
     if args.min_span is None:
         args.min_span = span_floor(args.width)
@@ -330,6 +332,25 @@ def main() -> int:
     # 那一处「过分」到底是哪
     top = max(texts, key=lambda t: t["fs"])
     print(f"\n最重的一处：{top['fs']:g}px · {top['n']} 字 · {top['cls']} · 「{top['text']}」")
+
+    # 给 before_after.py 用的读数。人在上面看叙述，机器在这里看数字。
+    if args.json:
+        loc = locals()
+        print(json.dumps({
+            "width": args.width,
+            "height": args.height,
+            "chars": total_chars,
+            "body_fs": body_fs,
+            "head_fs": head[0],
+            "head_chars": head[1],
+            "span": round(span, 3),
+            "peak": round(loc.get("peak") or 0, 3),
+            "share": round(share, 4),
+            "breath": round(loc.get("breath") or 0, 3),
+            "groups": [[g[0], g[1]] for g in groups],
+            "problems": problems,
+        }, ensure_ascii=False))
+        return 1 if problems else 0
 
     print()
     for n in notes:

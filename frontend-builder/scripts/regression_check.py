@@ -2207,6 +2207,82 @@ def run():
                 failed += 1
                 print("  ✗ 头部没写这是第几种狠法，半年后没人知道这页为什么只有一个数")
 
+    # ---- 改版对照：这一改有没有把对的改坏 ----
+    # 前十轮技能只会「从零做」。真实的活大半是从一版已有的页开始，
+    # 而那类活最典型的失败不是「没改好」，是把已经对的地方顺手改坏了。
+    # 这个脚本只在有第二版的时候才有意义，所以它量的是「差值」不是「绝对值」。
+    print("\n— 改版对照：拿两个版本比，抓「越改越平」—")
+    ba = skill_root / "scripts" / "before_after.py"
+    if not ba.exists():
+        failed += 1
+        print("  ✗ 没有 before_after.py——技能仍然只会从零做，改版只能靠眼睛")
+    else:
+        b = ba.read_text(encoding="utf-8", errors="replace")
+        if "0.12" in b and "SHARE_RISE" in b:
+            print("  ✓ 退化阈值写在常量里（12%），不是散在判断式里——调阈值时不会漏改一处")
+        else:
+            failed += 1
+            print("  ✗ 退化阈值没提出来，改的时候容易只改一处")
+
+        if "git archive" in b and "--from" in b:
+            print("  ✓ 能直接从 git 取上一版（--from HEAD），改完不用手动留一份旧拷贝")
+        else:
+            failed += 1
+            print("  ✗ 只能比两个目录——就地改完的人拿不到旧版，这个脚本就没人会用")
+
+        for need, why in (
+            ("合并小级", "明确写了「档位变少但跨度没降」不判退化"),
+            ("12% 是", "写清了 12% 不是拍的，是渲染噪声之上"),
+            ("颜色、圆角", "写清了尺子看不见的东西不判，免得机器越权"),
+        ):
+            if need in b:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了这条说明：{why}")
+
+    # 两把尺子得吐得出来读数，否则脚本无从对比
+    for sname, key in (("type_scale.py", "sizes"), ("extreme_check.py", "span")):
+        sp = skill_root / "scripts" / sname
+        if sp.exists() and "--json" in sp.read_text(encoding="utf-8", errors="replace"):
+            print(f"  ✓ {sname} 有 --json，读数能被机器读走（人看叙述，机器看数字）")
+        else:
+            failed += 1
+            print(f"  ✗ {sname} 没有 --json，before_after 只能去解析人看的输出")
+
+    rp = skill_root / "references" / "revision-playbook.md"
+    if not rp.exists():
+        failed += 1
+        print("  ✗ 没有 revision-playbook.md——脚本能抓到退化，但没人告诉人该往哪改")
+    else:
+        r = rp.read_text(encoding="utf-8", errors="replace")
+        if "不够高级" in r and "感觉空" in r and "像模板" in r:
+            print("  ✓ 六句客户话的翻译表在位——客户不会说「跨度不够」，只会说「不够高级」")
+        else:
+            failed += 1
+            print("  ✗ 没有客户话术翻译表，这份文档就退成「改版要小心」这种空话")
+        if "结构 → 内容 → 表面" in r or "结构病" in r:
+            print("  ✓ 分诊顺序写了：结构 → 内容 → 表面，且说明了为什么不能反")
+        else:
+            failed += 1
+            print("  ✗ 没有分诊顺序，改版会退化成「先调色」——那是外行的第一反应")
+        if "什么时候不该改版" in r or "重做" in r:
+            print("  ✓ 写了什么时候该重做而不是改（结构病超 3 项）")
+        else:
+            failed += 1
+            print("  ✗ 没写「什么时候该重做」，改版会被用在从骨架就错了的页上")
+
+    # 入口得挂上，只写文件不挂路由等于没写
+    for f, mark in (
+        (skill_root / "SKILL.md", "revision-playbook.md"),
+        (skill_root / "references" / "build-order.md", "revision-playbook.md"),
+    ):
+        if f.exists() and mark in f.read_text(encoding="utf-8", errors="replace"):
+            print(f"  ✓ {f.name} 挂了改版入口")
+        else:
+            failed += 1
+            print(f"  ✗ {f.name} 没挂改版入口——文档躺在目录里没人会读到")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

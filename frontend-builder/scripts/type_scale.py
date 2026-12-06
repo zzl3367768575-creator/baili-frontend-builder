@@ -163,6 +163,8 @@ def main() -> int:
     ap.add_argument("--max-levels", type=int, default=5)
     ap.add_argument("--min-ratio", type=float, default=1.4)
     ap.add_argument("--claim", help="视觉主张卡路径，验第 ③ 项的数值有没有落地")
+    ap.add_argument("--json", action="store_true",
+                    help="只吐读数（JSON），给 before_after.py 做改版前后对比用")
     ap.add_argument("--browser")
     args = ap.parse_args()
 
@@ -245,6 +247,17 @@ def main() -> int:
                                 "——承诺的那一处过分没落地，或者落地时缩水了")
             else:
                 print(f"\n✓ 卡上写的 {shown}，页面上真的在")
+
+    # 给 before_after.py 用的读数。人看的是上面那几行，机器看的是这一段。
+    if args.json:
+        print(json.dumps({
+            "width": args.width,
+            "sizes": [{"fs": s["fs"], "n": s["n"]} for s in sizes],
+            "major": [s["fs"] for s in major],
+            "small": [s["fs"] for s in small],
+            "problems": problems,
+        }, ensure_ascii=False))
+        return 1 if problems else 0
 
     print()
     if problems:
