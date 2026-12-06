@@ -57,6 +57,7 @@ description: "多栈通用的 AI 辅助前端开发工作流、代码规范与�
 | 要交付 / 打包发客户 / 上传到服务器 | 先跑 `bundle_check.py`：断链、绝对路径、大小写——这三件本地看着都正常，坏了是对方那边坏 | 别用「本地打开好好的」当验收标准，Linux 服务器区分大小写、子目录部署会让 `/css/x.css` 全 404 |
 | 页面里有照片 / hero 大图 / 产品图 | 先按 `--dpr 2` 算一遍 `image_fit.py`，把每张图的宽缩到「框宽 × 2」 | 别只看文件大小——280KB 的 2400px 图塞进 320px 卡片，一样是让用户白下七倍像素 |
 | 做多页站（首页 / 产品 / 关于 / 联系），或者接手已有的站 | 每页各跑一次 `preflight.py`，再跑一次 `site_check.py <目录>` 看几页像不像一个人做的 | 别只跑首页——多页站最容易出的问题不是哪页不合格，是「首页标题 128、产品页 96」，每页单看都过得去，连起来是拼的 |
+| 用 AI 出页面 / 要给 v0、Lovable、Claude 写提示词 | `references/ai-frontier.md`：五段式配方（是什么 / 色 / 主视觉 / 字 / 调性），**第二三段决定成败**；再加六句打断默认行为的话 | 只写「做个高级落地页」出来一定是模板——AI 无约束时退回训练分布均值，而均值就是居中大标题 + 三栏卡片。**主视觉必须落在一张真照片上**，AI 画的图形必然平庸 |
 | 客户问「凭什么这个价」/ 自己判断这页值不值 | 跑 `scripts/grade_check.py` 定档（①②③三支点），再按 `references/worth-it.md` 第 3 节六个「看起来贵其实便宜」自查 | 别用「我觉得挺高级」回答——高级是减法能到的天花板，不是价。差价通常不在视觉，在交付 |
 | 改完了，要证明「改好了」 | `scripts/before_after.py . --from HEAD` 出对照表（退出码 1 = 把对的改坏了） | 只说「优化了排版」——没有读数等于没交 |
 
@@ -80,6 +81,7 @@ description: "多栈通用的 AI 辅助前端开发工作流、代码规范与�
 | 你要做 | 按顺序读，读完就够 |
 |---|---|
 | 从零做落地页 / 官网 / 活动页 | `references/clarify-questions.md`（先问清 4 个问题，选项从里面挑） → `references/skeleton-plan.md` 0、1 → `references/anti-ai-slop.md` 1、2 → `assets/landing-page/` 头部注释 → `references/code-checklist.md` 2、4 |
+| 用 AI 直接出页面（v0 / Lovable / Claude / 即梦） | `references/ai-frontier.md` 全文：五段式配方 → 六句打断 → 主视觉用即梦出图 |
 | 判断值不值这个价 / 客户压价 | `references/worth-it.md` 全文（三档 → 三支点 → 六个假贵） → `scripts/grade_check.py <目录>` 出一条命令的档位判定 |
 | **开工了，但不知道先写哪一块** | `references/build-order.md` 全文 → `assets/` 对应模板头部注释。**一次生成整页 = 六个维度一起糊**，出问题说不清哪一维错了 |
 | 对方要「科技感 / 有价格感 / 别那么素」 | `assets/tech-page/` 头部注释 → `references/anti-ai-slop.md` 5.4 第 15–26 条 → `references/code-checklist.md` 2。这一路最容易翻车的是中文大字：`line-height` 低于 1.0 两行直接叠，字距低于 -0.03em 笔画粘连 |
@@ -363,6 +365,7 @@ Start-Sleep -Seconds 2
 - viewport_probe.html：PASS / FAIL / 未测三色；灰色那行是「没得测」，不是通过
 - 截图：桌面 1440 / 移动 500，见 docs/screens/
 - 视觉主张对账：① 符合 / ② 符合 / ③ 偏离（写一句差在哪） / ④ 符合——**偏离和没做都要写是改成品还是改卡**
+- AI 视觉前沿（`references/ai-frontier.md`）：七个实站配色/材质/字体配方、四条规律（照片扛 80%、两色要有名字、约束越具体越贵、AI 味的四个固定形状）、五段式提示词配方、六句打断默认行为
 - 动效库（`references/motion-library.md`）：八种有因果的动效，每种给时长/曲线/位移量/禁止项/翻车点；另有五档时长、两条缓动曲线、三条硬线（只动 transform 与 opacity、不许吃掉内容、高频操作 0ms）；门是 `motion_check.py`
 - 风格母题库（`references/motif-library.md`）：九种工艺母题（铜版图鉴 / 蓝晒印相 / 烫金金句 / 平涂招贴 / 黏土定格 / 马克笔图解 / 便当格数据 / 地铁线路图 / 收据小票），每种给了四值色板、字体、线条做法、编号系统和翻车点；另有命名法、母题来源表、四条落地检查
 - 表单（`form_check.py`）：控件有没有名字、提交是不是真 `<button type="submit">`、`novalidate` 关了校验有没有人接管（三件 ERROR）；type 用错 / 缺 autocomplete / 必填没错误位 / 字段超 5 个（四件 WARN）。**语义来源按 label 文字优先**——`name="name"` 配 label「项目名称」是项目名，不是姓名 | 页里有表单时；`preflight` 第 ①c 步

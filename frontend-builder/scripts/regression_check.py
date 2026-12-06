@@ -3054,6 +3054,52 @@ p a{color:#8a3b28}</style></head><body>
         print("  ✗ SKILL 没立三档——没有档位，做完就只能靠感觉说贵不贵")
 
 
+
+    # ---- 第 ㉔ 组：AI 视觉前沿（天花板在哪，怎么够到） ----
+    # 2026 年公认「AI 做的、视觉立得住」的页面，主视觉几乎全是真照片，
+    # 没有一个靠 SVG 插画或渐变球撑起来。图形质量取决于造型能力，AI 只有均值；
+    # 照片质量取决于摄影，AI 只是选得对、排得准。这条决定了很多取舍。
+    print("\n— 第 ㉔ 组：AI 前端的视觉天花板 —")
+    af = skill_root / "references" / "ai-frontier.md"
+    if not af.exists():
+        failed += 1
+        print("  ✗ 没有 ai-frontier.md")
+    else:
+        at = af.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("照片扛", "规律一：主视觉落在一张真照片上，AI 画的图形必然平庸"),
+            ("暖奶油", "样本里每个色都有现实物件对应，不是色值坐标"),
+            ("约束越具体", "规律三：无约束时 AI 退回训练分布均值，均值就是模板"),
+            ("居中大标题", "规律四：AI 味的四个固定形状之一"),
+            ("【主视觉】", "五段式配方的第三段（决定成败的两段之一）"),
+            ("【调性】", "五段式第五段，且必须可验证"),
+        ):
+            if need in at:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+        # 七个实站配方要齐
+        seven = sum(1 for k in ("面包房", "鸡尾酒", "披萨", "普拉提", "宠物", "旅馆", "律所") if k in at)
+        if seven >= 7:
+            print("  ✓ 七个实站配方齐全（2 色 + 1 材质 + 1 字体 + 1 调性，结构完全一致）")
+        else:
+            failed += 1
+            print(f"  ✗ 样本只有 {seven}/7——配方不齐就看不出结构")
+        if "六句打断" in at or "打断默认行为" in at:
+            print("  ✓ 有六句打断默认行为的话——光说「别做模板」没用，要能按住它")
+        else:
+            failed += 1
+            print("  ✗ 没有可执行的打断句")
+
+    ska = (skill_root / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+    if "ai-frontier.md" in ska and "五段式" in ska:
+        print("  ✓ SKILL 挂了「用 AI 出页面 / 写提示词」这条路由")
+    else:
+        failed += 1
+        print("  ✗ SKILL 没挂入口")
+
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
