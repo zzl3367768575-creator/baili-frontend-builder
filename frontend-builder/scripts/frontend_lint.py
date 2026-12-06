@@ -837,6 +837,11 @@ def scan_file(
     focus_style_seen: bool = False,
 ):
     findings = []
+    # 临摹样本（assets/clone-*）不是交付物，是参照物。它的唯一验收标准是
+    # 「和参考站逐像素对齐」，所以按交付标准查出来的问题在这里不成立：
+    # 照抄的文案必然带行业词、照抄的字体必然不是「有主张的字体」、
+    # 照抄的手法可能正好在反 AI 味清单上。结构类规则照常查。
+    is_clone_sample = "clone-" in path.as_posix()
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
@@ -994,7 +999,6 @@ def scan_file(
         # 临摹样本（assets/clone-*）例外：它的任务是和参考站逐像素对齐，
         # 参考站的间距本来就是 14 / 6 / 13 这些非 4 倍数。把这些值吸附到 4 的倍数，
         # 位置会累计偏出去几十像素，等于把唯一的验收指标改坏。所以豁免，且只豁免这一条。
-        is_clone_sample = "clone-" in path.as_posix()
         if is_style and not is_clone_sample:
             bad_vals = []
             # 用 prose 而不是 line：注释掉的旧声明不算数。
@@ -1402,6 +1406,12 @@ def scan_file(
         if n > 1:
             msg = f"{msg}（同行共 {n} 处）"
         merged.append((level, lineno, rule, msg))
+
+    # 临摹样本的豁免只到这三类为止：文案类（照抄原文案）、手法类（照抄原站手法）、
+    # 字体类（照抄原站字体）。它们正是「反 AI 味」要反的东西，但临摹的任务是像，
+    # 不是好。安全、可访问、结构、间距规范这些照查不误。
+    if is_clone_sample:
+        merged = [f for f in merged if f[2] not in ("LINK", "COPY_BUZZ", "AI_SLOP")]
     return merged
 
 

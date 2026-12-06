@@ -1,0 +1,289 @@
+/* clone-stripe · 临摹 stripe.com 首屏（B 型：左文右图品牌型）
+   尺寸按 1440x900 实测反推。参考图：assets/clone-stripe/reference.png */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --ink: #0a2540;
+  --ink-2: #425466;
+  --line: #e6e6e6;
+  --violet: #635bff;
+  --paper: #ffffff;
+}
+
+html, body { margin: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Sohne", "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ---------- 可见网格线 ---------- */
+
+.rules { position: absolute; inset: 0; pointer-events: none; }
+
+.rules__h {
+  position: absolute;
+  left: 0; right: 0; top: 72px;
+  height: 1px;
+  background: var(--line);
+}
+
+.rules__v {
+  position: absolute;
+  top: 0; bottom: 0; left: 90px;
+  width: 1px;
+  background: var(--line);
+}
+
+/* ---------- 顶栏 ---------- */
+
+.bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: 72px;
+  padding: 0 106px 0 104px;
+  gap: 28px;
+}
+
+.bar__logo {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.bar__nav {
+  display: flex;
+  gap: 26px;
+  margin-left: 6px;
+}
+
+.bar__nav a {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bar__nav span {
+  font-size: 9px;
+  color: #6b7c93;
+}
+
+.bar__act {
+  margin-left: auto;
+  display: flex;
+  gap: 18px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.btn--ghost {
+  color: var(--ink);
+  border: 1px solid #d6dbe3;
+  background: #fff;
+}
+
+.btn--solid {
+  background: var(--violet);
+  color: #fff;
+}
+
+.btn--cta {
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 6px;
+  background: var(--violet);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* ---------- 首屏 ---------- */
+
+.hero {
+  position: relative;
+  padding: 0 106px 0 208px;
+  height: 828px;
+}
+
+.copy {
+  position: relative;
+  z-index: 2;
+  max-width: 992px;
+  padding-top: 118px;
+}
+
+.stat {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  color: var(--ink-2);
+}
+
+.stat b { font-weight: 600; color: var(--ink); }
+
+.stat span {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.lede {
+  margin: 20px 0 0;
+  font-size: 45px;
+  line-height: 1.18;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* 这一段是 B 型的命门：同一句话，前半墨色，后半走品牌渐变。
+   视觉重量由文字自己承担，不靠图。 */
+.lede__claim { color: var(--ink); }
+
+.lede__body {
+  background: linear-gradient(94deg, #6c5cff 0%, #4b7bff 34%, #8b6bf5 58%, #ff6fb5 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn--cta { margin-top: 8px; }
+
+/* ---------- 右侧品牌图形 ---------- */
+
+.brand {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 38%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 暖色余光：只负责把丝带上端烧起来，不铺面 */
+.brand__glow {
+  position: absolute;
+  width: 640px;
+  height: 720px;
+  right: -300px;
+  top: -250px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side at 52% 46%, #ffcf9a 0%, rgba(255, 150, 90, 0.55) 42%, transparent 72%);
+  filter: blur(70px);
+  opacity: 0.85;
+}
+
+/* 上端张开的那一片：原站绸子在顶部是铺开的，越往下越收 */
+.brand::before {
+  content: "";
+  position: absolute;
+  width: 900px;
+  height: 620px;
+  right: -280px;
+  top: -260px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 62% 40%, rgba(255, 138, 92, 0.9) 0%, transparent 58%),
+    radial-gradient(closest-side at 44% 62%, rgba(255, 92, 150, 0.72) 0%, transparent 60%),
+    radial-gradient(closest-side at 70% 74%, rgba(150, 110, 246, 0.45) 0%, transparent 62%);
+  filter: blur(60px);
+  opacity: 0.8;
+}
+
+/* 主丝带：一条窄带，两端淡出。原站是一道斜向的绸子，不是一片雾 */
+.brand__ribbon {
+  position: absolute;
+  width: 520px;
+  height: 1320px;
+  right: -300px;
+  top: -200px;
+  border-radius: 50%;
+  background: linear-gradient(180deg,
+    rgba(255, 226, 180, 0) 2%,
+    rgba(255, 214, 160, 0.9) 10%,
+    rgba(255, 170, 96, 1) 20%,
+    rgba(255, 112, 82, 1) 32%,
+    rgba(255, 78, 140, 0.98) 45%,
+    rgba(196, 96, 236, 0.88) 58%,
+    rgba(118, 122, 250, 0.78) 70%,
+    rgba(100, 160, 255, 0.45) 78%,
+    rgba(190, 225, 255, 0) 90%);
+  filter: blur(46px);
+  transform: rotate(-31deg);
+  opacity: 0.92;
+}
+
+/* ---------- logo 墙 ---------- */
+
+.logos {
+  position: absolute;
+  left: 208px;
+  right: 106px;
+  bottom: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.lg {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #0b1a2b;
+  opacity: 1;
+  white-space: nowrap;
+}
+
+.lg--openai { font-weight: 600; letter-spacing: -0.03em; }
+.lg--amazon { font-weight: 700; letter-spacing: -0.05em; }
+.lg--nvidia { color: #76b900; font-weight: 700; letter-spacing: 0.01em; }
+.lg--ford { font-style: italic; font-weight: 600; color: #003478; }
+.lg--minimax { color: #e02020; font-weight: 600; letter-spacing: 0.02em; }
+.lg--google { font-weight: 500; letter-spacing: -0.02em; }
+.lg--shopify { color: #5c6ac4; font-weight: 700; letter-spacing: -0.03em; }
+.lg--lockheed { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+
+/* ---------- 窄屏兜底 ---------- */
+
+@media (max-width: 1100px) {
+  .bar { padding: 0 24px; gap: 18px; }
+  .bar__nav { display: none; }
+  .hero { padding: 0 24px; height: auto; }
+  .copy { padding-top: 72px; max-width: 100%; }
+  .lede { font-size: 34px; line-height: 1.32; }
+  .brand { width: 100%; height: 400px; opacity: 0.42; }
+  .logos {
+    position: static;
+    margin: 56px 0 40px;
+    padding-top: 24px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 18px 26px;
+  }
+  .rules__v { display: none; }
+}

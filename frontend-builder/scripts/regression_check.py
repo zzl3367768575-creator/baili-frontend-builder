@@ -3257,6 +3257,31 @@ p a{color:#8a3b28}</style></head><body>
             failed += 1
             print(f"  ✗ 只有 {len(nums)} 处 px 值——这一份文档的价值就在数字上")
 
+    # 中文标题的字号算法：这一条连错两版才量出来，必须钉在文档里
+    if "字号 = 行宽 ÷ 每行字数" in mpt or ("行宽" in mpt and "每行字数" in mpt):
+        print("  ✓ 中文标题按行宽算字号，不按视觉估")
+    else:
+        failed += 1
+        print("  ✗ 缺中文标题的字号算法——不看这条，下一个做中文大标题的还会错")
+
+    cs = skill_root / "assets" / "clone-stripe"
+    if (cs / "index.html").exists():
+        print("  ✓ B 型样板在位（Stripe 那一路的可运行证据）")
+        css = (cs / "css" / "style.css").read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("background-clip: text", "一段标题两种颜色：靠 background-clip 实现，不是两张图"),
+            ("padding: 0 106px 0 208px", "左界 208——B 型的签名，缩进比常规深一倍"),
+            ("rules__v", "可见竖线：Stripe 的网格线，去掉就像别的站了"),
+        ):
+            if need in css:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+    else:
+        failed += 1
+        print("  ✗ 没有 clone-stripe 样本")
+
     cl = skill_root / "assets" / "clone-linear"
     if not (cl / "index.html").exists():
         failed += 1
