@@ -19,7 +19,8 @@
 3. 桌面 / 移动各一张整页截图（高度是量的，不是猜的）
 4. 字号阶梯（`type_scale.py`：用了几级字、相邻拉不拉得开、卡上第 ③ 项的 px 在不在）
 5. 明度阶梯（`ladder_check.py`：从上到下相邻区块的底色差，够不够分出一段）
-6. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+6. 对齐（`align_check.py`：同一排卡片的底边、成组条目的同名元素，左右边缘在不在一条线上）
+7. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
 
 `--gray` 另出抹平稿与去色稿（第 ②④ 道验收），`--nojs` 另出无 JS 稿（第 ⑤ 道），
 都落 `docs/drafts/`。
@@ -461,6 +462,27 @@ def main(argv):
             elif code == 2:
                 soft.append("明度阶梯没得测（区块不是 section，或者没有浏览器）")
 
+        # ---- 7 对齐 ----
+        # 前面六道全在判"有没有病"：写法违规、对比不够、级数超标。没有一道判
+        # "排得整不整齐"。而"对不齐"是排版看起来廉价最直接的原因——读者说不出
+        # 哪里错，只觉得没做完。quote-sheet 三条报价逐级缩进 4%/8%，左边缘
+        # 各差 105px，扫到第三条时眼睛已经离开那一列了，人眼看不出来。
+        print("\n── ⑦ 对齐 ──────────────────────────────")
+        code, out = run_script("align_check.py",
+                               [str(prod), "--page", str(page.relative_to(prod)),
+                                "--width", str(args.width)] +
+                               (["--browser", browser] if browser else []))
+        if code is None:
+            soft.append(out)
+            print(f"⚠ {out}")
+        else:
+            for line in out.rstrip().splitlines():
+                print("  " + line)
+            if code == 1:
+                soft.append("有卡片底边或条目边缘不齐——整排看起来是斜的")
+            elif code == 2:
+                soft.append("对齐没得测（没有横排容器，也没有成组条目）")
+
         # ---- 附：工序验收草稿 ----
         # 这几张不是交付物，是 `build-order.md` 第 ②④ 道和第 ⑤ 道的验收入口。
         # 所以放 docs/drafts，不进 docs/screens——那里是交付凭据，
@@ -499,8 +521,8 @@ def main(argv):
                 else:
                     print(f"⚠ 禁用 JS 稿没出来：{j}")
 
-    # ---- 7 交付留痕 ----
-    print("\n── ⑦ 交付留痕 ──────────────────────────────")
+    # ---- 8 交付留痕 ----
+    print("\n── ⑧ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)

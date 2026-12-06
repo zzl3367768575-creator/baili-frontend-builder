@@ -1659,6 +1659,67 @@ def run():
             failed += 1
             print("  ✗ 又写回 100svh 了——headless 下侧边栏会比视口短 100px")
 
+    # ---- 对齐：排得整不整齐 ----
+    # 前面所有量尺都在判「有没有病」。没有一道判「排得整不整齐」，
+    # 而「对不齐」是排版看起来廉价最直接的原因——读者说不出哪里错，
+    # 只觉得没做完。quote-sheet 三条报价逐级缩进 4%/8%，左边缘各差 105px，
+    # 人眼在长页面上根本看不出来。
+    print("\n— 对齐：同一排的底边、同一组的边缘 —")
+    al = scripts / "align_check.py"
+    if not al.exists():
+        failed += 1
+        print("  ✗ 没有 align_check.py——对齐只能靠眼睛，第 4 屏之后眼睛基本靠猜")
+    else:
+        al_txt = al.read_text(encoding="utf-8", errors="replace")
+
+        if all(k in al_txt for k in ("borderTopWidth", "borderBottomWidth",
+                                     "borderLeftWidth", "borderRightWidth")):
+            print("  ✓ 卡片判定要四边有线（或有面/有影）——单边线是分隔线，不是容器")
+        else:
+            failed += 1
+            print("  ✗ 单边线也被当成卡片了——landing-page 的 .features 会被误报差 171px")
+
+        if "pairs" in al_txt and "没得测" in al_txt:
+            print("  ✓ 「比过且齐」和「没得测」分开：pairs=0 才算没得测")
+        else:
+            failed += 1
+            print("  ✗ 把「没东西可比」算成通过——和把「没测」算成「通过」是同一类错")
+
+        if "getBoundingClientRect" in al_txt:
+            print("  ✓ 量的是渲染后的矩形，不是 CSS 文本")
+        else:
+            failed += 1
+            print("  ✗ 没量矩形——padding / margin / 内容长度都还没算进去")
+
+    if "align_check.py" in pf_txt:
+        print("  ✓ preflight 里接上了（第 ⑦ 道，留痕顺延到 ⑧）")
+    else:
+        failed += 1
+        print("  ✗ preflight 没调 align_check——写了不接，等于没写")
+
+    if ac.exists() and "align_check.py" in ac.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ 五套模板自检也跑对齐")
+    else:
+        failed += 1
+        print("  ✗ assets_check 没跑对齐——模板排歪了没人知道")
+
+    if "scripts/align_check.py" in skill_txt:
+        print("  ✓ SKILL.md 资源表挂了入口")
+    else:
+        failed += 1
+        print("  ✗ SKILL.md 资源表没有 align_check")
+
+    # quote-sheet 的真事：三条报价逐级缩进 4%/8%，叫「阶梯缩进，暗示档位递进」。
+    # 和价格分档是同一个错误——三张单子要横着比，位置不齐就没法比。
+    qs2 = skill_root / "assets" / "quote-sheet" / "css" / "style.css"
+    if qs2.exists():
+        q2 = qs2.read_text(encoding="utf-8", errors="replace")
+        if "margin-left: 4%;" not in q2 and "margin-left: 8%;" not in q2:
+            print("  ✓ quote-sheet 取消了档位缩进，三条报价左边缘对齐")
+        else:
+            failed += 1
+            print("  ✗ quote-sheet 又缩进了——同一张清单里的可比项，位置也必须一致")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
