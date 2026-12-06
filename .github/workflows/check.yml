@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 全量回归（四十二组）
+      - name: 全量回归（四十三组）
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
@@ -65,6 +65,16 @@ jobs:
             if ($LASTEXITCODE -eq 1) { $bad++; Write-Host "::error::$t 动效门没过" }
           }
           if ($bad -gt 0) { exit 1 }
+
+      - name: 定档工具自检（示范页应判「比高级好」）
+        working-directory: frontend-builder
+        shell: pwsh
+        run: |
+          # grade_check 不进 preflight——它是定档工具，不是门。但它必须一直判得对：
+          # 判据一旦被改坏（比如移动端跨度门槛没跟 span_floor 对齐），
+          # 已经达标的页会被冤成「高级」，谁都不会发现。
+          python scripts/grade_check.py assets/number-page
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: 对比度退出码（0=达标 2=没核）
         working-directory: frontend-builder

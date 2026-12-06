@@ -2987,6 +2987,73 @@ p a{color:#8a3b28}</style></head><body>
         print("  ✗ preflight 没接动效门")
 
 
+
+    # ---- 第 ㉓ 组：定档（高级之上还有没有东西） ----
+    # 「高级」是减法能到的：去色块、换衬线、拉留白、统一细线。方向都对，
+    # 但都指向越来越少，少到白纸就没设计了。所以「再克制一点」不是升级，
+    # 是往天花板撞。往上只能靠加法，而值钱的加法只有三种。
+    print("\n— 第 ㉓ 组：定档，高级之上靠加法 —")
+    wi = skill_root / "references" / "worth-it.md"
+    if not wi.exists():
+        failed += 1
+        print("  ✗ 没有 worth-it.md")
+    else:
+        wt = wi.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("减法有天花板", "三档的核心：减法到头是白纸，所以更克制不是升级方向"),
+            ("母题", "加法①：只有这批内容才有的视觉来源"),
+            ("不讲道理的尺度", "加法②：敢不敢过分（peak-library）"),
+            ("挑不出错的交付", "加法③：bundle / perf / motion / a11y"),
+            ("花哨", "缺①会变成花哨：狠得没道理"),
+            ("匠气", "缺②会变成匠气：准确但便宜"),
+            ("演示品", "缺③会变成演示品：截图能看，发出去露怯"),
+        ):
+            if need in wt:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+        # 反向清单：六个「看起来贵其实便宜」至少要有四个
+        fake = sum(1 for k in ("玻璃拟态", "会所风", "SaaS 模板", "假装国际", "编辑风", "过时") if k in wt)
+        if fake >= 4:
+            print(f"  ✓ 反向清单在（{fake} 种「看起来贵其实便宜」）——识别假贵比列标准好用")
+        else:
+            failed += 1
+            print("  ✗ 反向清单不完整，只写了该怎样，没写怎样是假的")
+        if "机器已经封顶" in wt:
+            print("  ✓ 写了八套实测的结论：机器能判的两条早全过线了，分水岭只剩人判那条")
+        else:
+            failed += 1
+            print("  ✗ 没写实测结论——不说这个，读者会以为再加判据就能更贵")
+
+    gc = skill_root / "scripts" / "grade_check.py"
+    if not gc.exists():
+        failed += 1
+        print("  ✗ 没有 grade_check.py")
+    else:
+        res = subprocess.run([sys.executable, str(gc), str(skill_root / "assets" / "number-page")],
+                             capture_output=True, text=True, encoding="utf-8")
+        if res.returncode == 0 and "比高级好" in res.stdout:
+            print("  ✓ 示范页定档为「比高级好」：三支点里机器判的两条全过")
+        else:
+            failed += 1
+            print(f"  ✗ 示范页没定到「比高级好」（exit {res.returncode}）")
+        res = subprocess.run([sys.executable, str(gc), str(skill_root / "assets" / "admin-dashboard")],
+                             capture_output=True, text=True, encoding="utf-8")
+        if res.returncode == 0 and "不适用" in res.stdout:
+            print("  ✓ 后台判「不适用」而不是「不合格」——拿尺寸奢侈量表格是尺子用错了地方")
+        else:
+            failed += 1
+            print(f"  ✗ 后台被错判了（exit {res.returncode}）——会把 B 端项目冤成不合格")
+
+    skw = (skill_root / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+    if "三档：合格 / 高级 / 比高级好" in skw and "worth-it.md" in skw:
+        print("  ✓ SKILL 顶部立了三档，并且指到细则")
+    else:
+        failed += 1
+        print("  ✗ SKILL 没立三档——没有档位，做完就只能靠感觉说贵不贵")
+
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
