@@ -2118,6 +2118,38 @@ def run():
             failed += 1
             print("  ✗ 验收文档没写这条的理由，下一个人只会照着数字改判据")
 
+    # preflight 把这一条接进去，临时做一页时才会真的量到手机。
+    # 光有模板达标没用——模板一年改一次，临时页天天做。
+    pf = scripts / "preflight.py"
+    if pf.exists():
+        pt = pf.read_text(encoding="utf-8", errors="replace")
+        if '"--no-mobile"' in pt:
+            print("  ✓ preflight 有 --no-mobile：只交桌面版是正常需求，但必须是明确的决定")
+        else:
+            failed += 1
+            print("  ✗ preflight 没有跳过开关，做纯桌面页时这一步永远红，然后会被人注释掉")
+
+        if "args.mobile_width" in pt and '"type_scale.py"' in pt and '"extreme_check.py"' in pt:
+            print("  ✓ preflight 把同一把尺在 mobile_width 下复跑了一遍")
+        else:
+            failed += 1
+            print("  ✗ preflight 只在桌面量——模板达标了，临时做的那一页还是没人验")
+
+        if "⑪ 交付留痕" in pt:
+            print("  ✓ 门编号顺延到 ⑪，打印出来不会看到两个 ⑩")
+        else:
+            failed += 1
+            print("  ✗ 门编号没顺延，跑起来会看到两个 ⑩")
+
+    vg2 = skill_root / "references" / "verification-gates.md"
+    if vg2.exists():
+        v2 = vg2.read_text(encoding="utf-8", errors="replace")
+        if "移动端复量" in v2 and "--no-mobile" in v2:
+            print("  ✓ 验收顺序里排了移动端复量，并写清了跳过意味着什么")
+        else:
+            failed += 1
+            print("  ✗ 验收顺序里没有这一步，只有脚本里有，等于没进流程")
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()

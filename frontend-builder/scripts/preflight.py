@@ -307,6 +307,9 @@ def main(argv):
                          "和去色稿（只抽色相、形状全留，看亮点是不是只靠色相撑着，第 ④ 道）")
     ap.add_argument("--nojs", action="store_true",
                     help="另出一张禁用 JS 的稿：内容完整可见才算过（第 ⑤ 道验收）")
+    ap.add_argument("--no-mobile", action="store_true",
+                    help="跳过第 ⑩ 道的移动端复量。只在明确「这页只交桌面版」时用——"
+                         "跳过等于宣布手机不给量，别默认带这个开关")
     ap.add_argument("--allow-placeholders", action="store_true",
                     help="只给 assets/ 自检用；真实产物别带")
     args = ap.parse_args(argv[1:])
@@ -562,8 +565,57 @@ def main(argv):
         elif code == 2:
             soft.append("极端值没得测（短页 / 没有浏览器）")
 
-    # ---- 10 交付留痕 ----
-    print("\n── ⑩ 交付留痕 ──────────────────────────────")
+    # ---- 10 移动端复量 ----
+    # 手机不是「桌面缩小」。字号阶梯在窄屏会重新洗一遍：每一级都是
+    # clamp(下限, vw, 上限)，窄屏时全部落到各自的下限，而各下限之间没人按
+    # 1.4 倍重算过——桌面 128/72/48/26 的四级，到 500 宽可能变成六个挤在
+    # 30–56 之间的数，42 和 40 只差 1.05 倍。这一步拿同一把尺在窄屏再量一次。
+    #
+    # 判据不跟着放宽，除了跨度：手机一屏只放得下 8 个汉字宽的大字，要求
+    # 5.5 倍等于要求正文掉到 11px。extreme_check 自己按屏宽降到 3.0，
+    # 峰孤立 / 大字占比 / 留白峰值三条不降。
+    if not args.no_mobile:
+        print(f"\n── ⑩ 移动端复量（{args.mobile_width} 宽）────────────")
+        mw = str(args.mobile_width)
+        rel = str(page.relative_to(prod))
+
+        code, out = run_script("type_scale.py",
+                               [str(prod), "--page", rel, "--width", mw] +
+                               (["--browser", browser] if browser else []))
+        if code is None:
+            soft.append(out)
+            print(f"⚠ {out}")
+        else:
+            for line in out.rstrip().splitlines():
+                print("  " + line)
+            if code == 1:
+                hard.append(f"手机宽度下字号阶梯塌了（{args.mobile_width} 宽）"
+                            "——断点里要重新定三到四级，不是把 clamp 下限整体调小")
+            elif code == 2:
+                soft.append("移动端字号阶梯没得测")
+
+        code, out = run_script("extreme_check.py",
+                               [str(prod), "--page", rel, "--width", mw] +
+                               (["--browser", browser] if browser else []))
+        if code is None:
+            soft.append(out)
+            print(f"⚠ {out}")
+        else:
+            for line in out.rstrip().splitlines():
+                print("  " + line)
+            if code == 1:
+                hard.append("手机宽度下整页是平的——降级把峰值压没了"
+                            "（桌面 128 的标题落到 30，跨度就只剩 1.9）")
+            elif code == 2:
+                soft.append("移动端极端值没得测（短页 / 后台这类本就不适用）")
+
+        print("  提醒：断点里还要关掉只在宽屏成立的排版手法——"
+              "标题第二行靠右在桌上叫错落，在手机上读成排版事故。")
+    else:
+        print("\n── ⑩ 移动端复量 ── 已用 --no-mobile 跳过：这页只交桌面版")
+
+    # ---- 11 交付留痕 ----
+    print("\n── ⑪ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)
