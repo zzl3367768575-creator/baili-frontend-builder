@@ -3316,6 +3316,22 @@ p a{color:#8a3b28}</style></head><body>
         failed += 1
         print("  ✗ 没有 clone-apple 样本")
 
+    # 临摹样本不许留外链：照抄 href 会让样本点出去直接落到真站的结账/下单流程，
+    # 那种东西一旦外流，和钓鱼页没法区分。样本的活儿是「看起来一样」。
+    import re as _re3
+    linked = []
+    for cname in ("clone-linear", "clone-stripe", "clone-apple"):
+        ci = skill_root / "assets" / cname / "index.html"
+        if ci.exists():
+            ct = ci.read_text(encoding="utf-8", errors="replace")
+            if _re3.search(r'href="https?://', ct):
+                linked.append(cname)
+    if linked:
+        failed += 1
+        print(f"  ✗ 这些样本还留着外链：{'、'.join(linked)}——点出去就落到真站结账页了")
+    else:
+        print("  ✓ 三个样本的外链全停（href=\"#\"），点不出本机")
+
     cl = skill_root / "assets" / "clone-linear"
     if not (cl / "index.html").exists():
         failed += 1

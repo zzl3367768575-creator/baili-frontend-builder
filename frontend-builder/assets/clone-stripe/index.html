@@ -13,6 +13,12 @@
 -->
 <link rel="stylesheet" href="css/style.css">
 </head>
+<!--
+  链接一律失效（href="#"），这是有意的：
+  样本的验收标准是「看起来一样」，不是「点进去真能买东西」。
+  照抄外链会把临摹样本变成能跳去真站结账的页面——那种东西一旦外流，
+  和钓鱼页没法区分。骨架参数照样能学，按钮手感照样能看。
+-->
 <body>
 
 <div class="rules" aria-hidden="true">
@@ -21,7 +27,7 @@
 </div>
 
 <header class="bar">
-  <a class="bar__logo" href="https://stripe.com/" rel="noopener">stripe</a>
+  <a class="bar__logo" href="#" rel="noopener">stripe</a>
 
   <nav class="bar__nav">
     <a href="#">产品 <span aria-hidden="true">▾</span></a>

@@ -31,23 +31,29 @@
   照抄是为了对齐字宽和断行，不是为了搬运。任何一个真交付物上线前，
   这整句都要重写，否则「最强」两个字是能罚钱的。
 -->
+<!--
+  链接一律失效（href="#"），这是有意的：
+  样本的验收标准是「看起来一样」，不是「点进去真能买东西」。
+  照抄外链会把临摹样本变成能跳去真站结账的页面——那种东西一旦外流，
+  和钓鱼页没法区分。骨架参数照样能学，按钮手感照样能看。
+-->
 <body>
   <header class="nav">
     <div class="nav__inner">
-      <a class="nav__item nav__item--logo" href="https://www.apple.com.cn/"><img src="img/nav-logo.png" alt="Apple" width="16" height="19"></a>
-      <a class="nav__item" href="https://www.apple.com.cn/store">商店</a>
-      <a class="nav__item" href="https://www.apple.com.cn/mac/">Mac</a>
-      <a class="nav__item" href="https://www.apple.com.cn/ipad/">iPad</a>
-      <a class="nav__item" href="https://www.apple.com.cn/iphone/">iPhone</a>
-      <a class="nav__item" href="https://www.apple.com.cn/watch/">Watch</a>
-      <a class="nav__item" href="https://www.apple.com.cn/apple-vision-pro/">Vision</a>
-      <a class="nav__item" href="https://www.apple.com.cn/airpods/">AirPods</a>
-      <a class="nav__item" href="https://www.apple.com.cn/shop/accessories/all/home-accessories">家居</a>
-      <a class="nav__item" href="https://www.apple.com.cn/entertainment/">娱乐</a>
-      <a class="nav__item" href="https://www.apple.com.cn/shop/accessories/all">配件</a>
-      <a class="nav__item" href="https://support.apple.com/zh-cn">技术支持</a>
-      <a class="nav__item nav__item--icon" href="https://www.apple.com.cn/search" aria-label="搜索"><img src="img/nav-search.png" alt="搜索" width="18" height="18"></a>
-      <a class="nav__item nav__item--icon" href="https://www.apple.com.cn/shop/bag" aria-label="购物袋"><img src="img/nav-bag.png" alt="购物袋" width="18" height="18"></a>
+      <a class="nav__item nav__item--logo" href="#"><img src="img/nav-logo.png" alt="Apple" width="16" height="19"></a>
+      <a class="nav__item" href="#">商店</a>
+      <a class="nav__item" href="#">Mac</a>
+      <a class="nav__item" href="#">iPad</a>
+      <a class="nav__item" href="#">iPhone</a>
+      <a class="nav__item" href="#">Watch</a>
+      <a class="nav__item" href="#">Vision</a>
+      <a class="nav__item" href="#">AirPods</a>
+      <a class="nav__item" href="#">家居</a>
+      <a class="nav__item" href="#">娱乐</a>
+      <a class="nav__item" href="#">配件</a>
+      <a class="nav__item" href="#">技术支持</a>
+      <a class="nav__item nav__item--icon" href="#" aria-label="搜索"><img src="img/nav-search.png" alt="搜索" width="18" height="18"></a>
+      <a class="nav__item nav__item--icon" href="#" aria-label="购物袋"><img src="img/nav-bag.png" alt="购物袋" width="18" height="18"></a>
     </div>
   </header>
 
@@ -56,16 +62,16 @@
       <h1 class="hero__wordmark">iPhone</h1>
       <p class="hero__sub">来见见 iPhone 迄今最强阵容</p>
       <div class="hero__cta">
-        <a class="btn btn--fill" href="https://www.apple.com.cn/iphone/">进一步了解</a>
-        <a class="btn btn--line" href="https://www.apple.com.cn/shop/buy-iphone">选购 iPhone</a>
+        <a class="btn btn--fill" href="#">进一步了解</a>
+        <a class="btn btn--line" href="#">选购 iPhone</a>
       </div>
       <img class="hero__shot" src="img/hero.png" alt="iPhone 与 iPhone 折叠屏展开的正面" width="483" height="420">
     </section>
 
     <section class="tiles" aria-label="产品推荐">
-      <a class="tile" href="https://www.apple.com.cn/mac/"><img src="img/tile-1.png" alt="iMac 多彩背面" width="556" height="152"></a>
-      <a class="tile" href="https://www.apple.com.cn/apple-vision-pro/"><img src="img/tile-2.png" alt="Apple 标志与产品" width="320" height="152"></a>
-      <a class="tile" href="https://www.apple.com.cn/airpods-pro/"><img src="img/tile-3.png" alt="红色耳机与黑色设备" width="556" height="152"></a>
+      <a class="tile" href="#"><img src="img/tile-1.png" alt="iMac 多彩背面" width="556" height="152"></a>
+      <a class="tile" href="#"><img src="img/tile-2.png" alt="Apple 标志与产品" width="320" height="152"></a>
+      <a class="tile" href="#"><img src="img/tile-3.png" alt="红色耳机与黑色设备" width="556" height="152"></a>
     </section>
   </main>
 </body>
