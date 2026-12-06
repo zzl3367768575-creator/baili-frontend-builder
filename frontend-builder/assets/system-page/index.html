@@ -5,45 +5,90 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEXUS · AI 影像工作室 / SPEC 2.4</title>
 <!--
-  第 27 轮 · 第十套：系统语言页
-  这一套是 photo-page 的反面，用来证明「贵」不靠照片、不靠衬线、不靠字号堆。
-  2026 的三个硬条件（来自 v0 与 brutalist 2.0 的实测归纳）：
-  ① 0 圆角、1px 实线、无渐变无模糊无阴影
-  ② 两把嗓子：无衬线说话，等宽标注（标注必须小到 11px）
-  ③ 首屏只放一个东西，其余靠网格与编号承担
+  第 28 轮 · 第十套重做：把首屏填满
+  前两版的病是「空」——一张空米色，一张空黑色，屏上过半没内容，
+  看起来像没做完，不像克制。真正好看的 AI 页面首屏是满的：
+  Lovable 靠照片满，v0 靠信息满。这一版走后者。
+  骨架取自 v0 的 PixelCraft：logo + 版本 + 三行巨题 + 一排数字 +
+  检查器面板（真实参数）+ 编号条目 + 文件信息条。
+  硬条件不变：0 圆角、1px 实线、等宽标注 11px、可见网格、单一电压色。
 -->
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<main class="spec">
+<main class="board">
 
-  <header class="spec__bar">
-    <span class="spec__logo">NEXUS</span>
-    <span class="spec__sep" aria-hidden="true"></span>
-    <span class="spec__meta">AI 影像工作室</span>
-    <span class="spec__spacer"></span>
-    <span class="spec__meta">SPEC 2.4</span>
-    <span class="spec__meta">2026</span>
-    <a class="spec__cta" href="#contact">联系</a>
+  <header class="bar">
+    <span class="bar__logo">NEXUS</span>
+    <span class="bar__sep" aria-hidden="true"></span>
+    <span class="bar__item">AI 影像工作室</span>
+    <span class="bar__rule" aria-hidden="true"></span>
+    <span class="bar__item bar__item--dim">SPEC 2.4</span>
+    <span class="bar__item bar__item--dim">2026</span>
+    <span class="bar__item bar__item--live">接单中</span>
+    <a class="bar__cta" href="#contact">联系</a>
   </header>
 
-  <section class="spec__hero" id="work">
-    <p class="spec__idx">[ 01 ] &nbsp;主视觉</p>
-    <h1 class="spec__title">把一段文字<br>做成十五秒的片子。</h1>
-    <p class="spec__sub">NOT A VIDEO EDITOR &nbsp;—&nbsp; A PRODUCTION LINE</p>
+  <section class="stage">
+
+    <div class="stage__main">
+      <p class="idx">[ 01 ] &nbsp;//&nbsp; 主视觉</p>
+      <h1 class="title">把一段文字<br>做成十五秒<br>的片子。</h1>
+      <p class="sub">NOT A VIDEO EDITOR &nbsp;—&nbsp; A PRODUCTION LINE</p>
+
+      <ol class="recent">
+        <li><b>01</b><span>齐鲁非遗 · 剪纸</span><i>00:15</i><em>2026.11</em></li>
+        <li><b>02</b><span>智能仓储 · 产线</span><i>00:12</i><em>2026.10</em></li>
+        <li><b>03</b><span>滨州 · 城市切片</span><i>00:15</i><em>2026.09</em></li>
+      </ol>
+
+      <dl class="figures">
+        <div class="fig"><dt>时长</dt><dd>15s</dd></div>
+        <div class="fig"><dt>画幅</dt><dd>16:9</dd></div>
+        <div class="fig"><dt>交付</dt><dd>4K</dd></div>
+        <div class="fig"><dt>起价</dt><dd>¥800</dd></div>
+      </dl>
+    </div>
+
+    <aside class="panel">
+      <p class="panel__head">INSPECT</p>
+      <dl class="panel__rows">
+        <div><dt>W</dt><dd>1100px</dd></div>
+        <div><dt>H</dt><dd>580px</dd></div>
+        <div><dt>FILL</dt><dd>#0F0F0F</dd></div>
+        <div><dt>BORDER</dt><dd class="is-accent">#E8FF00</dd></div>
+        <div><dt>RADIUS</dt><dd>0px</dd></div>
+        <div><dt>GRID</dt><dd>12 COL</dd></div>
+      </dl>
+
+      <p class="panel__head panel__head--gap">STATUS</p>
+      <p class="panel__big">3 席</p>
+      <p class="panel__note">2027 Q1 排期内<br>单支交付 5 个工作日</p>
+
+      <p class="panel__head panel__head--gap">EXPORT</p>
+      <dl class="panel__rows">
+        <div><dt>横版</dt><dd>MP4 / 4K</dd></div>
+        <div><dt>母版</dt><dd>ProRes</dd></div>
+        <div><dt>竖版</dt><dd>9:16 / 可选</dd></div>
+      </dl>
+    </aside>
+
   </section>
 
-  <dl class="spec__table">
-    <div class="spec__cell"><dt>时长</dt><dd>15s</dd></div>
-    <div class="spec__cell"><dt>画幅</dt><dd>16:9</dd></div>
-    <div class="spec__cell"><dt>交付</dt><dd>ProRes</dd></div>
-    <div class="spec__cell"><dt>起价</dt><dd>¥800</dd></div>
-  </dl>
+  <nav class="steps">
+    <div class="step"><b>01</b><span>脚本</span></div>
+    <div class="step"><b>02</b><span>分镜</span></div>
+    <div class="step"><b>03</b><span>生成</span></div>
+    <div class="step"><b>04</b><span>调色</span></div>
+    <div class="step"><b>05</b><span>交付</span></div>
+  </nav>
 
-  <footer class="spec__foot" id="contact">
-    <a class="spec__btn" href="#work">看三支样片<span aria-hidden="true">→</span></a>
-    <code class="spec__code">GRID 12 COL / 4PX BASELINE / RADIUS 0PX / ACCENT #E8FF00</code>
+  <footer class="foot" id="contact">
+    <span class="foot__a">NEXUS © 2026</span>
+    <span class="foot__b">滨州 · 山东</span>
+    <span class="foot__c">RADIUS 0PX / 4PX BASELINE / ACCENT #E8FF00</span>
+    <a class="foot__mail" href="mailto:hi@nexus.studio">hi@nexus.studio</a>
   </footer>
 
 </main>

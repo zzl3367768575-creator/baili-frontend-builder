@@ -2632,11 +2632,14 @@ p a{color:#8a3b28}</style></head><body>
         if land2.exists():
             r2 = subprocess.run([sys.executable, str(ifit), str(land2)], capture_output=True,
                                 text=True, encoding="utf-8", errors="replace", timeout=90)
-            if r2.returncode == 2 and "没有 <img>" in (r2.stdout or ""):
-                print("  ✓ 没有位图的页 → 退出 2 说「不需要检查」，不误报")
+            # 无图页必须 exit 0 且明说「不适用」。原来是 exit 2「没测成」，
+            # 但定档工具把非 0/1 当未知，会把每一套纯排版模板都压成「高级」——
+            # 于是九套里八套永远上不去。没图不是失败，是这项不适用。
+            if r2.returncode == 0 and "没有 <img>" in (r2.stdout or ""):
+                print("  ✓ 没有位图的页 → 退出 0 判「不适用」，不拖累定档")
             else:
                 failed += 1
-                print(f"  ✗ 无图页跑出 exit {r2.returncode}，把纯排版页判成不合格了")
+                print(f"  ✗ 无图页跑出 exit {r2.returncode}——无图应判不适用（0），不应当未知")
 
     # preflight 得接上，SKILL 得挂上
     pf3 = skill_root / "scripts" / "preflight.py"

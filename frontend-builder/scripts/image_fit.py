@@ -186,9 +186,10 @@ def main(argv):
     if not re.search(r"<img\b", html, re.I):
         print(f"图片尺寸检查：{page.name}")
         print("  这一页没有 <img>。")
-        print("  纯排版页面（靠字号、留白、线条做视觉的）没有图是正常的事——")
-        print("  八套模板全都没有一张位图。这不是通过，是不需要检查。")
-        return 2
+        print("  纯排版页面（靠字号、留白、线条做视觉的）没有图是正常的事。")
+        print("  这一项判「不适用」，不是「没测成」——没图就没有尺寸可量，结论是确定的。")
+        print("  区别很重要：定档工具把「没测成」当未知，会把每一套纯排版模板都压成「高级」。")
+        return 0
 
     browser = find_browser(args.browser)
     if not browser:
