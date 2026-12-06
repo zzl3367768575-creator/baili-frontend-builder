@@ -362,6 +362,24 @@ def main(argv):
         elif code == 2:
             hard.append("静态扫描跑不起来（退出码 2）")
 
+    # ① 的后半：这个包能不能就这么交出去。
+    # 躺在同一个编号里，因为它和静态扫描是同一类——不需要浏览器、秒级、
+    # 判的是"文件之间对不对得上"。断链和大小写这两件最致命：图上是个裂图标、
+    # 整站没样式，或者本地一切正常、一上 Linux 服务器全 404。
+    # 它不属于"视觉"，漏了也不会被截图看出来，所以必须放在第一道。
+    print("\n── ①b 交付包（这个包能不能就这么交出去）───────")
+    code, out = run_script("bundle_check.py", [str(prod)])
+    if code is None:
+        soft.append(out)
+        print(f"⚠ {out}")
+    else:
+        for line in out.rstrip().splitlines():
+            print("  " + line)
+        if code == 1:
+            hard.append("交付包有断链 / 绝对路径 / 大小写不匹配——交出去就是坏的")
+        elif code == 2:
+            soft.append("交付包没查成（目录里没有页面）")
+
     # ---- 2 量高 ----
     # 人估高度必错：tech-page 按 4200 截了很多轮，实测 4450。
     print(f"\n── ② 量高度（视口 {args.width}×900）──────────────")

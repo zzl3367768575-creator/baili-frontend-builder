@@ -2600,6 +2600,84 @@ def run():
         print("  ✗ preflight 没接图片尺寸")
 
 
+
+    # ---- 第 ⑯ 组：这个包能不能就这么交出去 ----
+    # lint 只查了「a[href] 指向的 .html 在不在」。img / link / script / CSS url()
+    # 一个没查，绝对路径和大小写也一个没查。而大小写这一条只有在一台不区分
+    # 大小写的机器上查才有意义——正好是这台。本地一百遍都正常，上线就 404。
+    print("\n— 第 ⑯ 组：这个包能不能就这么交出去 —")
+    bd = skill_root / "scripts" / "bundle_check.py"
+    if not bd.exists():
+        failed += 1
+        print("  ✗ 没有 bundle_check.py")
+    else:
+        bt = bd.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("断链", "图裂、样式丢失、字体掉回系统默认——交付事故第一名"),
+            ("绝对路径", "/ 开头：双击打开时是盘根，子目录部署时是域名根，两种都 404"),
+            ("本机路径", "C:\\Users\\… 换台电脑就废，还把目录结构露给对方"),
+            ("空引用", 'src="" 浏览器会重新请求当前页，几个空的等于多下几遍自己'),
+            ("大小写", "Windows 能开、Linux 服务器 404——本地永远复现不了"),
+        ):
+            if need in bt:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+        # 大小写必须逐段 listdir 比名字，不能靠 exists()——后者在 Windows 上永远 True
+        if "os.listdir" in bt and "resolve_case_insensitive" in bt:
+            print("  ✓ 大小写靠 listdir 比名字，不靠 exists()（在 Windows 上它永远说文件在）")
+        else:
+            failed += 1
+            print("  ✗ 大小写判定退化成 exists() 了——在 Windows 上永远查不出来")
+
+        # 八套模板：0 误报
+        bad8 = []
+        for d in sorted((skill_root / "assets").glob("*/")):
+            if not (d / "index.html").exists():
+                continue
+            rr = subprocess.run([sys.executable, str(bd), str(d)], capture_output=True,
+                                text=True, encoding="utf-8", errors="replace", timeout=60)
+            if rr.returncode != 0:
+                bad8.append(d.name)
+        if bad8:
+            failed += 1
+            print(f"  ✗ 八套里有误报：{'、'.join(bad8)}")
+        else:
+            print("  ✓ 八套模板全过（0 误报）——它们本来就是相对路径、大小写也对")
+
+        # 造负例：五类各一条
+        bdir = tmp / "bundle"
+        (bdir / "img").mkdir(parents=True, exist_ok=True)
+        (bdir / "img" / "hero.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 40)
+        (bdir / "style.css").write_text("body{background:url(img/nope.png)}\n", encoding="utf-8")
+        (bdir / "index.html").write_text("""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>负例</title>
+<link rel="stylesheet" href="/style.css"></head><body>
+<img src="img/missing.png" alt="断了">
+<img src="img/Hero.PNG" alt="大小写">
+<img src="C:\\Users\\x\\a.png" alt="本机">
+<img src="" alt="空">
+</body></html>""", encoding="utf-8")
+        rb = subprocess.run([sys.executable, str(bd), str(bdir)], capture_output=True,
+                            text=True, encoding="utf-8", errors="replace", timeout=60)
+        ob = (rb.stdout or "") + (rb.stderr or "")
+        need_kinds = ("断链", "绝对路径", "本机路径", "空引用", "大小写")
+        if rb.returncode == 1 and all(k in ob for k in need_kinds):
+            print("  ✓ 真跑：断链 / 绝对路径 / 本机路径 / 空引用 / 大小写，五类全中")
+        else:
+            failed += 1
+            miss = [k for k in need_kinds if k not in ob]
+            print(f"  ✗ 负例没抓全（exit {rb.returncode}），漏了：{'、'.join(miss) or '无'}")
+
+    pf4 = skill_root / "scripts" / "preflight.py"
+    if pf4.exists() and "沒" not in pf4.read_text(encoding="utf-8") and "①b 交付包" in pf4.read_text(encoding="utf-8"):
+        print("  ✓ preflight 第 ①b 步接上了（和静态扫描同类：不用浏览器、秒级）")
+    else:
+        failed += 1
+        print("  ✗ preflight 没接交付包检查")
+
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
