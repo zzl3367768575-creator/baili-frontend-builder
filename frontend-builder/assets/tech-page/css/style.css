@@ -288,6 +288,22 @@ body.theme-mint {
   letter-spacing: 0;
 }
 
+/* 窗口里装的是"别人的站"，不是这一页自己。
+   不标出来，读者会把它当成本页的产品截图，然后发现"卖前端交付的页面里
+   放着一个卖视频剪辑的站"——一处对不上，整页的可信度掉一格，而且掉的是
+   最难补的那种：不是哪里做丑了，是"这页到底在说什么"忽然说不清。
+   标签贴右端，跟地址同一行，不额外占面积。 */
+.sample__tag {
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--sub);
+}
+
 .sample__view { padding: 32px 36px 0; }
 
 .sample__nav {

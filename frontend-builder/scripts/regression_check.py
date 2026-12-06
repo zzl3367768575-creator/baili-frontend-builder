@@ -975,9 +975,14 @@ def run():
     print("— 文档交叉引用要落地 —")
     all_md = sorted(skill_dir.rglob("*.md"))
     sec_of = {}
+    items_of = {}
     for f in all_md:
         body = f.read_text(encoding="utf-8", errors="replace")
         sec_of[f.stem] = set(re.findall(r"^#{2,4}\s+(\d+(?:\.\d+)*)[.、\s]", body, re.M))
+        # 「第 26 条」指的是编号列表项，不是小节标题——anti-ai-slop 5.4 的那 26 条、
+        # prompt-templates 的那 13 条都是这样被引用的。只认标题节号，会把正确引用
+        # 判成断链，然后人去改对的文档来迁就错的检查器。
+        items_of[f.stem] = set(re.findall(r"^(\d+)\.\s+\*\*", body, re.M))
     seen_x, bad_x = 0, []
     for f in all_md:
         body = f.read_text(encoding="utf-8", errors="replace")
@@ -987,7 +992,8 @@ def run():
             if target not in sec_of:
                 bad_x.append(f"{f.name} → {target}.md 不存在")
             elif num not in sec_of[target] and num.split(".")[0] not in sec_of[target]:
-                bad_x.append(f"{f.name} → {target}.md 没有 {num} 节")
+                if num.split(".")[0] not in items_of[target]:
+                    bad_x.append(f"{f.name} → {target}.md 没有 {num} 节")
     if not bad_x and seen_x >= 70:
         print(f"  ✓ {seen_x} 处跨文件节号引用都落地")
     elif seen_x < 70:
@@ -1252,6 +1258,58 @@ def run():
             else:
                 failed += 1
                 print(f"  ✗ {doc} 里没有 preflight.py——脚本存在但没人会被叫去用")
+
+    # ---- 一致性核验 ----
+    # 前三层（卡 / 对账 / 留痕）保证"每块都对"，这一层问"合起来是不是一个东西"。
+    # 判断本身只能靠人，所以这组测的是规则在不在、入口挂没挂、计数改没改——
+    # 一条规则最常见的死法不是写错，是写在文件深处且没人被叫去看。
+    print("\n— 一致性核验：主语不能在一页里打架 —")
+    vg_txt = (skill_root / "references" / "verification-gates.md").read_text(encoding="utf-8", errors="replace")
+    aas_txt = (skill_root / "references" / "anti-ai-slop.md").read_text(encoding="utf-8", errors="replace")
+    skill_txt = (skill_root / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+
+    if "### 5.7 一致性核验" in vg_txt:
+        print("  ✓ verification-gates.md 5.7 在位")
+    else:
+        failed += 1
+        print("  ✗ 没有 5.7——每块都对、合起来不是一个东西，这类问题无处安放")
+
+    # 三问缺一个，人就会只做前两问然后收工
+    miss = [n for n, k in (("主语", "主语"), ("示例是证据还是装饰", "装饰"), ("作者腔", "作者腔"))
+            if k not in vg_txt]
+    if miss:
+        failed += 1
+        print(f"  ✗ 5.7 缺了 {'、'.join(miss)}——三问少一问就只做了三分之二")
+    else:
+        print("  ✓ 三问齐全：主语 / 示例 / 作者腔")
+
+    # 规则写进文档但流程里没有入口 = 没人会被叫去做
+    if "5.7" in skill_txt and "一致性核验" in skill_txt:
+        print("  ✓ SKILL.md 第 6 步与资源表都挂了 5.7")
+    else:
+        failed += 1
+        print("  ✗ SKILL.md 里没有 5.7 的入口——规则存在但流程不经过它")
+
+    # 目录锚点：GitHub 上点不动的小节，等于藏在文件深处
+    if "#57-一致性核验" in vg_txt:
+        print("  ✓ 目录里有锚点，GitHub 上点得动")
+    else:
+        failed += 1
+        print("  ✗ 目录里没有 5.7 的锚点")
+
+    # 作者腔是第 26 条。计数不改，人照着"共 25 条"念，第 26 条永远读不到。
+    if "26. **有没有在对" in aas_txt and "共 26 条" in aas_txt and "第 8–26 条" in aas_txt:
+        print("  ✓ 作者腔在第 26 条，三处计数都改成 26 了")
+    else:
+        failed += 1
+        print("  ✗ 第 26 条没落地，或「共 25 条 / 第 8–25 条」没改——照着旧计数念会漏掉它")
+
+    # preflight 收尾要列这一件，否则跑完的人以为只剩三件
+    if "一致性核验" in (scripts / "preflight.py").read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ preflight 收尾列了这一件")
+    else:
+        failed += 1
+        print("  ✗ preflight 没列——跑完以为只剩三件，这件事就被跳过了")
 
     shutil.rmtree(tmp, ignore_errors=True)
 
