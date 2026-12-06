@@ -7,9 +7,11 @@
   用法：
   1) 把本文件复制到目标页面同级目录
   2) 用无头浏览器截图读取结果（见 references/verification-gates.md 第 5 节）
-     & $edge --headless=new --disable-gpu --force-device-scale-factor=1 `
-       --hide-scrollbars --window-size=900,1600 --virtual-time-budget=6000 `
-       --screenshot="probe.png" "file:///.../viewport_probe.html?src=index.html&w=500"
+     & $edge 【headless=new】【disable-gpu】【force-device-scale-factor=1】
+       【hide-scrollbars】【window-size=900,1600】【virtual-time-budget=6000】
+       【screenshot=probe.png】 "file:///.../viewport_probe.html?src=index.html&w=500"
+     （方括号里是命令行参数，前面统一带两个减号；这里省掉是因为 HTML 注释
+       正文不允许出现连续两个减号，会提前结束注释——同一个坑，自己先踩一遍）
   3) 关键判据：scrollW <= vw 即无横向溢出；否则列出的元素就是罪魁
 
   第二条断言（锚点落点）：
@@ -181,7 +183,7 @@
       // 一个锚点都没量到时不能说「没有锚点被遮住」——那是句空话，
       // 和「0 个文件的 ✅」一样：没测过的不叫通过。
       if (tested === 0) {
-        lines.push('  结论：头部存在，但页面没有 href="#…" 的锚点链接（未测）');
+        lines.push('  结论：头部存在，但页面没有以 # 开头的锚点链接（未测）');
       } else if (covered === 0) {
         lines.push('  结论：测了 ' + tested + ' 个锚点，没有一个落进 ' + headH + 'px 头部范围（PASS）');
       } else {

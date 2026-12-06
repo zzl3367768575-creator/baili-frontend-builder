@@ -15,13 +15,24 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 全量回归（四十组）
+      - name: 全量回归（四十一组）
         working-directory: frontend-builder
         run: python scripts/regression_check.py
 
       - name: 八套模板静态扫描（应 0 告警）
         working-directory: frontend-builder
         run: python scripts/frontend_lint.py assets --level INFO --allow-placeholders
+
+      - name: 技能自身静态扫描（应 0 告警）
+        working-directory: frontend-builder
+        shell: pwsh
+        run: |
+          # 上面那步只扫 assets/。这个技能自己的 scripts/ 和 references/ 从没被扫过，
+          # 扫了才发现探针的 HTML 注释里有连续两个减号（注释会提前结束）、
+          # JS 字符串里写了 href="#…" 被当成真锚点——两条都是真毛病，不是误报。
+          $out = python scripts/frontend_lint.py . --level WARN --allow-placeholders 2>&1 | Out-String
+          Write-Output $out
+          if ($out -notmatch "ERROR 0 / WARN 0") { exit 1 }
 
       - name: 八套交付包（断链 / 绝对路径 / 大小写，应全 0）
         working-directory: frontend-builder

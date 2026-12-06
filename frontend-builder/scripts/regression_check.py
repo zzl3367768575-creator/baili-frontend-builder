@@ -2802,6 +2802,76 @@ p a{color:#8a3b28}</style></head><body>
         print("  ✗ preflight 没接表单检查")
 
 
+
+    # ---- 第 ㉑ 组：风格母题库（风格是形容词，工艺是名词） ----
+    # 客户说「像模板」，十次有九次不是排版差，是这套视觉跟内容没关系。
+    # 抽象风格（简约/商务/科技感）必然做模板，因为不携带内容；工艺媒材不会。
+    # Prezto 的样式库把这个做到了命名层面：黏土定格·手作温度、蓝晒印相·光影显影……
+    # 一个工艺 + 一个质感词，没有一个词是形容词式的风格标签。
+    print("\n— 第 ㉑ 组：风格母题库，风格是形容词、工艺是名词 —")
+    mo = skill_root / "references" / "motif-library.md"
+    if not mo.exists():
+        failed += 1
+        print("  ✗ 没有 motif-library.md")
+    else:
+        mt = mo.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("铜版手绘", "铜版图鉴：植物标本、细密排线、Fig. 编号"),
+            ("蓝晒印相", "蓝晒：普鲁士蓝、白色剪影、毛边——化学感不能换成亮蓝"),
+            ("烫金压印", "烫金金句：只放一句话，金线细框，罗马数字"),
+            ("平涂招贴", "复古旅行海报：平涂色块压图、色调分离、底部小胶囊标签"),
+            ("黏土定格", "黏土：不等圆角 + 双层柔影 + 一个打破网格的小物件"),
+            ("马克笔图解", "视觉笔记：箭头是结构不是装饰，关键数字用红笔圈"),
+            ("便当格", "数据看板：黑块 + 橙块 + 米白，格子间隙 8px"),
+            ("线路图", "地铁指南：线路要分叉，换乘站才有「转折」的语义"),
+            ("收据小票", "小票：锯齿顶、虚线撕口、点线引导、印章、条形码"),
+        ):
+            if need in mt:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了母题：{why}")
+
+        # 方法论三条
+        if "工艺是名词" in mt or "风格是形容词" in mt:
+            print("  ✓ 有那条总纲：风格是形容词、工艺是名词，形容词谁都能换")
+        else:
+            failed += 1
+            print("  ✗ 少了总纲，九张卡就退化成九个配色方案")
+        if "≥3 处视觉决策" in mt or "3 处视觉决策" in mt:
+            print("  ✓ 落地判据是「母题出现在 ≥3 处视觉决策里」，不是底色像就算")
+        else:
+            failed += 1
+            print("  ✗ 没有落地判据——只写做法不写怎么算落地，等于给了九个 mood board")
+        if "换掉标题" in mt or "换成别的" in mt:
+            print("  ✓ 最狠的那条自查在：把标题换掉这页还成立吗，成立就是模板")
+        else:
+            failed += 1
+            print("  ✗ 少了「换标题」自查")
+        # 和八套的对照表：不能重复造第九套深色科技感
+        if "还空着的四个" in mt:
+            print("  ✓ 写清了八套已占哪些母题、还剩四个位子——别再造第五套深色科技感")
+        else:
+            failed += 1
+            print("  ✗ 没和现有八套对账，容易做出重复的母题")
+
+    # 挂载：SKILL 路由 + skeleton-plan 1.0 的 ①b
+    sk9 = (skill_root / "SKILL.md").read_text(encoding="utf-8", errors="replace")
+    if "motif-library.md" in sk9 and "像模板" in sk9:
+        print("  ✓ SKILL 挂了「像模板 / 挑视觉方向」这条路由")
+    else:
+        failed += 1
+        print("  ✗ SKILL 没挂入口，母题库没人会读")
+    sp = skill_root / "references" / "skeleton-plan.md"
+    if sp.exists():
+        spt = sp.read_text(encoding="utf-8", errors="replace")
+        if "①b 母题" in spt and "motif-library.md" in spt:
+            print("  ✓ 视觉主张卡加了 ①b 母题（① 是什么物，①b 是什么工艺做）")
+        else:
+            failed += 1
+            print("  ✗ 1.0 视觉主张卡没加母题，方案阶段就漏了")
+
+
     shutil.rmtree(tmp, ignore_errors=True)
 
     print()
