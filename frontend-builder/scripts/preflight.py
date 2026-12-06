@@ -28,7 +28,8 @@
 11. 打开速度（`perf_check.py`：整包多重、图多大、字体子集化没有、脚本阻不阻塞）
 12. 键盘可达性（`a11y_check.py`：Tab 顺序 vs 视觉顺序、tabindex>0、h1 数量、标题跳级、
     可聚焦元素的名字）。**这一条量的东西只在元素之间出现——单看每个元素全合规**
-13. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
+13. 图片尺寸（`image_fit.py`：原图像素和它被放的框对不对得上）
+14. 交付留痕（`delivery_check.py`：卡、对账表、两张截图）
 
 `--gray` 另出抹平稿与去色稿（第 ②④ 道验收），`--nojs` 另出无 JS 稿（第 ⑤ 道），
 都落 `docs/drafts/`。
@@ -689,8 +690,29 @@ def main(argv):
         elif code == 2:
             soft.append("键盘可达性没测成（浏览器或页面没起来）")
 
-    # ---- 14 交付留痕 ----
-    print("\n── ⑭ 交付留痕 ──────────────────────────────")
+    # ---- 14 图片尺寸 ----
+    # perf_check 只看文件多大。一张 2400px 的图压到 280KB 它合格，
+    # 可这图塞在 320px 的卡片里——用户白下七倍像素。反过来 600px 的图
+    # 拉成整幅 hero，2x 屏上放大四倍，糊得能看见格子。两种都是"尺寸对不上"，
+    # 只有把 DOM 的框和图片的真实像素摆在一起才看得见。
+    print("\n── ⑭ 图片尺寸（原图的像素 vs 它被放的框）─────")
+    code, out = run_script("image_fit.py", [str(prod), "--page", args.page,
+                                            "--width", str(args.width)])
+    if code is None:
+        soft.append(out)
+        print(f"⚠ {out}")
+    else:
+        for line in out.rstrip().splitlines():
+            print("  " + line)
+        if code == 1:
+            hard.append("图片尺寸对不上：大图塞小框白烧流量 / 小图拉大糊 / 比例拉伸 / 没写尺寸会抖")
+        elif code == 2 and "没有 <img>" in out:
+            print("  （这一页没有位图，跳过——不是通过，是不需要检查）")
+        elif code == 2:
+            soft.append("图片尺寸没测成（浏览器没起来）")
+
+    # ---- 15 交付留痕 ----
+    print("\n── ⑮ 交付留痕 ──────────────────────────────")
     code, out = run_script("delivery_check.py", [str(prod)])
     if code is None:
         hard.append(out)

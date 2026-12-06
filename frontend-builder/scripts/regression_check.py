@@ -2135,8 +2135,9 @@ def run():
             failed += 1
             print("  ✗ preflight 只在桌面量——模板达标了，临时做的那一页还是没人验")
 
-        if "⑪ 内容压力" in pt and "⑫ 打开速度" in pt and "⑬ 键盘可达性" in pt and "⑭ 交付留痕" in pt:
-            print("  ✓ 门编号顺延到 ⑭，插门不会撞号（插一道就要顺延后面所有）")
+        if ("⑪ 内容压力" in pt and "⑫ 打开速度" in pt and "⑬ 键盘可达性" in pt
+                and "⑭ 图片尺寸" in pt and "⑮ 交付留痕" in pt):
+            print("  ✓ 门编号顺延到 ⑮，插门不会撞号（插一道就要顺延后面所有）")
         else:
             failed += 1
             print("  ✗ 门编号没顺延，跑起来会看到两个 ⑩")
@@ -2506,6 +2507,97 @@ def run():
         else:
             failed += 1
             print("  ✗ preflight 收尾没提多页站——人跑完一页就以为做完了")
+
+
+
+    # ---- 第 ⑮ 组：图片的像素和它被放的框 ----
+    # 前十四道门里，perf_check 只看文件多大。一张 2400px 的图压到 280KB
+    # 它判合格，可这图塞在 320px 的卡片里，用户白下七倍像素；反过来
+    # 600px 的图拉成整幅 hero，2x 屏上放大四倍，糊得能看见格子。
+    # 两种都不在「文件多大」这个维度上，所以一直没人查。
+    print("\n— 第 ⑮ 组：图片的像素和它被放的框 —")
+    ifit = skill_root / "scripts" / "image_fit.py"
+    if not ifit.exists():
+        failed += 1
+        print("  ✗ 没有 image_fit.py")
+    else:
+        it = ifit.read_text(encoding="utf-8", errors="replace")
+        for need, why in (
+            ("WASTE = 1.5", "1.5 倍以内的余量是合理的——缩放算法要有货可采"),
+            ("SOFT = 0.85", "低于需要像素的 85% 就该判糊，别等肉眼看出来"),
+            ("ASPECT = 0.03", "比例差 3% 以内算同一比例，再宽就肉眼可见地拉"),
+            ("default=2.0", "dpr 默认按 2 算：不是按眼前这台显示器，是按对方手机"),
+        ):
+            if need in it:
+                print(f"  ✓ {why}")
+            else:
+                failed += 1
+                print(f"  ✗ 少了：{why}")
+        # srcdoc 里的相对路径按父页面解析，图片会全 404——这个坑踩过一次
+        # 注释里会提到 srcdoc 这个坑，所以查的是"有没有真的赋值"
+        if ".srcdoc =" not in it and 'src="__URL__"' in it:
+            print("  ✓ 用 iframe src 指向原文件，不是 srcdoc（srcdoc 里相对路径全 404）")
+        else:
+            failed += 1
+            print("  ✗ 又回到 srcdoc 了——图片一张都加载不出来，量到的全是空")
+
+        # 真跑一遍：自己造图、造页，看四类判据抓不抓得住
+        import zlib
+        import struct as _st
+
+        def _png(path, w, h, rgb=(120, 140, 160)):
+            raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+            def ck(t, d):
+                c = t + d
+                return _st.pack(">I", len(d)) + c + _st.pack(">I", zlib.crc32(c) & 0xffffffff)
+            path.write_bytes(b"\x89PNG\r\n\x1a\n"
+                             + ck(b"IHDR", _st.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                             + ck(b"IDAT", zlib.compress(raw, 9)) + ck(b"IEND", b""))
+
+        ib = tmp / "imgfit"
+        (ib / "img").mkdir(parents=True, exist_ok=True)
+        _png(ib / "img" / "huge.png", 2400, 1600)
+        _png(ib / "img" / "small.png", 300, 300)
+        _png(ib / "img" / "wide.png", 600, 200)
+        (ib / "index.html").write_text("""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>图片负例</title>
+<style>body{margin:0}
+.a img{width:320px;height:213px;display:block}
+.b img{width:800px;height:800px;display:block}
+.c img{width:300px;height:300px;display:block}</style></head>
+<body><div class="a"><img src="img/huge.png" alt="巨图塞小卡片"></div>
+<div class="b"><img src="img/small.png" alt="小图拉大"></div>
+<div class="c"><img src="img/wide.png" alt="比例不对"></div>
+</body></html>""", encoding="utf-8")
+        r = subprocess.run([sys.executable, str(ifit), str(ib)], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=180)
+        o = (r.stdout or "") + (r.stderr or "")
+        if r.returncode == 1 and all(k in o for k in ("多了", "放大", "拉变形", "没有 width")):
+            print("  ✓ 真跑：大图塞小框 / 小图拉大 / 比例拉伸 / 缺尺寸，四类全中")
+        elif r.returncode == 2 and "找不到" in o:
+            print("  - 这台机器没有 Chrome / Edge，跳过真跑（CI 上有）")
+        else:
+            failed += 1
+            print(f"  ✗ 真跑没抓全（exit {r.returncode}）：{o.strip().splitlines()[-1][:90] if o.strip() else '无输出'}")
+
+        # 纯排版页（八套全是）没有图，要自己说「不适用」而不是报错
+        land2 = skill_root / "assets" / "tech-page"
+        if land2.exists():
+            r2 = subprocess.run([sys.executable, str(ifit), str(land2)], capture_output=True,
+                                text=True, encoding="utf-8", errors="replace", timeout=90)
+            if r2.returncode == 2 and "没有 <img>" in (r2.stdout or ""):
+                print("  ✓ 没有位图的页 → 退出 2 说「不需要检查」，不误报")
+            else:
+                failed += 1
+                print(f"  ✗ 无图页跑出 exit {r2.returncode}，把纯排版页判成不合格了")
+
+    # preflight 得接上，SKILL 得挂上
+    pf3 = skill_root / "scripts" / "preflight.py"
+    if pf3.exists() and "⑭ 图片尺寸" in pf3.read_text(encoding="utf-8", errors="replace"):
+        print("  ✓ preflight 接了第 ⑭ 道（交付留痕顺延到 ⑮）")
+    else:
+        failed += 1
+        print("  ✗ preflight 没接图片尺寸")
 
 
     shutil.rmtree(tmp, ignore_errors=True)
