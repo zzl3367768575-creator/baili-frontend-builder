@@ -1612,8 +1612,12 @@ def run():
             failed += 1
             print("  ✗ 找不到模板时可能返回 0——空跑一次也会显示绿灯")
 
+    # CI 配置在仓库根，不在技能目录里。装成本地技能之后旁边没有 .github，
+    # 那不是缺漏，是正常的——所以这条只在仓库里判，装好后跳过。
     wf = skill_root.parent / ".github" / "workflows" / "check.yml"
-    if wf.exists() and "assets_check.py" in wf.read_text(encoding="utf-8", errors="replace"):
+    if not wf.exists():
+        print("  · 旁边没有 .github（装成本地技能时的正常情况），CI 这一条跳过")
+    elif "assets_check.py" in wf.read_text(encoding="utf-8", errors="replace"):
         print("  ✓ CI 里挂上了——模板退回去，下一次 push 就会红")
     else:
         failed += 1
